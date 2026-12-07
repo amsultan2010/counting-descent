@@ -265,7 +265,6 @@ function SceneChoreography() {
 export default function Stage() {
   return (
     <div
-      data-glisse-backdrop=""
       className="fixed inset-0 z-0 pointer-events-none"
       style={{
         background: [
@@ -278,13 +277,12 @@ export default function Stage() {
       aria-hidden="true"
     >
       <Canvas
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 0, 6.4], fov: 38, near: 0.1, far: 45 }}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
           alpha: true,
-          preserveDrawingBuffer: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.08,
         }}
