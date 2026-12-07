@@ -13,7 +13,7 @@ body {
   overflow-x: clip;
 }
 
-/* Feather-soft radial obsidian scrim behind focal copy over bright 3D sculptures (zero box edges) */
+/* Feather-soft radial obsidian scrim behind unframed focal copy */
 .text-scrim {
   text-shadow:
     0 2px 18px rgba(5, 5, 5, 0.96),
@@ -21,13 +21,85 @@ body {
     0 0 8px rgba(5, 5, 5, 0.92);
 }
 
-/* Tactile projected-cinema film grain overlay (2.5% opacity) */
+/* Real optical Liquid Glass surface:
+   Combines real backdrop blur + chromatic saturation + curved specular edge reflections
+   + subtle optical sheen + warm obsidian depth for razor-sharp readability over 3D scenes */
+.liquid-glass {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(
+    145deg,
+    rgba(24, 20, 17, 0.72) 0%,
+    rgba(10, 9, 8, 0.62) 52%,
+    rgba(28, 18, 12, 0.68) 100%
+  );
+  backdrop-filter: blur(24px) saturate(175%) contrast(106%);
+  -webkit-backdrop-filter: blur(24px) saturate(175%) contrast(106%);
+  border: 1px solid rgba(243, 206, 122, 0.24);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.62),
+    inset 0 1.5px 0 rgba(255, 248, 234, 0.36),
+    inset 1px 0 0 rgba(255, 244, 224, 0.16),
+    inset 0 -1px 0 rgba(232, 106, 23, 0.22),
+    inset 0 0 36px rgba(243, 206, 122, 0.05);
+}
+
+/* Curved liquid specular caustic highlight across top-left glass edge */
+.liquid-glass::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 75% at 12% 0%,
+    rgba(255, 248, 232, 0.16) 0%,
+    rgba(243, 206, 122, 0.05) 36%,
+    transparent 65%
+  );
+}
+
+/* Subtle warm refractive rim along bottom-right edge */
+.liquid-glass::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    90% 60% at 92% 100%,
+    rgba(232, 106, 23, 0.12) 0%,
+    transparent 60%
+  );
+}
+
+/* Lighter translucent liquid glass variant for book-page overlays */
+.liquid-glass-page {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(
+    155deg,
+    rgba(14, 12, 10, 0.78) 0%,
+    rgba(9, 8, 7, 0.72) 100%
+  );
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid rgba(243, 206, 122, 0.22);
+  box-shadow:
+    0 20px 55px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 248, 234, 0.28),
+    inset 0 -1px 0 rgba(232, 106, 23, 0.18);
+}
+
+/* Tactile projected-cinema film grain overlay (2% opacity) */
 .film-grain-overlay {
   pointer-events: none;
   position: fixed;
   inset: 0;
   z-index: 20;
-  opacity: 0.025;
+  opacity: 0.02;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
 }
