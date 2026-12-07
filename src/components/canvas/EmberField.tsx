@@ -41,7 +41,7 @@ const vertexShader = /* glsl */ `
 
     float edgeFade = smoothstep(5.5, 3.6, abs(pos.y));
     vColor = aColor;
-    vAlpha = breath * edgeFade * 0.28;
+    vAlpha = breath * edgeFade * 0.44;
   }
 `;
 
