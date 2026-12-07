@@ -10,10 +10,12 @@ import RifleSculpture from "./RifleSculpture";
 import DisentangleThreads from "./DisentangleThreads";
 import HeirloomSculpture from "./HeirloomSculpture";
 import HelixSculpture from "./HelixSculpture";
+import RelicPedestal from "./RelicPedestal";
 import EmberField from "./EmberField";
 
 function SceneChoreography() {
   const rifleRigRef = useRef<THREE.Group>(null);
+  const pedestalRigRef = useRef<THREE.Group>(null);
   const heirloomRigRef = useRef<THREE.Group>(null);
   const helixRigRef = useRef<THREE.Group>(null);
 
@@ -27,19 +29,13 @@ function SceneChoreography() {
     const s9 = THREE.MathUtils.clamp(scrollStore.s9, 0, 1);
     const s10 = THREE.MathUtils.clamp(scrollStore.s10, 0, 1);
 
-    // Calm cinema camera breath
+    // Calm gallery camera breathing
     state.camera.position.x = Math.sin(t * 0.16) * 0.04;
     state.camera.position.y = Math.cos(t * 0.14) * 0.03;
     state.camera.lookAt(0, 0, 0);
 
     // =========================================================================
     // 1. RIFLE RIG CHOREOGRAPHY
-    //    - Ch IV (s4): RIGHT half (x: +1.72) angled + taut disentangling silk threads
-    //    - Ch V (s5): Exits smoothly so Heirloom Locket owns Ch V alone
-    //    - Ch VI (s6): Re-enters RIGHT (x: +1.78) and rises UPRIGHT VERTICAL (rotZ -> PI/2)
-    //    - Ch VII (s7): Glides LEFT (x: -1.68) VERTICAL STRAIGHT INSIDE THE DNA HELIX!
-    //    - Ch VIII (s8): Glides RIGHT (x: +1.68) and lowers calmly to HORIZONTAL REST
-    //    - Ch IX (s9): Exits smoothly so upright DNA Helix owns Ch IX alone
     // =========================================================================
     const rifle = rifleRigRef.current;
     if (rifle) {
@@ -57,11 +53,11 @@ function SceneChoreography() {
         let rz = 0.0;
         let rotX = 0.12;
         let rotY = -0.35;
-        let rotZ = 0.34; // Poised diagonal silhouette contained cleanly inside the right half!
+        let rotZ = 0.34;
         let scale = 0.76;
 
         if (vis4 > 0.01 && s6 < 0.001) {
-          // Chapter IV: Strictly contained in right half (zero overlap with left text!)
+          // Chapter IV: Rifle + braided silk threads strictly inside the right half
           const enter = THREE.MathUtils.smoothstep(s4, 0.0, 0.18);
           const exit = THREE.MathUtils.smoothstep(s4, 0.86, 1.0);
           rx = THREE.MathUtils.lerp(3.6, 1.72, enter) + exit * 2.4;
@@ -72,7 +68,7 @@ function SceneChoreography() {
           rotZ = 0.34;
           scale = THREE.MathUtils.lerp(0.62, 0.76, enter) * (1 - exit * 0.4);
         } else {
-          // Chapter VI: Re-enters on RIGHT and rises smoothly to UPRIGHT VERTICAL
+          // Chapter VI: Re-enters RIGHT and rises smoothly to UPRIGHT VERTICAL
           const enter6 = THREE.MathUtils.smoothstep(s6, 0.0, 0.2);
           const standVertical = THREE.MathUtils.smoothstep(s6, 0.22, 0.85);
           rx = THREE.MathUtils.lerp(3.8, 1.78, enter6);
@@ -83,29 +79,29 @@ function SceneChoreography() {
           rotZ = THREE.MathUtils.lerp(0.32, Math.PI / 2, standVertical);
           scale = THREE.MathUtils.lerp(0.65, 0.78, enter6);
 
-          // Chapter VII: VERTICAL RIFLE glides cleanly to LEFT (x: -1.68) STRAIGHT INSIDE THE DNA HELIX!
+          // Chapter VII: VERTICAL RIFLE glides LEFT (x: -1.68) STRAIGHT INSIDE THE DNA DOUBLE HELIX!
           if (s7 > 0.001) {
             const toHelix = THREE.MathUtils.smoothstep(s7, 0.0, 0.32);
             rx = THREE.MathUtils.lerp(1.78, -1.68, toHelix);
             ry = Math.sin(t * 0.6) * 0.04;
             rz = 0.0;
             rotX = 0.04;
-            rotY = t * 0.32 + s7 * 1.4; // Rotates harmoniously inside the DNA helix!
-            rotZ = Math.PI / 2; // Perfectly vertical along the helix axis!
+            rotY = t * 0.32 + s7 * 1.4;
+            rotZ = Math.PI / 2;
             scale = THREE.MathUtils.lerp(0.78, 0.72, toHelix);
           }
 
-          // Chapter VIII: Glides RIGHT (x: +1.68) and lowers gently to a resting horizontal plane
+          // Chapter VIII: Glides RIGHT (x: +1.68) and lowers calmly onto the Obsidian & Gold Relic Pedestal!
           if (s8 > 0.001) {
-            const settle = THREE.MathUtils.smoothstep(s8, 0.0, 0.42);
+            const settle = THREE.MathUtils.smoothstep(s8, 0.0, 0.45);
             const exit8 = THREE.MathUtils.smoothstep(s8, 0.85, 1.0);
             rx = THREE.MathUtils.lerp(-1.68, 1.68, settle) + exit8 * 2.6;
-            ry = THREE.MathUtils.lerp(0.0, -0.32, settle);
+            ry = THREE.MathUtils.lerp(0.0, -0.06, settle);
             rz = 0.0;
-            rotX = THREE.MathUtils.lerp(0.04, 0.16, settle);
-            rotY = THREE.MathUtils.lerp(0.4, -0.38, settle);
-            rotZ = THREE.MathUtils.lerp(Math.PI / 2, 0.02, settle); // Calm horizontal rest!
-            scale = THREE.MathUtils.lerp(0.72, 0.78, settle) * (1 - exit8 * 0.45);
+            rotX = THREE.MathUtils.lerp(0.04, 0.14, settle);
+            rotY = THREE.MathUtils.lerp(0.4, -0.32, settle);
+            rotZ = THREE.MathUtils.lerp(Math.PI / 2, 0.0, settle);
+            scale = THREE.MathUtils.lerp(0.72, 0.76, settle) * (1 - exit8 * 0.45);
           }
         }
 
@@ -116,7 +112,26 @@ function SceneChoreography() {
     }
 
     // =========================================================================
-    // 2. HEIRLOOM LOCKET RIG CHOREOGRAPHY (Dedicated to Chapter V: "Passed Down")
+    // 2. OBSIDIAN & GOLD RELIC PEDESTAL (Rises smoothly beneath the resting rifle in Chapter VIII!)
+    // =========================================================================
+    const pedestal = pedestalRigRef.current;
+    if (pedestal) {
+      const enter8 = THREE.MathUtils.smoothstep(s8, 0.18, 0.52);
+      const exit8 = THREE.MathUtils.smoothstep(s8, 0.85, 1.0);
+      const presence = enter8 * (1 - exit8);
+      pedestal.visible = presence > 0.01;
+
+      if (pedestal.visible) {
+        const px = 1.68 + exit8 * 2.6;
+        const py = THREE.MathUtils.lerp(-1.85, -0.22, enter8);
+        pedestal.position.set(px, py, 0.0);
+        pedestal.rotation.set(0.14, -0.32, 0.0);
+        pedestal.scale.setScalar(0.76 * (1 - exit8 * 0.45));
+      }
+    }
+
+    // =========================================================================
+    // 3. CLASSICAL ALABASTER CHEEK BUST + BAROQUE GOLD HEIRLOOM MIRROR (Chapter V)
     // =========================================================================
     const heirloom = heirloomRigRef.current;
     if (heirloom) {
@@ -127,20 +142,16 @@ function SceneChoreography() {
       heirloom.visible = presence > 0.01;
       if (heirloom.visible) {
         const hx = THREE.MathUtils.lerp(-3.8, -1.72, enter5) - exit5 * 2.2;
-        const hy = 0.05 + Math.sin(t * 0.85) * 0.07;
-        const hz = 0.15;
+        const hy = 0.04 + Math.sin(t * 0.8) * 0.06;
+        const hz = 0.12;
         heirloom.position.set(hx, hy, hz);
-        heirloom.rotation.set(0.06, -0.25 + Math.sin(t * 0.45) * 0.24 + s5 * 0.6, 0.03);
-        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.65, 1.08, enter5) * (1 - exit5 * 0.4));
+        heirloom.rotation.set(0.05, 0.16 + Math.sin(t * 0.42) * 0.22 + (s5 - 0.5) * 0.45, 0.02);
+        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.68, 1.06, enter5) * (1 - exit5 * 0.4));
       }
     }
 
     // =========================================================================
-    // 3. DNA DOUBLE HELIX RIG CHOREOGRAPHY
-    //    - Ch VII (s7): Encases the VERTICAL RIFLE on the LEFT (x: -1.68)!
-    //    - Ch VIII (s8): Quietly recesses so resting horizontal Rifle owns Ch VIII alone
-    //    - Ch IX (s9): Stands tall, upright, and anchored on the LEFT (x: -1.68)!
-    //    - Ch X (s10): Exits cleanly as Counting Descent book returns on the RIGHT
+    // 4. MOLECULAR-JEWELRY DNA DOUBLE HELIX (Chapters VII & IX)
     // =========================================================================
     const helix = helixRigRef.current;
     if (helix) {
@@ -167,11 +178,8 @@ function SceneChoreography() {
         const hz = -0.15;
 
         helix.position.set(hx, hy, hz);
-        // Rotates cleanly in sync around the vertical rifle in Chapter VII, and serenely alone in Chapter IX
         helix.rotation.set(0.04, t * 0.32 + (isCh9 ? s9 * 1.4 : s7 * 1.4), 0.0);
-        helix.scale.setScalar(
-          THREE.MathUtils.lerp(0.6, 0.84, enter) * (1 - exit * 0.45)
-        );
+        helix.scale.setScalar(THREE.MathUtils.lerp(0.6, 0.84, enter) * (1 - exit * 0.45));
       }
     }
   });
@@ -179,13 +187,13 @@ function SceneChoreography() {
   return (
     <>
       <color attach="background" args={["#050505"]} />
-      <fogExp2 attach="fog" args={["#050505", 0.052]} />
+      <fogExp2 attach="fog" args={["#050505", 0.05]} />
 
-      {/* Procedural museum gallery reflection environment */}
+      {/* Procedural museum gallery reflection studio */}
       <Environment resolution={256}>
         <Lightformer
           form="rect"
-          intensity={2.6}
+          intensity={2.7}
           color="#FFF5E2"
           position={[4, 5, 5]}
           scale={[7, 5, 1]}
@@ -193,7 +201,7 @@ function SceneChoreography() {
         />
         <Lightformer
           form="rect"
-          intensity={3.0}
+          intensity={3.1}
           color="#FF8A38"
           position={[-6, 2, -2]}
           scale={[5, 6, 1]}
@@ -201,7 +209,7 @@ function SceneChoreography() {
         />
         <Lightformer
           form="ring"
-          intensity={2.0}
+          intensity={2.1}
           color="#E6BA62"
           position={[0, -4, 3]}
           scale={6}
@@ -209,17 +217,17 @@ function SceneChoreography() {
         />
       </Environment>
 
-      {/* Directional raking light catches paper fibers, curved pages, carved walnut, brushed steel & gold */}
+      {/* Directional raking key light + burnt-orange rim light + warm gallery fill */}
       <ambientLight intensity={0.68} color="#3D3124" />
-      <directionalLight position={[4.2, 5.2, 5.8]} intensity={2.55} color="#FFF3DC" />
+      <directionalLight position={[4.2, 5.2, 5.8]} intensity={2.6} color="#FFF3DC" />
       <spotLight
         position={[-5.2, 4.4, -1.8]}
         angle={0.58}
         penumbra={0.85}
-        intensity={5.0}
+        intensity={5.2}
         color="#FF7F2A"
       />
-      <pointLight position={[2.0, -2.0, 4.0]} intensity={1.45} color="#E6BA62" distance={15} />
+      <pointLight position={[2.0, -2.0, 4.0]} intensity={1.5} color="#E6BA62" distance={15} />
 
       <Suspense fallback={null}>
         <BookSculpture />
@@ -228,6 +236,10 @@ function SceneChoreography() {
       <group ref={rifleRigRef} visible={false}>
         <RifleSculpture />
         <DisentangleThreads />
+      </group>
+
+      <group ref={pedestalRigRef} visible={false}>
+        <RelicPedestal />
       </group>
 
       <group ref={heirloomRigRef} visible={false}>

@@ -28,6 +28,7 @@ const Stage = dynamic(() => import("@/components/canvas/Stage"), {
 export default function HomePage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Weighted, unhurried, silky-smooth scrolling for live smartboard presentation
@@ -42,6 +43,9 @@ export default function HomePage() {
     lenis.on("scroll", (e: Lenis) => {
       scrollStore.globalProgress = e.progress;
       scrollStore.scrollVelocity = e.velocity;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${e.progress})`;
+      }
       ScrollTrigger.update();
     });
 
@@ -94,6 +98,18 @@ export default function HomePage() {
 
   return (
     <>
+      {/* Whisper-quiet 2px burnished-gold presentation progress filament along top edge */}
+      <div
+        className="no-print pointer-events-none fixed left-0 top-0 z-50 h-[2px] w-full bg-[#F3CE7A]/10"
+        aria-hidden="true"
+      >
+        <div
+          ref={progressBarRef}
+          className="h-full w-full origin-left bg-gradient-to-r from-[#D4A853] to-[#FF8A38]"
+          style={{ transform: "scaleX(0)" }}
+        />
+      </div>
+
       <div className="no-print">
         <Stage />
       </div>
