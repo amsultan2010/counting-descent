@@ -5,25 +5,25 @@ import { COMPARATIVE_MATRIX, EVIDENCE_SECTIONS } from "@/data/content";
 
 interface EvidenceKeyDrawerProps {
   open: boolean;
-  onOpen: () => void;
-  onClose: () => void;
+  onOpenChange: (open: boolean) => void;
 }
 
 export default function EvidenceKeyDrawer({
   open,
-  onOpen,
-  onClose,
+  onOpenChange,
 }: EvidenceKeyDrawerProps) {
+  const onClose = () => onOpenChange(false);
+
   useEffect(() => {
     if (!open) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        onOpenChange(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose]);
+  }, [open, onOpenChange]);
 
   const handlePrint = () => {
     window.print();
@@ -31,17 +31,6 @@ export default function EvidenceKeyDrawer({
 
   return (
     <>
-      {/* Single quiet high-contrast trigger in top-right corner, zero navbar behind it */}
-      <button
-        type="button"
-        onClick={open ? onClose : onOpen}
-        aria-expanded={open}
-        aria-controls="evidence-key-drawer"
-        className="no-print fixed right-6 top-6 z-40 cursor-pointer border border-[#F3CE7A]/50 bg-[#050505]/90 px-5 py-2 font-serif text-base font-medium tracking-[0.03em] text-[#FFFFFF] transition-colors hover:border-[#FF8A38] hover:text-[#FF8A38] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[#F3CE7A] sm:right-8 sm:top-7"
-      >
-        Evidence Key
-      </button>
-
       {/* Subtle dim backdrop when drawer is open */}
       <div
         onClick={onClose}

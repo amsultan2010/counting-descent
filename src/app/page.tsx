@@ -17,6 +17,7 @@ import FormLineageScene from "@/components/sections/FormLineageScene";
 import FormPassedDownScene from "@/components/sections/FormPassedDownScene";
 import SynthesisOutroScene from "@/components/sections/SynthesisOutroScene";
 import ChapterRail from "@/components/ChapterRail";
+import TopGlassToolbar from "@/components/TopGlassToolbar";
 import EvidenceKeyDrawer from "@/components/EvidenceKeyDrawer";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -116,12 +117,17 @@ export default function HomePage() {
 
       <div className="film-grain-overlay" aria-hidden="true" />
 
+      <TopGlassToolbar
+        evidenceOpen={drawerOpen}
+        onToggleEvidenceKey={() => setDrawerOpen((prev) => !prev)}
+        onSelectChapter={scrollToSection}
+      />
+
       <ChapterRail onSelectChapter={scrollToSection} />
 
       <EvidenceKeyDrawer
         open={drawerOpen}
-        onOpen={() => setDrawerOpen(true)}
-        onClose={() => setDrawerOpen(false)}
+        onOpenChange={setDrawerOpen}
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
