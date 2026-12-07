@@ -9,9 +9,12 @@ import { scrollStore } from "@/lib/scrollStore";
 import HeroBookScene from "@/components/sections/HeroBookScene";
 import ThesisScene from "@/components/sections/ThesisScene";
 import PoemsAnatomyScene from "@/components/sections/PoemsAnatomyScene";
-import CoreIdeaOneScene from "@/components/sections/CoreIdeaOneScene";
-import CoreIdeaTwoScene from "@/components/sections/CoreIdeaTwoScene";
-import CoreIdeaThreeScene from "@/components/sections/CoreIdeaThreeScene";
+import ShameLineageScene from "@/components/sections/ShameLineageScene";
+import ShamePassedDownScene from "@/components/sections/ShamePassedDownScene";
+import AllegoryLineageScene from "@/components/sections/AllegoryLineageScene";
+import AllegoryPassedDownScene from "@/components/sections/AllegoryPassedDownScene";
+import FormLineageScene from "@/components/sections/FormLineageScene";
+import FormPassedDownScene from "@/components/sections/FormPassedDownScene";
 import SynthesisOutroScene from "@/components/sections/SynthesisOutroScene";
 import ChapterRail from "@/components/ChapterRail";
 import EvidenceKeyDrawer from "@/components/EvidenceKeyDrawer";
@@ -27,7 +30,7 @@ export default function HomePage() {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Weighted, slow, silky-smooth scrolling tuned for live smartboard presentation
+    // Weighted, unhurried, silky-smooth scrolling for live smartboard presentation
     const lenis = new Lenis({
       lerp: 0.055,
       wheelMultiplier: 0.55,
@@ -105,13 +108,17 @@ export default function HomePage() {
         onClose={() => setDrawerOpen(false)}
       />
 
+      {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
       <main className="no-print relative z-10">
         <HeroBookScene />
         <ThesisScene />
         <PoemsAnatomyScene />
-        <CoreIdeaOneScene />
-        <CoreIdeaTwoScene />
-        <CoreIdeaThreeScene />
+        <ShameLineageScene />
+        <ShamePassedDownScene />
+        <AllegoryLineageScene />
+        <AllegoryPassedDownScene />
+        <FormLineageScene />
+        <FormPassedDownScene />
         <SynthesisOutroScene
           onOpenEvidenceKey={() => setDrawerOpen(true)}
           onReturnToTop={scrollToTop}

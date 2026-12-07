@@ -29,9 +29,9 @@ export default function SynthesisOutroScene({
         start: "top top",
         end: "bottom bottom",
         onUpdate: (self) => {
-          scrollStore.s7 = self.progress;
+          scrollStore.s10 = self.progress;
           if (self.isActive) {
-            setActiveChapter(7);
+            setActiveChapter(10);
           }
         },
       });
@@ -44,7 +44,7 @@ export default function SynthesisOutroScene({
       id="chapter-synthesis"
       ref={sectionRef}
       className="relative z-10 min-h-[180vh]"
-      aria-label="Chapter VII: Final Synthesis"
+      aria-label="Chapter X: Final Synthesis"
     >
       {/* Left-aligned monumental close balanced against the returning Counting Descent book on the right */}
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
