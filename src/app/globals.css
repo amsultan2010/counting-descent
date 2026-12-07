@@ -1,15 +1,24 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-serif: var(--font-cormorant), Georgia, serif;
-  --font-sans: var(--font-instrument), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-playfair), Georgia, serif;
 }
 
 html,
 body {
   background-color: #050505;
-  color: #f4efe6;
+  color: #faf6ee;
+  font-family: var(--font-playfair), Georgia, serif;
   overflow-x: clip;
+}
+
+/* Feather-soft radial obsidian scrim behind focal copy over bright 3D sculptures (zero box edges) */
+.text-scrim {
+  text-shadow:
+    0 2px 18px rgba(5, 5, 5, 0.96),
+    0 6px 38px rgba(5, 5, 5, 0.9),
+    0 0 8px rgba(5, 5, 5, 0.92);
 }
 
 /* Tactile projected-cinema film grain overlay (2.5% opacity) */
@@ -84,7 +93,7 @@ body {
   .evidence-paragraphs h3 {
     color: #111111 !important;
     font-size: 9.5pt !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     line-height: 1.15 !important;
   }
 
@@ -107,7 +116,7 @@ body {
   .evidence-matrix h3 {
     color: #111111 !important;
     font-size: 9.5pt !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     margin-bottom: 4pt !important;
   }
 

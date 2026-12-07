@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Instrument_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-
-const instrumentSans = Instrument_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-instrument",
+const playfair = localFont({
+  src: [
+    {
+      path: "./fonts/PlayfairDisplay-VariableFont_wght.ttf",
+      weight: "400 900",
+      style: "normal",
+    },
+    {
+      path: "./fonts/PlayfairDisplay-Italic-VariableFont_wght.ttf",
+      weight: "400 900",
+      style: "italic",
+    },
+  ],
+  variable: "--font-playfair",
   display: "swap",
 });
 
@@ -29,8 +31,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${instrumentSans.variable}`}>
-      <body className="bg-[#050505] text-[#F4EFE6] antialiased selection:bg-[#E86A17]/35 selection:text-[#FFFFFF]">
+    <html lang="en" className={playfair.variable}>
+      <body className="bg-[#050505] font-serif text-[#FAF6EE] antialiased selection:bg-[#E86A17]/40 selection:text-[#FFFFFF]">
         {children}
       </body>
     </html>
