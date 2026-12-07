@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import "glisse/styles.css";
 import "./globals.css";
 
 const playfair = localFont({
@@ -31,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={playfair.variable}>
+    <html lang="en" data-theme="dark" className={playfair.variable}>
       <body className="bg-[#050505] font-serif text-[#FAF6EE] antialiased selection:bg-[#E86A17]/40 selection:text-[#FFFFFF]">
         {children}
       </body>

@@ -258,6 +258,7 @@ function SceneChoreography() {
 export default function Stage() {
   return (
     <div
+      data-glisse-backdrop=""
       className="fixed inset-0 z-0 pointer-events-none"
       style={{
         background:
@@ -272,6 +273,7 @@ export default function Stage() {
           antialias: true,
           powerPreference: "high-performance",
           alpha: false,
+          preserveDrawingBuffer: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.06,
         }}

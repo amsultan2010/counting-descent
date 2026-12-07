@@ -5,6 +5,15 @@
   --font-sans: var(--font-playfair), Georgia, serif;
 }
 
+:root {
+  --lg-fill: #d4621a;
+  --lg-foreground: #faf6ee;
+  --lg-glass: rgb(34 28 23 / 0.54);
+  --lg-rim-shine: 0.28;
+  --lg-glass-dispersion: 0.45;
+  --lg-corner-shape: squircle;
+}
+
 html,
 body {
   background-color: #050505;
