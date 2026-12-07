@@ -139,13 +139,13 @@ function SceneChoreography() {
     // =========================================================================
     const heirloom = heirloomRigRef.current;
     if (heirloom) {
-      const enter5 = THREE.MathUtils.smoothstep(s5, 0.0, 0.3);
+      const enter5 = THREE.MathUtils.smoothstep(s5, 0.0, 0.22);
       const exit5 = THREE.MathUtils.smoothstep(s5, 0.76, 0.99);
       const presence = enter5 * (1 - exit5);
 
       heirloom.visible = presence > 0.005;
       if (heirloom.visible) {
-        const hx = THREE.MathUtils.lerp(-3.8, -1.62, enter5) - exit5 * 2.2;
+        const hx = THREE.MathUtils.lerp(-3.6, -1.48, enter5) - exit5 * 2.2;
         const hy = 0.02 + Math.sin(t * 0.45) * 0.03;
         const hz = 0.1;
         heirloom.position.set(hx, hy, hz);

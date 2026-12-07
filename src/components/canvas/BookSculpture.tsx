@@ -1101,7 +1101,7 @@ export default function BookSculpture() {
     let sc = 0.94;
 
     if (return10 > 0.01 && exited >= 0.98) {
-      px = THREE.MathUtils.lerp(2.8, 1.38, return10);
+      px = THREE.MathUtils.lerp(2.6, 0.78, return10);
       py = THREE.MathUtils.lerp(-1.6, -0.04, return10) + Math.sin(t * 0.45) * 0.03;
       pz = THREE.MathUtils.lerp(-2.2, -0.2, return10);
       rx = 0.1;
