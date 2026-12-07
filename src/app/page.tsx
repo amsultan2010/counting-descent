@@ -1,103 +1,128 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { scrollStore } from "@/lib/scrollStore";
+import HeroBookScene from "@/components/sections/HeroBookScene";
+import ThesisScene from "@/components/sections/ThesisScene";
+import PoemsAnatomyScene from "@/components/sections/PoemsAnatomyScene";
+import CoreIdeaOneScene from "@/components/sections/CoreIdeaOneScene";
+import CoreIdeaTwoScene from "@/components/sections/CoreIdeaTwoScene";
+import CoreIdeaThreeScene from "@/components/sections/CoreIdeaThreeScene";
+import SynthesisOutroScene from "@/components/sections/SynthesisOutroScene";
+import ChapterRail from "@/components/ChapterRail";
+import EvidenceKeyDrawer from "@/components/EvidenceKeyDrawer";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const Stage = dynamic(() => import("@/components/canvas/Stage"), {
+  ssr: false,
+});
+
+export default function HomePage() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.5,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on("scroll", (e: Lenis) => {
+      scrollStore.globalProgress = e.progress;
+      scrollStore.scrollVelocity = e.velocity;
+      ScrollTrigger.update();
+    });
+
+    const onTick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(onTick);
+    gsap.ticker.lagSmoothing(0);
+
+    // Refresh ScrollTrigger once web fonts finish loading so sticky heights are exact
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        ScrollTrigger.refresh();
+      });
+    }
+
+    return () => {
+      gsap.ticker.remove(onTick);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Pause Lenis while Evidence Key drawer is open so drawer scrolling is completely independent
+  useEffect(() => {
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+    if (drawerOpen) {
+      lenis.stop();
+    } else {
+      lenis.start();
+    }
+  }, [drawerOpen]);
+
+  const scrollToSection = useCallback((id: string) => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { duration: 1.4 });
+    } else {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+  }, []);
+
+  const scrollToTop = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 1.5 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      {/* Persistent full-viewport WebGL 3D stage fixed behind the scroll container */}
+      <div className="no-print">
+        <Stage />
+      </div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+      {/* Projected-cinema SVG film grain overlay */}
+      <div className="film-grain-overlay" aria-hidden="true" />
+
+      {/* Minimal right-edge Roman numeral chapter progress rail */}
+      <ChapterRail onSelectChapter={scrollToSection} />
+
+      {/* Discreet top-right Evidence Key trigger & obsidian slide-over drawer */}
+      <EvidenceKeyDrawer
+        open={drawerOpen}
+        onOpen={() => setDrawerOpen(true)}
+        onClose={() => setDrawerOpen(false)}
+      />
+
+      {/* Continuous 7-chapter scrollytelling stage */}
+      <main className="no-print relative z-10">
+        <HeroBookScene />
+        <ThesisScene />
+        <PoemsAnatomyScene />
+        <CoreIdeaOneScene />
+        <CoreIdeaTwoScene />
+        <CoreIdeaThreeScene />
+        <SynthesisOutroScene
+          onOpenEvidenceKey={() => setDrawerOpen(true)}
+          onReturnToTop={scrollToTop}
+        />
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    </>
   );
 }
