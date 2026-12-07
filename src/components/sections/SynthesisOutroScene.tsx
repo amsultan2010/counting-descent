@@ -43,19 +43,17 @@ export default function SynthesisOutroScene({
     <section
       id="chapter-synthesis"
       ref={sectionRef}
-      className="relative z-10 min-h-[180vh]"
+      className="relative z-10 min-h-[155vh]"
       aria-label="Chapter X: Final Synthesis"
     >
-      {/* Left-aligned monumental close balanced against the returning Counting Descent book on the right */}
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
-        <div className="text-scrim mx-auto w-full max-w-[1520px]">
-          <div className="max-w-3xl">
-            <h2 className="font-serif font-semibold tracking-[-0.025em] leading-[0.98] text-[clamp(3.6rem,7.2vw,7.4rem)] text-[#FFFFFF]">
-              Inheritance is never{" "}
-              <span className="italic font-bold text-[#F3CE7A]">neutral.</span>
+        <div className="mx-auto w-full max-w-[1520px]">
+          <div className="max-w-3xl text-left">
+            <h2 className="text-balance font-serif font-normal tracking-[-0.025em] leading-[1.0] text-[clamp(3.4rem,6.8vw,6.8rem)] text-[#FFFFFF]">
+              Inheritance is never <span className="text-[#F3CE7A]">neutral.</span>
             </h2>
 
-            <p className="mt-8 max-w-2xl font-serif font-normal text-[clamp(1.4rem,2.1vw,2rem)] leading-[1.48] text-[#FAF6EE]">
+            <p className="mt-8 max-w-2xl text-pretty font-serif font-normal text-[clamp(1.35rem,2vw,1.95rem)] leading-[1.52] text-[#FAF6EE]/92">
               Whether carried in a grandfather&apos;s name or written across a mother&apos;s cheeks, Smith shows that claiming identity means confronting the histories embedded in both society and the self.
             </p>
 
@@ -63,7 +61,7 @@ export default function SynthesisOutroScene({
               <button
                 type="button"
                 onClick={onOpenEvidenceKey}
-                className="cursor-pointer border-b border-[#F3CE7A] pb-1.5 font-serif text-xl sm:text-2xl font-medium tracking-[0.02em] text-[#FFFFFF] transition-colors hover:border-[#FF8A38] hover:text-[#FF8A38] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#F3CE7A]"
+                className="cursor-pointer border-b border-[#F3CE7A] pb-1.5 font-serif text-xl sm:text-2xl font-normal tracking-[0.02em] text-[#FFFFFF] transition-colors hover:border-[#FF8A38] hover:text-[#FF8A38] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#F3CE7A]"
               >
                 Open Evidence Key
               </button>

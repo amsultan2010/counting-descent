@@ -13,12 +13,9 @@ body {
   overflow-x: clip;
 }
 
-/* Soft edge-free readability shadow for typography near 3D sculptures */
+/* Ultra-subtle optical readability hint (never a heavy dark block halo) */
 .text-scrim {
-  text-shadow:
-    0 2px 18px rgba(5, 5, 5, 0.98),
-    0 6px 40px rgba(5, 5, 5, 0.92),
-    0 0 8px rgba(5, 5, 5, 0.95);
+  text-shadow: 0 1px 4px rgba(5, 5, 5, 0.28);
 }
 
 /* Tactile projected-cinema film grain overlay (2% opacity) */

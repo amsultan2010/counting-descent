@@ -57,51 +57,51 @@ function SceneChoreography() {
         let scale = 0.76;
 
         if (vis4 > 0.01 && s6 < 0.001) {
-          // Chapter IV: Rifle + braided silk threads strictly inside the right half (clears right rail)
-          const enter = THREE.MathUtils.smoothstep(s4, 0.0, 0.18);
+          // Chapter IV: Rifle + braided silk threads strictly inside the right half (clears wider left text & right rail)
+          const enter = THREE.MathUtils.smoothstep(s4, 0.0, 0.16);
           const exit = THREE.MathUtils.smoothstep(s4, 0.86, 1.0);
-          rx = THREE.MathUtils.lerp(3.6, 1.48, enter) + exit * 2.4;
-          ry = 0.04 + Math.sin(t * 0.8) * 0.045;
+          rx = THREE.MathUtils.lerp(3.6, 1.68, enter) + exit * 2.4;
+          ry = 0.04 + Math.sin(t * 0.8) * 0.04;
           rz = -0.1;
-          rotX = 0.1 + Math.sin(t * 0.45) * 0.025;
-          rotY = -0.46 + s4 * 0.52;
-          rotZ = 0.34;
-          scale = THREE.MathUtils.lerp(0.6, 0.7, enter) * (1 - exit * 0.4);
+          rotX = 0.1 + Math.sin(t * 0.45) * 0.02;
+          rotY = -0.48 + s4 * 0.5;
+          rotZ = 0.36;
+          scale = THREE.MathUtils.lerp(0.58, 0.68, enter) * (1 - exit * 0.4);
         } else {
           // Chapter VI: Re-enters RIGHT and rises smoothly to UPRIGHT VERTICAL
-          const enter6 = THREE.MathUtils.smoothstep(s6, 0.0, 0.2);
-          const standVertical = THREE.MathUtils.smoothstep(s6, 0.22, 0.85);
-          rx = THREE.MathUtils.lerp(3.8, 1.78, enter6);
+          const enter6 = THREE.MathUtils.smoothstep(s6, 0.0, 0.18);
+          const standVertical = THREE.MathUtils.smoothstep(s6, 0.18, 0.82);
+          rx = THREE.MathUtils.lerp(3.8, 1.88, enter6);
           ry = Math.sin(t * 0.7) * 0.04;
           rz = 0.0;
           rotX = 0.08;
           rotY = -0.35 + s6 * 0.65;
           rotZ = THREE.MathUtils.lerp(0.32, Math.PI / 2, standVertical);
-          scale = THREE.MathUtils.lerp(0.65, 0.78, enter6);
+          scale = THREE.MathUtils.lerp(0.64, 0.76, enter6);
 
-          // Chapter VII: VERTICAL RIFLE glides LEFT (x: -1.68) STRAIGHT INSIDE THE DNA DOUBLE HELIX!
+          // Chapter VII: VERTICAL RIFLE glides LEFT (x: -1.86) STRAIGHT INSIDE THE DNA DOUBLE HELIX!
           if (s7 > 0.001) {
-            const toHelix = THREE.MathUtils.smoothstep(s7, 0.0, 0.32);
-            rx = THREE.MathUtils.lerp(1.78, -1.68, toHelix);
+            const toHelix = THREE.MathUtils.smoothstep(s7, 0.0, 0.28);
+            rx = THREE.MathUtils.lerp(1.88, -1.86, toHelix);
             ry = Math.sin(t * 0.6) * 0.04;
             rz = 0.0;
             rotX = 0.04;
             rotY = t * 0.32 + s7 * 1.4;
             rotZ = Math.PI / 2;
-            scale = THREE.MathUtils.lerp(0.78, 0.72, toHelix);
+            scale = THREE.MathUtils.lerp(0.76, 0.7, toHelix);
           }
 
-          // Chapter VIII: Glides RIGHT (x: +1.48) and lowers calmly onto the Obsidian & Gold Relic Pedestal!
+          // Chapter VIII: Glides RIGHT (x: +1.64) and lowers calmly onto the Obsidian & Gold Relic Pedestal!
           if (s8 > 0.001) {
-            const settle = THREE.MathUtils.smoothstep(s8, 0.0, 0.45);
-            const exit8 = THREE.MathUtils.smoothstep(s8, 0.85, 1.0);
-            rx = THREE.MathUtils.lerp(-1.68, 1.48, settle) + exit8 * 2.6;
-            ry = THREE.MathUtils.lerp(0.0, -0.06, settle);
+            const settle = THREE.MathUtils.smoothstep(s8, 0.0, 0.4);
+            const exit8 = THREE.MathUtils.smoothstep(s8, 0.86, 1.0);
+            rx = THREE.MathUtils.lerp(-1.86, 1.64, settle) + exit8 * 2.6;
+            ry = THREE.MathUtils.lerp(0.0, -0.05, settle);
             rz = 0.0;
             rotX = THREE.MathUtils.lerp(0.04, 0.14, settle);
-            rotY = THREE.MathUtils.lerp(0.4, -0.38, settle);
+            rotY = THREE.MathUtils.lerp(0.4, -0.4, settle);
             rotZ = THREE.MathUtils.lerp(Math.PI / 2, 0.0, settle);
-            scale = THREE.MathUtils.lerp(0.72, 0.68, settle) * (1 - exit8 * 0.45);
+            scale = THREE.MathUtils.lerp(0.7, 0.66, settle) * (1 - exit8 * 0.45);
           }
         }
 
@@ -122,11 +122,11 @@ function SceneChoreography() {
       pedestal.visible = presence > 0.01;
 
       if (pedestal.visible) {
-        const px = 1.48 + exit8 * 2.6;
-        const py = THREE.MathUtils.lerp(-1.85, -0.22, enter8);
+        const px = 1.64 + exit8 * 2.6;
+        const py = THREE.MathUtils.lerp(-1.8, -0.18, enter8);
         pedestal.position.set(px, py, 0.0);
-        pedestal.rotation.set(0.14, -0.38, 0.0);
-        pedestal.scale.setScalar(0.68 * (1 - exit8 * 0.45));
+        pedestal.rotation.set(0.14, -0.4, 0.0);
+        pedestal.scale.setScalar(0.66 * (1 - exit8 * 0.45));
       }
     }
 
@@ -141,12 +141,12 @@ function SceneChoreography() {
 
       heirloom.visible = presence > 0.01;
       if (heirloom.visible) {
-        const hx = THREE.MathUtils.lerp(-3.8, -1.72, enter5) - exit5 * 2.2;
-        const hy = 0.04 + Math.sin(t * 0.8) * 0.06;
-        const hz = 0.12;
+        const hx = THREE.MathUtils.lerp(-3.8, -1.86, enter5) - exit5 * 2.2;
+        const hy = 0.02 + Math.sin(t * 0.8) * 0.05;
+        const hz = 0.1;
         heirloom.position.set(hx, hy, hz);
-        heirloom.rotation.set(0.05, 0.16 + Math.sin(t * 0.42) * 0.22 + (s5 - 0.5) * 0.45, 0.02);
-        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.68, 1.06, enter5) * (1 - exit5 * 0.4));
+        heirloom.rotation.set(0.04, 0.22 + Math.sin(t * 0.4) * 0.2 + (s5 - 0.5) * 0.55, 0.02);
+        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.66, 0.96, enter5) * (1 - exit5 * 0.4));
       }
     }
 
@@ -173,13 +173,13 @@ function SceneChoreography() {
           ? THREE.MathUtils.smoothstep(s9, 0.86, 1.0)
           : THREE.MathUtils.smoothstep(s7, 0.86, 1.0);
 
-        const hx = THREE.MathUtils.lerp(-3.8, -1.68, enter) - exit * 2.4;
+        const hx = THREE.MathUtils.lerp(-3.8, -1.86, enter) - exit * 2.4;
         const hy = Math.sin(t * 0.55) * 0.05;
         const hz = -0.15;
 
         helix.position.set(hx, hy, hz);
         helix.rotation.set(0.04, t * 0.32 + (isCh9 ? s9 * 1.4 : s7 * 1.4), 0.0);
-        helix.scale.setScalar(THREE.MathUtils.lerp(0.6, 0.84, enter) * (1 - exit * 0.45));
+        helix.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.8, enter) * (1 - exit * 0.45));
       }
     }
   });

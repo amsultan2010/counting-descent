@@ -36,7 +36,7 @@ export default function PoemsAnatomyScene() {
     <section
       id="chapter-poems"
       ref={sectionRef}
-      className="relative z-10 min-h-[320vh]"
+      className="relative z-10 min-h-[220vh]"
       aria-label="Chapter III: Living Poetic Anatomy"
     >
       {/* Both full poems are printed directly onto the physical 3D open pages of Counting Descent

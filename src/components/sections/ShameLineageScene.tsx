@@ -23,7 +23,7 @@ export default function ShameLineageScene() {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
-          scrub: 1.0,
+          scrub: true,
           onUpdate: (self) => {
             scrollStore.s4 = self.progress;
             if (self.isActive) {
@@ -33,18 +33,16 @@ export default function ShameLineageScene() {
         },
       });
 
-      gsap.set(".ch4-analysis", { autoAlpha: 0, y: 20 });
+      gsap.set(".ch4-analysis", { autoAlpha: 0, y: 18 });
 
-      // Beat 1 lead-in transitions cleanly into the focused "a lineage" analysis
-      tl.to(".ch4-hook", { autoAlpha: 0, y: -20, duration: 0.14, ease: "power2.in" }, 0.22);
-      tl.to(".ch4-analysis", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.38);
+      tl.to(".ch4-hook", { autoAlpha: 0, y: -18, duration: 0.14, ease: "power2.in" }, 0.2);
+      tl.to(".ch4-analysis", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.36);
 
-      // Kinetic "disentangle" scrub synchronized with the taut golden silk threads unwinding off the 3D Rifle
-      tl.to(".disentangle-word", { letterSpacing: "0.14em", duration: 0.42, ease: "none" }, 0.42);
+      tl.to(".disentangle-word", { letterSpacing: "0.14em", duration: 0.45, ease: "none" }, 0.4);
       tl.to(
         ".disentangle-char",
-        { y: (i: number) => (i % 2 === 0 ? -5 : 5), duration: 0.42, ease: "none" },
-        0.42
+        { y: (i: number) => (i % 2 === 0 ? -5 : 5), duration: 0.45, ease: "none" },
+        0.4
       );
     },
     { scope: sectionRef }
@@ -54,28 +52,26 @@ export default function ShameLineageScene() {
     <section
       id="chapter-shame-lineage"
       ref={sectionRef}
-      className="relative z-10 min-h-[240vh]"
+      className="relative z-10 min-h-[195vh]"
       aria-label="Chapter IV: Inherited Shame in a lineage"
     >
-      {/* Strictly LEFT 43% pure obsidian editorial room — RIGHT 57% belongs solely to the 3D Rifle + Silk Threads */}
+      {/* Left-aligned wider editorial column (zero orphan wraps, lighter weight 400/500, no random italics) */}
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
-        <div className="text-scrim relative mx-auto flex h-full w-full max-w-[1520px] items-center">
-          {/* Hook Beat */}
-          <div className="ch4-hook absolute left-0 top-1/2 w-full max-w-xl -translate-y-1/2 lg:w-[42%] lg:border-r lg:border-[#F3CE7A]/25 lg:pr-12">
-            <h2 className="font-serif font-semibold tracking-[-0.02em] leading-[1.06] text-[clamp(2.7rem,4.5vw,4.6rem)] text-[#FFFFFF]">
+        <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center">
+          <div className="ch4-hook absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
+            <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.5rem,4.1vw,4.2rem)] text-[#FFFFFF]">
               Caught between honoring family and resenting what they leave behind.
             </h2>
           </div>
 
-          {/* Focused "a lineage" Analysis */}
-          <div className="ch4-analysis absolute left-0 top-1/2 w-full max-w-xl -translate-y-1/2 space-y-7 lg:w-[42%] lg:border-r lg:border-[#F3CE7A]/25 lg:pr-12">
-            <p className="font-serif italic text-xl sm:text-2xl text-[#F3CE7A]">
+          <div className="ch4-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-7 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
+            <p className="text-pretty font-serif font-normal text-xl sm:text-2xl text-[#F3CE7A]">
               &ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;
             </p>
 
-            <blockquote className="font-serif font-medium tracking-[-0.02em] leading-[1.12] text-[clamp(2.1rem,3.4vw,3.5rem)] text-[#FFFFFF]">
+            <blockquote className="text-balance font-serif font-normal tracking-[-0.015em] leading-[1.16] text-[clamp(2rem,3.1vw,3.25rem)] text-[#FFFFFF]">
               &ldquo;i am trying to{" "}
-              <span className="disentangle-word inline-block italic font-bold text-[#FF8A38]">
+              <span className="disentangle-word inline-block font-medium text-[#FF8A38]">
                 {DISENTANGLE_CHARS.map((ch, idx) => (
                   <span key={idx} className="disentangle-char inline-block">
                     {ch}
@@ -87,7 +83,7 @@ export default function ShameLineageScene() {
 
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 
-            <p className="font-serif text-xl sm:text-2xl font-normal leading-[1.55] text-[#FAF6EE]">
+            <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
               You cannot simply drop a gun; you must disentangle from it, showing an identity knotted inside inherited violence.
             </p>
           </div>

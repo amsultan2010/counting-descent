@@ -31,12 +31,12 @@ export default function HomePage() {
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Weighted, unhurried, silky-smooth scrolling for live smartboard presentation
+    // Smooth, crisp, immediately responsive Lenis scroll synced 1:1 to GSAP ScrollTrigger
     const lenis = new Lenis({
-      lerp: 0.055,
-      wheelMultiplier: 0.55,
+      lerp: 0.095,
+      wheelMultiplier: 0.85,
       smoothWheel: true,
-      touchMultiplier: 0.95,
+      touchMultiplier: 1.15,
     });
     lenisRef.current = lenis;
 

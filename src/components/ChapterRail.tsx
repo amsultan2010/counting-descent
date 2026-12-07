@@ -37,13 +37,13 @@ export default function ChapterRail({ onSelectChapter }: ChapterRailProps) {
               aria-current={isCurrent ? "location" : undefined}
               className={`group relative cursor-pointer bg-[#050505]/92 px-2 py-0.5 font-serif text-sm tracking-[0.08em] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F3CE7A] ${
                 isCurrent
-                  ? "text-[#FF8A38] font-bold"
+                  ? "text-[#FF8A38] font-medium"
                   : "text-[#FAF6EE]/60 font-normal hover:text-[#F3CE7A]"
               }`}
             >
               <span>{chapter.roman}</span>
               {/* Quiet chapter title tooltip revealed cleanly on hover */}
-              <span className="pointer-events-none absolute right-full top-1/2 mr-2.5 -translate-y-1/2 whitespace-nowrap border border-[#F3CE7A]/25 bg-[#050505]/95 px-2.5 py-0.5 font-serif italic text-xs font-normal text-[#F3CE7A] opacity-0 transition-opacity duration-150 group-hover:opacity-100">
+              <span className="pointer-events-none absolute right-full top-1/2 mr-2.5 -translate-y-1/2 whitespace-nowrap border border-[#F3CE7A]/25 bg-[#050505]/95 px-2.5 py-0.5 font-serif text-xs font-normal text-[#F3CE7A] opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                 {chapter.label}
               </span>
             </button>

@@ -35,7 +35,7 @@ export default function ThesisScene() {
     <section
       id="chapter-thesis"
       ref={sectionRef}
-      className="relative z-10 min-h-[280vh]"
+      className="relative z-10 min-h-[200vh]"
       aria-label="Chapter II: Overarching Thesis"
     >
       {/* Text is printed directly onto the physical 3D open pages of Counting Descent (zero floating cards).
