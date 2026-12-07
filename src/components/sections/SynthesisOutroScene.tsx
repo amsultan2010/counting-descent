@@ -43,7 +43,7 @@ export default function SynthesisOutroScene({
     <section
       id="chapter-synthesis"
       ref={sectionRef}
-      className="relative z-10 min-h-[140vh]"
+      className="relative z-10 min-h-[180vh]"
       aria-label="Chapter VII: Final Synthesis"
     >
       {/* Left-aligned monumental close balanced against the returning Counting Descent book on the right */}

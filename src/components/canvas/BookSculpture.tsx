@@ -788,7 +788,7 @@ export default function BookSculpture() {
       const divePhase = THREE.MathUtils.smoothstep(s1, 0.38, 1.0);
 
       // Center spine at x = 0 when fully open (group origin is at the spine!)
-      px = THREE.MathUtils.lerp(0.45, 0.0, divePhase);
+      px = THREE.MathUtils.lerp(0.26, 0.0, divePhase);
       py = THREE.MathUtils.lerp(0.04 + Math.sin(t * 0.9) * 0.06, -0.02, divePhase);
       // Dive close enough that the 2-page spread fills ~84% of the 16:9 viewport cleanly!
       pz = THREE.MathUtils.lerp(0.35, 1.92, divePhase);
@@ -871,7 +871,7 @@ export default function BookSculpture() {
 
   // Note: Group origin (0,0,0) is placed right at the SPINE so open-book spreads center cleanly!
   return (
-    <group ref={rootRef} position={[0.45, 0.04, 0.35]} rotation={[0.08, -0.38, 0.02]}>
+    <group ref={rootRef} position={[0.26, 0.04, 0.35]} rotation={[0.08, -0.38, 0.02]}>
       {/* Front cover hinged cleanly at the spine */}
       <group ref={frontCoverPivotRef} position={[0, 0, depth / 2 - boardT / 2]}>
         {/* Beveled terracotta cloth board */}

@@ -92,7 +92,7 @@ export default function HeroBookScene() {
     <section
       id="chapter-hero"
       ref={sectionRef}
-      className="relative z-10 min-h-[200vh]"
+      className="relative z-10 min-h-[260vh]"
       aria-label="Chapter I: Counting Descent"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">

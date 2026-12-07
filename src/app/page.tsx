@@ -27,11 +27,12 @@ export default function HomePage() {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
+    // Weighted, slow, silky-smooth scrolling tuned for live smartboard presentation
     const lenis = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.055,
+      wheelMultiplier: 0.55,
       smoothWheel: true,
-      touchMultiplier: 1.5,
+      touchMultiplier: 0.95,
     });
     lenisRef.current = lenis;
 
@@ -47,7 +48,6 @@ export default function HomePage() {
     gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
-    // Refresh ScrollTrigger once web fonts finish loading so sticky heights are exact
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         ScrollTrigger.refresh();
@@ -61,7 +61,6 @@ export default function HomePage() {
     };
   }, []);
 
-  // Pause Lenis while Evidence Key drawer is open so drawer scrolling is completely independent
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
@@ -76,7 +75,7 @@ export default function HomePage() {
     const target = document.getElementById(id);
     if (!target) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { duration: 1.4 });
+      lenisRef.current.scrollTo(target, { duration: 1.8 });
     } else {
       target.scrollIntoView({ behavior: "smooth" });
     }
@@ -84,7 +83,7 @@ export default function HomePage() {
 
   const scrollToTop = useCallback(() => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.5 });
+      lenisRef.current.scrollTo(0, { duration: 1.9 });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -92,25 +91,20 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Persistent full-viewport WebGL 3D stage fixed behind the scroll container */}
       <div className="no-print">
         <Stage />
       </div>
 
-      {/* Projected-cinema SVG film grain overlay */}
       <div className="film-grain-overlay" aria-hidden="true" />
 
-      {/* Minimal right-edge Roman numeral chapter progress rail */}
       <ChapterRail onSelectChapter={scrollToSection} />
 
-      {/* Discreet top-right Evidence Key trigger & obsidian slide-over drawer */}
       <EvidenceKeyDrawer
         open={drawerOpen}
         onOpen={() => setDrawerOpen(true)}
         onClose={() => setDrawerOpen(false)}
       />
 
-      {/* Continuous 7-chapter scrollytelling stage */}
       <main className="no-print relative z-10">
         <HeroBookScene />
         <ThesisScene />
