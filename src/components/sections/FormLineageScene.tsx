@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -69,9 +70,22 @@ export default function FormLineageScene() {
           </div>
 
           <div className="ch8-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-6 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
-            <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
-              Lowercase Orthography, Caesura, and Anaphora in &ldquo;a lineage&rdquo;
-            </p>
+            <Glass
+              variant="clear"
+              className="inline-block"
+              style={
+                {
+                  borderRadius: 999,
+                  padding: "6px 16px",
+                  "--lg-rim-shine": 0.72,
+                  "--lg-glass-dispersion": 1,
+                } as CSSProperties
+              }
+            >
+              <p className="font-serif text-sm sm:text-base font-medium tracking-[0.03em] text-[#F3CE7A]">
+                Orthography, Caesura &amp; Anaphora · &ldquo;a lineage&rdquo;
+              </p>
+            </Glass>
 
             <div className="relative py-4">
               <div

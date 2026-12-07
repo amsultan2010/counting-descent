@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -66,9 +66,22 @@ export default function AllegoryLineageScene() {
           </div>
 
           <div className="ch6-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-6 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
-            <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
-              Political Allegory and Structural Juxtaposition in &ldquo;a lineage&rdquo;
-            </p>
+            <Glass
+              variant="clear"
+              className="inline-block"
+              style={
+                {
+                  borderRadius: 999,
+                  padding: "6px 16px",
+                  "--lg-rim-shine": 0.72,
+                  "--lg-glass-dispersion": 1,
+                } as CSSProperties
+              }
+            >
+              <p className="font-serif text-sm sm:text-base font-medium tracking-[0.03em] text-[#F3CE7A]">
+                Political Allegory &amp; Juxtaposition · &ldquo;a lineage&rdquo;
+              </p>
+            </Glass>
 
             <div className="flex flex-col items-start gap-3.5">
               <p className="ch6-war text-balance font-serif font-normal tracking-[-0.015em] leading-[1.12] text-[clamp(1.9rem,3vw,3.1rem)] text-[#FFFFFF]">
@@ -87,8 +100,18 @@ export default function AllegoryLineageScene() {
             </p>
 
             <Glass
-              variant="regular"
-              style={{ borderRadius: 20, padding: "16px 22px" }}
+              interactive
+              style={
+                {
+                  borderRadius: 22,
+                  padding: "16px 22px",
+                  "--lg-glass": "rgb(255 244 226 / 0.085)",
+                  "--lg-blur": "10px",
+                  "--lg-glass-zoom": 1.04,
+                  "--lg-rim-shine": 0.68,
+                  "--lg-glass-dispersion": 1,
+                } as CSSProperties
+              }
               className="w-full"
             >
               <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
