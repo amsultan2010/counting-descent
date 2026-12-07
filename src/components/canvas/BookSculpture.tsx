@@ -1110,25 +1110,25 @@ export default function BookSculpture() {
       const divePhase = THREE.MathUtils.smoothstep(s1, 0.36, 1.0);
 
       px = THREE.MathUtils.lerp(0.25, 0.0, divePhase);
-      py = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.85) * 0.045, -0.05, divePhase);
-      pz = THREE.MathUtils.lerp(-0.15, 0.84, divePhase);
+      py = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.85) * 0.045, -0.04, divePhase);
+      pz = THREE.MathUtils.lerp(-0.15, 0.46, divePhase);
 
-      rx = THREE.MathUtils.lerp(0.08, 0.14, divePhase);
+      rx = THREE.MathUtils.lerp(0.08, 0.12, divePhase);
       ry = -0.38 + spinPhase * (Math.PI * 2 + 0.38);
       rz = THREE.MathUtils.lerp(0.02, 0.0, divePhase);
-      sc = THREE.MathUtils.lerp(0.94, 0.98, divePhase);
+      sc = THREE.MathUtils.lerp(0.94, 0.96, divePhase);
 
       if (divePhase > 0.95 && closePhase < 0.01) {
-        ry = Math.sin(t * 0.25) * 0.022;
-        rx = 0.14 + Math.cos(t * 0.22) * 0.01;
+        ry = Math.sin(t * 0.25) * 0.018;
+        rx = 0.12 + Math.cos(t * 0.22) * 0.01;
         const poemZoom = THREE.MathUtils.smoothstep(s3, 0.04, 0.26) * (1 - closePhase);
-        pz = THREE.MathUtils.lerp(0.84, 0.98, poemZoom);
+        pz = THREE.MathUtils.lerp(0.46, 0.58, poemZoom);
       }
 
       if (closePhase > 0.001) {
         px = THREE.MathUtils.lerp(0.0, -2.6, closePhase);
-        py = THREE.MathUtils.lerp(-0.05, 1.5, closePhase);
-        pz = THREE.MathUtils.lerp(0.98, -3.5, closePhase);
+        py = THREE.MathUtils.lerp(-0.04, 1.5, closePhase);
+        pz = THREE.MathUtils.lerp(0.58, -3.5, closePhase);
         rx = THREE.MathUtils.lerp(0.14, 0.42, closePhase);
         ry = closePhase * Math.PI * 1.45;
         rz = closePhase * -0.2;
