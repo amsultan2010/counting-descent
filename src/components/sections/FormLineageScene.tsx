@@ -1,0 +1,102 @@
+"use client";
+
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { scrollStore, setActiveChapter } from "@/lib/scrollStore";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+export default function FormLineageScene() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+          onUpdate: (self) => {
+            scrollStore.s8 = self.progress;
+            if (self.isActive) {
+              setActiveChapter(8);
+            }
+          },
+        },
+      });
+
+      gsap.set(".ch8-analysis", { autoAlpha: 0, y: 18 });
+
+      tl.to(".ch8-hook", { autoAlpha: 0, y: -18, duration: 0.14, ease: "power2.in" }, 0.2);
+      tl.to(".ch8-analysis", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.36);
+
+      tl.to(".ch8-caesura", { width: "3.2rem", duration: 0.4, ease: "none" }, 0.42);
+      tl.fromTo(
+        ".ch8-anaphora-echo",
+        { opacity: 0, y: 8 },
+        { opacity: 0.13, y: 0, stagger: 0.08, duration: 0.28, ease: "none" },
+        0.42
+      );
+    },
+    { scope: sectionRef }
+  );
+
+  return (
+    <section
+      id="chapter-form-lineage"
+      ref={sectionRef}
+      className="relative z-10 min-h-[195vh]"
+      aria-label="Chapter VIII: Orthography, Caesura, and Anaphora in a lineage"
+    >
+      <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
+        <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center">
+          <div className="ch8-hook absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
+            <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,4vw,4.1rem)] text-[#FFFFFF]">
+              Poetic form itself determines which histories can be repositioned, and which permanently endure.
+            </h2>
+          </div>
+
+          <div className="ch8-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-6 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
+            <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
+              Lowercase Orthography, Caesura, and Anaphora in &ldquo;a lineage&rdquo;
+            </p>
+
+            <div className="relative py-4">
+              <div
+                className="pointer-events-none absolute inset-0 flex flex-col justify-between select-none"
+                aria-hidden="true"
+              >
+                <span className="ch8-anaphora-echo font-serif font-normal text-4xl text-[#F3CE7A] -translate-y-4">
+                  i am trying
+                </span>
+                <span className="ch8-anaphora-echo font-serif font-normal text-4xl text-[#F3CE7A] translate-y-4">
+                  i am trying
+                </span>
+              </div>
+
+              <blockquote className="relative z-10 text-balance font-serif font-normal tracking-[-0.015em] leading-[1.32] text-[clamp(1.9rem,3vw,3.1rem)] text-[#FFFFFF]">
+                &ldquo;<span className="font-medium text-[#FF8A38]">i am trying</span> to pick it up
+                <span className="ch8-caesura inline-block w-5 align-baseline">{" "}</span>
+                off the carpet and place it
+                <span className="ch8-caesura inline-block w-5 align-baseline">{" "}</span>
+                back where it belongs&rdquo;
+              </blockquote>
+            </div>
+
+            <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
+
+            <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
+              Unpunctuated lowercase lines fractured by wide internal caesuras visually enact tangled generational memory, yet the resolute anaphora of &ldquo;i am trying&rdquo; asserts kinetic agency to confront and set the burden down.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

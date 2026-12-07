@@ -1,0 +1,261 @@
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+import { scrollStore } from "@/lib/scrollStore";
+
+const THREAD_COUNT = 10;
+const CURVE_POINTS = 16;
+const TUBULAR_SEGMENTS = 72;
+const RADIAL_SEGMENTS = 8;
+const BEAD_PER_THREAD = 3;
+
+function createBraidedSilkBumpTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d")!;
+
+  ctx.fillStyle = "#808080";
+  ctx.fillRect(0, 0, 256, 128);
+
+  // Diagonal braided rope weave pattern
+  ctx.strokeStyle = "#d8d8d8";
+  ctx.lineWidth = 10;
+  for (let x = -128; x < 384; x += 28) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 128, 128);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#3c3c3c";
+  ctx.lineWidth = 4;
+  for (let x = -128; x < 384; x += 28) {
+    ctx.beginPath();
+    ctx.moveTo(x + 14, 0);
+    ctx.lineTo(x + 142, 128);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(36, 2);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+interface ThreadConfig {
+  color: string;
+  emissive: string;
+  xStart: number;
+  xEnd: number;
+  baseRadius: number;
+  turns: number;
+  phaseOffset: number;
+  unwindSpread: number;
+  thickness: number;
+}
+
+// 10 varying-gauge braided silk & metallic filigree cords (restrained, architectural unwind!)
+const THREAD_CONFIGS: ThreadConfig[] = Array.from({ length: THREAD_COUNT }, (_, i) => {
+  const tier = i % 3;
+  const color = tier === 0 ? "#F5D07E" : tier === 1 ? "#FF8A38" : "#FAF2E2";
+  const emissive = tier === 0 ? "#A87922" : tier === 1 ? "#D04E08" : "#B89042";
+  return {
+    color,
+    emissive,
+    xStart: -1.45 + i * 0.14,
+    xEnd: 0.95 + i * 0.13,
+    baseRadius: 0.155 + (i % 3) * 0.026,
+    turns: 2.1 + (i % 2) * 0.55,
+    phaseOffset: (i / THREAD_COUNT) * Math.PI * 2,
+    unwindSpread: 0.38 + (i % 4) * 0.13,
+    thickness: tier === 0 ? 0.0085 : tier === 1 ? 0.0062 : 0.0046,
+  };
+});
+
+function buildThreadPoints(
+  cfg: ThreadConfig,
+  unwind: number,
+  time: number,
+  targetPoints: THREE.Vector3[]
+) {
+  const ease = unwind * unwind * (3 - 2 * unwind);
+
+  for (let p = 0; p < CURVE_POINTS; p++) {
+    const u = p / (CURVE_POINTS - 1);
+    const angle = cfg.phaseOffset + u * Math.PI * 2 * cfg.turns * (1 - ease * 0.6);
+    const envelope = Math.sin(u * Math.PI);
+
+    const radial = cfg.baseRadius + ease * cfg.unwindSpread * (0.32 + envelope * 0.88);
+    const ripple = Math.sin(time * 1.15 + u * 5.0 + cfg.phaseOffset) * (0.007 + ease * 0.028);
+
+    const x = THREE.MathUtils.lerp(cfg.xStart, cfg.xEnd, u) + (u - 0.5) * ease * 0.42;
+    const y = Math.sin(angle) * radial + ripple + 0.07;
+    const z = Math.cos(angle) * radial * 0.8 + ripple * 0.5;
+
+    targetPoints[p].set(x, y, z);
+  }
+}
+
+export default function DisentangleThreads() {
+  const meshRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const knotsRef = useRef<THREE.InstancedMesh>(null);
+  const lastUnwindRef = useRef(-1);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  const { braidedBumpTex, materials, knotGeo, knotMat, pointBuffers, curves, initialGeometries } =
+    useMemo(() => {
+      const bTex = createBraidedSilkBumpTexture();
+
+      const mats = THREAD_CONFIGS.map(
+        (cfg) =>
+          new THREE.MeshStandardMaterial({
+            color: cfg.color,
+            emissive: cfg.emissive,
+            emissiveIntensity: 0.55,
+            bumpMap: bTex,
+            bumpScale: 0.008,
+            roughness: 0.24,
+            metalness: 0.88,
+            transparent: true,
+            opacity: 0.92,
+          })
+      );
+
+      // Tiny sculpted gold filigree tension-knot beads that glide along the unwinding silk cords
+      const kGeo = new THREE.OctahedronGeometry(0.022, 1);
+      const kMat = new THREE.MeshStandardMaterial({
+        color: "#F5D07E",
+        emissive: "#E86A17",
+        emissiveIntensity: 0.6,
+        roughness: 0.18,
+        metalness: 0.95,
+        transparent: true,
+        opacity: 0.92,
+      });
+
+      const buffers = THREAD_CONFIGS.map(() =>
+        Array.from({ length: CURVE_POINTS }, () => new THREE.Vector3())
+      );
+
+      const crvs = buffers.map((pts, i) => {
+        buildThreadPoints(THREAD_CONFIGS[i], 0, 0, pts);
+        return new THREE.CatmullRomCurve3(pts);
+      });
+
+      const geos = crvs.map(
+        (curve, i) =>
+          new THREE.TubeGeometry(
+            curve,
+            TUBULAR_SEGMENTS,
+            THREAD_CONFIGS[i].thickness,
+            RADIAL_SEGMENTS,
+            false
+          )
+      );
+
+      return {
+        braidedBumpTex: bTex,
+        materials: mats,
+        knotGeo: kGeo,
+        knotMat: kMat,
+        pointBuffers: buffers,
+        curves: crvs,
+        initialGeometries: geos,
+      };
+    }, []);
+
+  useEffect(() => {
+    const meshes = meshRefs.current;
+    return () => {
+      braidedBumpTex.dispose();
+      materials.forEach((m) => m.dispose());
+      knotGeo.dispose();
+      knotMat.dispose();
+      meshes.forEach((mesh) => {
+        if (mesh?.geometry) mesh.geometry.dispose();
+      });
+    };
+  }, [braidedBumpTex, materials, knotGeo, knotMat]);
+
+  useFrame((state) => {
+    const s4 = THREE.MathUtils.clamp(scrollStore.s4, 0, 1);
+    const s5 = THREE.MathUtils.clamp(scrollStore.s5, 0, 1);
+
+    const fadeIn = THREE.MathUtils.smoothstep(s4, 0.0, 0.1);
+    const fadeOut =
+      1 - THREE.MathUtils.smoothstep(s4, 0.85, 1.0) - THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
+    const opacity = THREE.MathUtils.clamp(fadeIn * fadeOut, 0, 1);
+
+    const visible = opacity > 0.01;
+    for (let i = 0; i < THREAD_COUNT; i++) {
+      const mesh = meshRefs.current[i];
+      if (!mesh) continue;
+      mesh.visible = visible;
+      materials[i].opacity = opacity * 0.92;
+    }
+    if (knotsRef.current) {
+      knotsRef.current.visible = visible;
+      knotMat.opacity = opacity * 0.95;
+    }
+    if (!visible) return;
+
+    const t = state.clock.getElapsedTime();
+    const quantizedKey = Math.round(s4 * 120) + Math.round(t * 15) * 0.0001;
+    if (Math.abs(quantizedKey - lastUnwindRef.current) < 0.00005) return;
+    lastUnwindRef.current = quantizedKey;
+
+    let beadIdx = 0;
+    for (let i = 0; i < THREAD_COUNT; i++) {
+      const mesh = meshRefs.current[i];
+      if (!mesh) continue;
+      buildThreadPoints(THREAD_CONFIGS[i], s4, t, pointBuffers[i]);
+      const nextGeo = new THREE.TubeGeometry(
+        curves[i],
+        TUBULAR_SEGMENTS,
+        THREAD_CONFIGS[i].thickness,
+        RADIAL_SEGMENTS,
+        false
+      );
+      mesh.geometry.dispose();
+      mesh.geometry = nextGeo;
+
+      if (knotsRef.current) {
+        for (let b = 0; b < BEAD_PER_THREAD; b++) {
+          const u = THREE.MathUtils.clamp(0.2 + b * 0.3 + s4 * 0.08, 0.08, 0.92);
+          const pos = curves[i].getPoint(u);
+          dummy.position.copy(pos);
+          dummy.rotation.set(t * 0.5 + b, t * 0.4 + i, 0);
+          dummy.scale.setScalar(0.85 + (b % 2) * 0.3);
+          dummy.updateMatrix();
+          knotsRef.current.setMatrixAt(beadIdx++, dummy.matrix);
+        }
+      }
+    }
+    if (knotsRef.current) {
+      knotsRef.current.instanceMatrix.needsUpdate = true;
+    }
+  });
+
+  return (
+    <group>
+      {THREAD_CONFIGS.map((_, i) => (
+        <mesh
+          key={i}
+          ref={(el) => {
+            meshRefs.current[i] = el;
+          }}
+          geometry={initialGeometries[i]}
+          material={materials[i]}
+        />
+      ))}
+      <instancedMesh
+        ref={knotsRef}
+        args={[knotGeo, knotMat, THREAD_COUNT * BEAD_PER_THREAD]}
+      />
+    </group>
+  );
+}
