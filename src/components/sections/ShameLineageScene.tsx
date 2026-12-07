@@ -53,20 +53,19 @@ export default function ShameLineageScene() {
       id="chapter-shame-lineage"
       ref={sectionRef}
       className="relative z-10 min-h-[195vh]"
-      aria-label="Chapter IV: Inherited Shame in a lineage"
+      aria-label="Chapter IV: Symbolism and Diction in a lineage"
     >
-      {/* Left-aligned wider editorial column (zero orphan wraps, lighter weight 400/500, no random italics) */}
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
         <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center">
           <div className="ch4-hook absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
-            <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.5rem,4.1vw,4.2rem)] text-[#FFFFFF]">
-              Caught between honoring family and resenting what they leave behind.
+            <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,4vw,4.1rem)] text-[#FFFFFF]">
+              Both speakers inhabit the tension between familial reverence and inherited historical shame.
             </h2>
           </div>
 
-          <div className="ch4-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-7 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
-            <p className="text-pretty font-serif font-normal text-xl sm:text-2xl text-[#F3CE7A]">
-              &ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;
+          <div className="ch4-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-6 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
+            <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
+              Repeated Symbolism and Diction in &ldquo;a lineage&rdquo;
             </p>
 
             <blockquote className="text-balance font-serif font-normal tracking-[-0.015em] leading-[1.16] text-[clamp(2rem,3.1vw,3.25rem)] text-[#FFFFFF]">
@@ -81,10 +80,14 @@ export default function ShameLineageScene() {
               my name from my grandfather&apos;s gun&rdquo;
             </blockquote>
 
+            <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]/85">
+              &ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;
+            </p>
+
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              You cannot simply drop a gun; you must disentangle from it, showing an identity knotted inside inherited violence.
+              Through recurring firearm symbolism and the tactile verb &ldquo;disentangle&rdquo;, Smith conveys that the speaker cannot merely discard his grandfather&apos;s trauma, as his own patronymic remains knotted within inherited racial violence.
             </p>
           </div>
         </div>

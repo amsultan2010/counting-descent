@@ -44,7 +44,7 @@ export default function SynthesisOutroScene({
       id="chapter-synthesis"
       ref={sectionRef}
       className="relative z-10 min-h-[155vh]"
-      aria-label="Chapter X: Final Synthesis"
+      aria-label="Chapter X: Closing Synthesis"
     >
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
         <div className="mx-auto w-full max-w-[1520px]">
@@ -53,8 +53,8 @@ export default function SynthesisOutroScene({
               Inheritance is never <span className="text-[#F3CE7A]">neutral.</span>
             </h2>
 
-            <p className="mt-8 max-w-2xl text-pretty font-serif font-normal text-[clamp(1.35rem,2vw,1.95rem)] leading-[1.52] text-[#FAF6EE]/92">
-              Whether carried in a grandfather&apos;s name or written across a mother&apos;s cheeks, Smith shows that claiming identity means confronting the histories embedded in both society and the self.
+            <p className="mt-8 max-w-2xl text-pretty font-serif font-normal text-[clamp(1.35rem,2vw,1.95rem)] leading-[1.54] text-[#FAF6EE]/92">
+              Whether transmitted through a grandfather&apos;s patronymic and firearm or inscribed across a mother&apos;s cheeks and double-helix, Smith demonstrates that authentic selfhood requires interrogating the histories embedded within both society and the body.
             </p>
 
             <div className="mt-12 flex flex-wrap items-center gap-10">

@@ -52,18 +52,21 @@ export default function FormLineageScene() {
       id="chapter-form-lineage"
       ref={sectionRef}
       className="relative z-10 min-h-[195vh]"
-      aria-label="Chapter VIII: Poetic Form and Agency in a lineage"
+      aria-label="Chapter VIII: Orthography, Caesura, and Anaphora in a lineage"
     >
-      {/* Left-aligned wider editorial column opposite the resting Rifle on its Relic Pedestal */}
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
         <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center">
           <div className="ch8-hook absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
-            <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.5rem,4.1vw,4.2rem)] text-[#FFFFFF]">
-              Structure shapes what can be reclaimed, and what remains.
+            <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,4vw,4.1rem)] text-[#FFFFFF]">
+              Poetic form itself determines which histories can be repositioned, and which permanently endure.
             </h2>
           </div>
 
-          <div className="ch8-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-8 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
+          <div className="ch8-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-6 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
+            <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
+              Lowercase Orthography, Caesura, and Anaphora in &ldquo;a lineage&rdquo;
+            </p>
+
             <div className="relative py-4">
               <div
                 className="pointer-events-none absolute inset-0 flex flex-col justify-between select-none"
@@ -89,7 +92,7 @@ export default function FormLineageScene() {
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              Fractured spacing mirrors broken memory, yet repeated &ldquo;i am trying&rdquo; asserts active agency to confront and reposition the burden.
+              Unpunctuated lowercase lines fractured by wide internal caesuras visually enact tangled generational memory, yet the resolute anaphora of &ldquo;i am trying&rdquo; asserts kinetic agency to confront and set the burden down.
             </p>
           </div>
         </div>

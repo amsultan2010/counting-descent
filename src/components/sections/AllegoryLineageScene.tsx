@@ -48,24 +48,27 @@ export default function AllegoryLineageScene() {
       id="chapter-allegory-lineage"
       ref={sectionRef}
       className="relative z-10 min-h-[195vh]"
-      aria-label="Chapter VI: Political Betrayal in a lineage"
+      aria-label="Chapter VI: Political Allegory in a lineage"
     >
-      {/* Left-aligned wider editorial column */}
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
         <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center">
           <div className="ch6-hook absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
-            <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.5rem,4.1vw,4.2rem)] text-[#FFFFFF]">
-              Systemic oppression leaves its mark on both society and DNA.
+            <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,4vw,4.1rem)] text-[#FFFFFF]">
+              Systemic racial oppression inscribes itself across both civic institutions and human biology.
             </h2>
           </div>
 
-          <div className="ch6-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-7 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
-            <div className="flex flex-col items-start gap-4">
-              <p className="ch6-war text-balance font-serif font-normal tracking-[-0.015em] leading-[1.12] text-[clamp(1.95rem,3.1vw,3.2rem)] text-[#FFFFFF]">
+          <div className="ch6-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-6 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
+            <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
+              Political Allegory and Structural Juxtaposition in &ldquo;a lineage&rdquo;
+            </p>
+
+            <div className="flex flex-col items-start gap-3.5">
+              <p className="ch6-war text-balance font-serif font-normal tracking-[-0.015em] leading-[1.12] text-[clamp(1.9rem,3vw,3.1rem)] text-[#FFFFFF]">
                 &ldquo;fought a war for his country&rdquo;
               </p>
               <span className="h-6 w-[1px] bg-[#F3CE7A]/65" aria-hidden="true" />
-              <p className="ch6-carpets text-balance font-serif font-medium tracking-[-0.015em] leading-[1.12] text-[clamp(2.1rem,3.4vw,3.5rem)] text-[#FF8A38]">
+              <p className="ch6-carpets text-balance font-serif font-medium tracking-[-0.015em] leading-[1.12] text-[clamp(2.05rem,3.3vw,3.4rem)] text-[#FF8A38]">
                 &ldquo;cleaned carpets for white folks&rdquo;
               </p>
             </div>
@@ -73,11 +76,11 @@ export default function AllegoryLineageScene() {
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              Pairing wartime service with segregated labor exposes a society that uses Black citizens as instruments and leaves them with nothing in return.
+              By juxtaposing military sacrifice abroad with segregated domestic labor at home, Smith builds a political allegory exposing a nation that exploits Black citizens as instruments while withholding reciprocity.
             </p>
 
             <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]/90">
-              Even today, the speaker is &ldquo;still told i am picking up after white folks&rdquo;.
+              That social hierarchy persists in the present tense, where the speaker is &ldquo;still told i am picking up after white folks&rdquo;.
             </p>
           </div>
         </div>
