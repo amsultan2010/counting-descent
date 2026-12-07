@@ -3,345 +3,281 @@
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-const FRECKLE_COUNT = 62;
-const SUNBURST_RAYS = 24;
+const PEARL_COUNT = 44;
+const FRECKLE_COUNT = 52;
 
 function seeded(n: number): number {
   const s = Math.sin(n * 91.3 + 47.1) * 43758.5453;
   return s - Math.floor(s);
 }
 
-// Procedural warm Carrara alabaster-marble veining texture for the classical portrait bust
-function createAlabasterMarbleTexture(): THREE.CanvasTexture {
+// Fine concentric guilloché engine-turned brass engraving texture for the mirror's backplate
+function createGuillocheTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = "#F0E6D6";
+  ctx.fillStyle = "#B88632";
   ctx.fillRect(0, 0, 512, 512);
 
-  // Soft warm gold-taupe marble veins
-  for (let i = 0; i < 28; i++) {
-    const startY = (i / 28) * 512;
+  ctx.strokeStyle = "rgba(255, 232, 175, 0.35)";
+  ctx.lineWidth = 1.5;
+  for (let r = 18; r < 250; r += 9) {
     ctx.beginPath();
-    ctx.moveTo(0, startY);
-    for (let x = 0; x <= 512; x += 16) {
-      const y =
-        startY +
-        Math.sin(x * 0.02 + i * 0.9) * 24 +
-        Math.cos(x * 0.045 - i * 0.5) * 11;
-      ctx.lineTo(x, y);
+    for (let a = 0; a <= Math.PI * 2; a += 0.04) {
+      const wave = Math.sin(a * 24) * 2.5;
+      const x = 256 + Math.cos(a) * (r + wave);
+      const y = 256 + Math.sin(a) * (r + wave);
+      if (a === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
-    ctx.strokeStyle =
-      i % 3 === 0 ? "rgba(186, 146, 86, 0.22)" : "rgba(140, 114, 88, 0.14)";
-    ctx.lineWidth = i % 4 === 0 ? 2.6 : 1.2;
+    ctx.closePath();
     ctx.stroke();
   }
 
   const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
 }
 
-// Museum Dual-Piece Heirloom Sculpture for Chapter V ("Passed Down"):
-// 1. Classical Carrara Alabaster-Ivory Bust with sculpted cheekbones inlaid with glowing
-//    terracotta-gold kintsugi freckles, resting on a fluted obsidian & 24k gold museum plinth.
-// 2. Framed behind by an ornate Baroque 24k Gold Sunburst Heirloom Mirror halo!
+// High-poly, smooth museum-grade Antique 24k Gold Hand-Mirror & Cloisonné Freckle Constellation
+// Built with 128-segment LatheGeometry stepped ogee bezel molding, turned fluted handle,
+// recessed pearl bezel channel, clearcoat obsidian mirror glass, and flush amber-gold freckles.
 export default function HeirloomSculpture() {
+  const pearlsRef = useRef<THREE.InstancedMesh>(null);
   const frecklesRef = useRef<THREE.InstancedMesh>(null);
-  const raysRef = useRef<THREE.InstancedMesh>(null);
 
   const {
-    bustGeo,
-    plinthGeo,
-    outerMirrorGeo,
-    innerBezelGeo,
+    frameLatheGeo,
+    handleLatheGeo,
     mirrorGlassGeo,
-    rayGeo,
+    backPlateGeo,
+    crestRingGeo,
+    pearlGeo,
     freckleGeo,
-    marbleTex,
-    alabasterMat,
-    obsidianMat,
-    obsidianMirrorMat,
+    guillocheTex,
     goldMat,
     antiqueBrassMat,
+    backplateMat,
+    mirrorGlassMat,
     freckleMat,
   } = useMemo(() => {
-    // 1. Sculpted Classical Portrait Bust (LatheGeometry with artistic facial cheek & brow sculpting)
-    const bustProfile: THREE.Vector2[] = [
-      new THREE.Vector2(0.0, -0.78),
-      new THREE.Vector2(0.56, -0.78), // draped classical shoulders base
-      new THREE.Vector2(0.62, -0.62),
-      new THREE.Vector2(0.42, -0.45), // collarbone curve
-      new THREE.Vector2(0.22, -0.32), // slender neck
-      new THREE.Vector2(0.21, -0.14),
-      new THREE.Vector2(0.32, -0.02), // jawline / chin transition
-      new THREE.Vector2(0.45, 0.16), // sculpted cheeks
-      new THREE.Vector2(0.48, 0.36), // prominent cheekbones
-      new THREE.Vector2(0.45, 0.56), // brow / temples
-      new THREE.Vector2(0.4, 0.67), // upper forehead
-      new THREE.Vector2(0.31, 0.75), // crown curve
-      new THREE.Vector2(0.2, 0.795),
-      new THREE.Vector2(0.09, 0.818),
-      new THREE.Vector2(0.0, 0.825), // smooth crown apex
+    // 1. High-poly stepped Baroque Ogee Mirror Frame built via 128-segment LatheGeometry!
+    // Cross-section profile rotated around Y, then tilted forward into XY plane & scaled into a crisp oval
+    const frameProfile: THREE.Vector2[] = [
+      new THREE.Vector2(0.98, -0.045), // inner rear lip
+      new THREE.Vector2(0.98, 0.055), // inner glass bezel wall
+      new THREE.Vector2(1.03, 0.075), // stepped inner fillet
+      new THREE.Vector2(1.08, 0.062), // recessed pearl channel floor
+      new THREE.Vector2(1.13, 0.095), // convex ogee ridge peak
+      new THREE.Vector2(1.19, 0.088),
+      new THREE.Vector2(1.23, 0.052), // outer cove drop
+      new THREE.Vector2(1.25, 0.0), // outer milled rim
+      new THREE.Vector2(1.22, -0.055), // rear chamfer
+      new THREE.Vector2(1.12, -0.078), // solid brass back rim
+      new THREE.Vector2(0.98, -0.045), // close profile cleanly
     ];
-    const bGeo = new THREE.LatheGeometry(bustProfile, 84);
+    const fGeo = new THREE.LatheGeometry(frameProfile, 128);
+    fGeo.rotateX(Math.PI / 2);
+    fGeo.scale(0.84, 1.12, 1.0);
+    fGeo.computeVertexNormals();
 
-    // Sculpt subtle human anatomical facial asymmetry (gentle forward nose bridge, cheek planes, oval cranium)
-    const pos = bGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < pos.count; i++) {
-      const vx = pos.getX(i);
-      const vy = pos.getY(i);
-      const vz = pos.getZ(i);
-
-      // Ovalize head slightly (narrower side-to-side, deeper front-to-back)
-      let nx = vx * 0.86;
-      let nz = vz * 1.06;
-
-      // Sculpt soft classical cheekbones & subtle brow/nose ridge on the front (+Z) face
-      if (vz > 0.05 && vy > -0.05 && vy < 0.68) {
-        const frontMask = THREE.MathUtils.clamp(vz / 0.45, 0, 1);
-        // Subtle nose bridge down center line (x near 0)
-        const noseRidge =
-          Math.exp(-vx * vx * 48) *
-          Math.exp(-Math.pow((vy - 0.3) / 0.18, 2)) *
-          0.11 *
-          frontMask;
-        // Soft sculpted cheek fullness on left & right (+x / -x around y = 0.24)
-        const cheekLeft =
-          Math.exp(-Math.pow((vx + 0.22) / 0.15, 2)) *
-          Math.exp(-Math.pow((vy - 0.24) / 0.14, 2)) *
-          0.075 *
-          frontMask;
-        const cheekRight =
-          Math.exp(-Math.pow((vx - 0.22) / 0.15, 2)) *
-          Math.exp(-Math.pow((vy - 0.24) / 0.14, 2)) *
-          0.075 *
-          frontMask;
-        // Gentle chin point
-        const chin =
-          Math.exp(-vx * vx * 22) *
-          Math.exp(-Math.pow((vy - 0.0) / 0.09, 2)) *
-          0.06 *
-          frontMask;
-
-        nz += noseRidge + cheekLeft + cheekRight + chin;
-        nx *= 1.0 + (cheekLeft + cheekRight) * 0.22;
-      }
-
-      pos.setXYZ(i, nx, vy, nz);
-    }
-    pos.needsUpdate = true;
-    bGeo.computeVertexNormals();
-
-    // 2. Fluted Obsidian & Gold Museum Plinth beneath bust
-    const plinthProfile: THREE.Vector2[] = [
-      new THREE.Vector2(0.0, -1.35),
-      new THREE.Vector2(0.58, -1.35),
-      new THREE.Vector2(0.58, -1.25),
-      new THREE.Vector2(0.46, -1.18),
-      new THREE.Vector2(0.36, -0.96),
-      new THREE.Vector2(0.48, -0.84),
-      new THREE.Vector2(0.48, -0.78),
-      new THREE.Vector2(0.0, -0.78),
+    // 2. Turned Fluted Antique Gold Mirror Handle (64-segment LatheGeometry)
+    const handleProfile: THREE.Vector2[] = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.115, 0.0), // neck collar joining frame
+      new THREE.Vector2(0.13, -0.045), // flared collar ring
+      new THREE.Vector2(0.082, -0.11), // pinched neck waist
+      new THREE.Vector2(0.095, -0.18), // decorative bead ring
+      new THREE.Vector2(0.072, -0.25),
+      new THREE.Vector2(0.105, -0.58), // graceful ergonomic grip swell
+      new THREE.Vector2(0.122, -0.88),
+      new THREE.Vector2(0.088, -1.12), // lower taper
+      new THREE.Vector2(0.108, -1.18), // pommel collar
+      new THREE.Vector2(0.065, -1.27), // teardrop finial
+      new THREE.Vector2(0.0, -1.32), // smooth finial tip
     ];
-    const pGeo = new THREE.LatheGeometry(plinthProfile, 24);
+    const hGeo = new THREE.LatheGeometry(handleProfile, 64);
+    hGeo.computeVertexNormals();
 
-    // 3. Ornate Baroque 24k Gold Sunburst Heirloom Mirror Frame behind bust
-    const oMirror = new THREE.TorusGeometry(1.24, 0.072, 24, 80);
-    oMirror.scale(0.92, 1.18, 0.72);
-
-    const iBezel = new THREE.TorusGeometry(1.13, 0.028, 16, 72);
-    iBezel.scale(0.92, 1.18, 0.85);
-
-    const mGlass = new THREE.CylinderGeometry(1.12, 1.12, 0.04, 60);
+    // 3. Recessed clearcoat obsidian mirror glass disc
+    const mGlass = new THREE.CylinderGeometry(1.0, 1.0, 0.032, 96);
     mGlass.rotateX(Math.PI / 2);
-    mGlass.scale(0.92, 1.18, 1);
+    mGlass.scale(0.84, 1.12, 1.0);
 
-    // Tapered baroque sunburst filigree ray
-    const rGeo = new THREE.ConeGeometry(0.036, 0.32, 6);
+    // 4. Gently domed engine-turned guilloché brass backplate
+    const bPlate = new THREE.SphereGeometry(1.06, 64, 32, 0, Math.PI * 2, 0, Math.PI * 0.45);
+    bPlate.rotateX(-Math.PI / 2);
+    bPlate.scale(0.84, 1.12, 0.12);
 
-    // Delicate inlaid kintsugi amber-gold freckle bead
-    const fGeo = new THREE.SphereGeometry(0.024, 14, 14);
+    // 5. Top sculpted oval crest loop
+    const cRing = new THREE.TorusGeometry(0.12, 0.024, 20, 48);
 
-    const mTex = createAlabasterMarbleTexture();
+    // Smooth gilded pearls & flush cloisonné freckle discs
+    const pGeo = new THREE.SphereGeometry(0.026, 18, 18);
+    const frGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.008, 24);
+    frGeo.rotateX(Math.PI / 2);
 
-    const albMat = new THREE.MeshStandardMaterial({
-      map: mTex,
-      color: "#F3EADF",
-      roughness: 0.34,
-      metalness: 0.06,
-    });
-
-    const obsMat = new THREE.MeshStandardMaterial({
-      color: "#171412",
-      roughness: 0.28,
-      metalness: 0.75,
-    });
-
-    const obsMirrorMat = new THREE.MeshStandardMaterial({
-      color: "#130F0D",
-      roughness: 0.08,
-      metalness: 0.94,
-    });
+    const gTex = createGuillocheTexture();
 
     const gMat = new THREE.MeshStandardMaterial({
-      color: "#F6D482",
-      emissive: "#6E4B10",
-      emissiveIntensity: 0.2,
-      metalness: 0.95,
+      color: "#F3CE7A",
+      emissive: "#6E4A10",
+      emissiveIntensity: 0.16,
+      metalness: 0.96,
       roughness: 0.16,
     });
 
     const aMat = new THREE.MeshStandardMaterial({
-      color: "#C48E36",
+      color: "#C49038",
+      metalness: 0.9,
+      roughness: 0.28,
+    });
+
+    const bpMat = new THREE.MeshStandardMaterial({
+      map: gTex,
+      bumpMap: gTex,
+      bumpScale: 0.006,
       metalness: 0.9,
       roughness: 0.26,
     });
 
-    const fMat = new THREE.MeshStandardMaterial({
+    // Physical clearcoat obsidian mirror glass
+    const mgMat = new THREE.MeshPhysicalMaterial({
+      color: "#120E0C",
+      metalness: 0.85,
+      roughness: 0.08,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      reflectivity: 1.0,
+    });
+
+    const frMat = new THREE.MeshStandardMaterial({
       color: "#FF8A38",
-      emissive: "#E85D0E",
-      emissiveIntensity: 1.5,
-      metalness: 0.3,
-      roughness: 0.2,
+      emissive: "#D8560C",
+      emissiveIntensity: 1.15,
+      metalness: 0.45,
+      roughness: 0.22,
     });
 
     return {
-      bustGeo: bGeo,
-      plinthGeo: pGeo,
-      outerMirrorGeo: oMirror,
-      innerBezelGeo: iBezel,
+      frameLatheGeo: fGeo,
+      handleLatheGeo: hGeo,
       mirrorGlassGeo: mGlass,
-      rayGeo: rGeo,
-      freckleGeo: fGeo,
-      marbleTex: mTex,
-      alabasterMat: albMat,
-      obsidianMat: obsMat,
-      obsidianMirrorMat: obsMirrorMat,
+      backPlateGeo: bPlate,
+      crestRingGeo: cRing,
+      pearlGeo: pGeo,
+      freckleGeo: frGeo,
+      guillocheTex: gTex,
       goldMat: gMat,
       antiqueBrassMat: aMat,
-      freckleMat: fMat,
+      backplateMat: bpMat,
+      mirrorGlassMat: mgMat,
+      freckleMat: frMat,
     };
   }, []);
 
-  // Populate inlaid kintsugi amber freckles across both cheekbones + nose bridge, and baroque sunburst rays
   useEffect(() => {
     const dummy = new THREE.Object3D();
 
+    // Seat 44 smooth gold seed pearls cleanly inside the recessed bezel channel (r = 1.08)
+    if (pearlsRef.current) {
+      for (let i = 0; i < PEARL_COUNT; i++) {
+        const a = (i / PEARL_COUNT) * Math.PI * 2;
+        dummy.position.set(Math.cos(a) * 1.08 * 0.84, Math.sin(a) * 1.08 * 1.12, 0.072);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.setScalar(1);
+        dummy.updateMatrix();
+        pearlsRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      pearlsRef.current.instanceMatrix.needsUpdate = true;
+    }
+
+    // Inlay 52 flush cloisonné amber-gold freckles across the dark reflective mirror glass
     if (frecklesRef.current) {
       const cOrange = new THREE.Color("#FF8A38");
-      const cGold = new THREE.Color("#F6D482");
-      const cTerracotta = new THREE.Color("#D95E20");
+      const cGold = new THREE.Color("#F5CE78");
+      const cTerracotta = new THREE.Color("#D45A1C");
 
       for (let i = 0; i < FRECKLE_COUNT; i++) {
-        // Cluster organically across the left cheek, nose bridge, and right cheek of the alabaster bust
-        const side = i % 5 === 0 ? 0 : i % 2 === 0 ? 1 : -1;
-        const spreadX = (seeded(i + 1) - 0.5) * (side === 0 ? 0.16 : 0.24);
-        const fx = side * 0.2 + spreadX;
-        const fy = 0.16 + seeded(i + 101) * 0.22;
-        // Project onto the curved front cheek surface (+Z)
-        const cheekRadius = 0.49;
-        const fz =
-          Math.sqrt(Math.max(0.04, cheekRadius * cheekRadius - fx * fx * 1.15)) + 0.025;
-        const sc = 0.42 + seeded(i + 201) * 0.85;
+        const a = seeded(i + 1) * Math.PI * 2;
+        const r = Math.sqrt(seeded(i + 101)) * 0.78;
+        const x = Math.cos(a) * r * 0.82;
+        const y = Math.sin(a) * r * 1.08;
+        const sc = 0.45 + seeded(i + 201) * 1.05;
 
-        dummy.position.set(fx, fy, fz);
-        dummy.scale.set(sc, sc, sc * 0.55);
+        dummy.position.set(x, y, 0.022);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(sc, sc, 1);
         dummy.updateMatrix();
         frecklesRef.current.setMatrixAt(i, dummy.matrix);
 
         const pick = seeded(i + 301);
-        frecklesRef.current.setColorAt(i, pick < 0.48 ? cOrange : pick < 0.82 ? cGold : cTerracotta);
+        frecklesRef.current.setColorAt(i, pick < 0.45 ? cOrange : pick < 0.8 ? cGold : cTerracotta);
       }
       frecklesRef.current.instanceMatrix.needsUpdate = true;
       if (frecklesRef.current.instanceColor) frecklesRef.current.instanceColor.needsUpdate = true;
-    }
-
-    if (raysRef.current) {
-      for (let i = 0; i < SUNBURST_RAYS; i++) {
-        const a = (i / SUNBURST_RAYS) * Math.PI * 2;
-        const isLong = i % 2 === 0;
-        const rx = Math.cos(a) * 1.38 * 0.92;
-        const ry = Math.sin(a) * 1.38 * 1.18;
-
-        dummy.position.set(rx, ry, -0.45);
-        dummy.rotation.set(0, 0, a - Math.PI / 2);
-        dummy.scale.set(isLong ? 1.05 : 0.72, isLong ? 1.25 : 0.75, 0.8);
-        dummy.updateMatrix();
-        raysRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      raysRef.current.instanceMatrix.needsUpdate = true;
     }
   }, []);
 
   useEffect(() => {
     return () => {
-      bustGeo.dispose();
-      plinthGeo.dispose();
-      outerMirrorGeo.dispose();
-      innerBezelGeo.dispose();
+      frameLatheGeo.dispose();
+      handleLatheGeo.dispose();
       mirrorGlassGeo.dispose();
-      rayGeo.dispose();
+      backPlateGeo.dispose();
+      crestRingGeo.dispose();
+      pearlGeo.dispose();
       freckleGeo.dispose();
-      marbleTex.dispose();
-      alabasterMat.dispose();
-      obsidianMat.dispose();
-      obsidianMirrorMat.dispose();
+      guillocheTex.dispose();
       goldMat.dispose();
       antiqueBrassMat.dispose();
+      backplateMat.dispose();
+      mirrorGlassMat.dispose();
       freckleMat.dispose();
     };
   }, [
-    bustGeo,
-    plinthGeo,
-    outerMirrorGeo,
-    innerBezelGeo,
+    frameLatheGeo,
+    handleLatheGeo,
     mirrorGlassGeo,
-    rayGeo,
+    backPlateGeo,
+    crestRingGeo,
+    pearlGeo,
     freckleGeo,
-    marbleTex,
-    alabasterMat,
-    obsidianMat,
-    obsidianMirrorMat,
+    guillocheTex,
     goldMat,
     antiqueBrassMat,
+    backplateMat,
+    mirrorGlassMat,
     freckleMat,
   ]);
 
   return (
-    <group>
-      {/* 1. Foreground Hero: Classical Carrara Alabaster Bust + Kintsugi Gold/Amber Freckles */}
-      <group position={[0, 0.05, 0.16]}>
-        <mesh geometry={bustGeo} material={alabasterMat} />
-        <mesh geometry={plinthGeo} material={obsidianMat} />
-        {/* Inlaid 24k gold rings on the museum plinth */}
-        <mesh position={[0, -0.78, 0]} rotation={[Math.PI / 2, 0, 0]} material={goldMat}>
-          <torusGeometry args={[0.48, 0.02, 14, 48]} />
-        </mesh>
-        <mesh position={[0, -1.25, 0]} rotation={[Math.PI / 2, 0, 0]} material={goldMat}>
-          <torusGeometry args={[0.58, 0.022, 14, 48]} />
-        </mesh>
-        {/* Glowing terracotta-gold freckles across both sculpted cheekbones */}
-        <instancedMesh ref={frecklesRef} args={[freckleGeo, freckleMat, FRECKLE_COUNT]} />
-      </group>
+    <group position={[0, 0.36, 0]}>
+      {/* Smooth 128-segment stepped Baroque Ogee 24k Gold Mirror Frame */}
+      <mesh geometry={frameLatheGeo} material={goldMat} />
 
-      {/* 2. Background Halo: Ornate Baroque 24k Gold Sunburst Heirloom Mirror */}
-      <group position={[0, 0.08, -0.45]}>
-        <mesh geometry={outerMirrorGeo} material={goldMat} />
-        <mesh geometry={innerBezelGeo} material={antiqueBrassMat} position={[0, 0, 0.03]} />
-        <mesh geometry={mirrorGlassGeo} material={obsidianMirrorMat} position={[0, 0, -0.02]} />
-        {/* Top baroque crown finial */}
-        <mesh position={[0, 1.56, 0]} material={goldMat}>
-          <octahedronGeometry args={[0.14, 1]} />
-        </mesh>
-      </group>
-      {/* 24 alternating gold filigree sunburst rays radiating behind the mirror */}
-      <instancedMesh ref={raysRef} args={[rayGeo, goldMat, SUNBURST_RAYS]} />
+      {/* 44 precision-seated gilded pearls in the recessed channel */}
+      <instancedMesh ref={pearlsRef} args={[pearlGeo, antiqueBrassMat, PEARL_COUNT]} />
+
+      {/* Clearcoat obsidian reflective mirror glass + flush cloisonné freckle constellation */}
+      <mesh geometry={mirrorGlassGeo} material={mirrorGlassMat} position={[0, 0, 0.004]} />
+      <instancedMesh ref={frecklesRef} args={[freckleGeo, freckleMat, FRECKLE_COUNT]} />
+
+      {/* Gently domed engine-turned guilloché brass backplate */}
+      <mesh geometry={backPlateGeo} material={backplateMat} position={[0, 0, -0.055]} />
+
+      {/* Top baroque crest loop & collar */}
+      <mesh position={[0, 1.38, 0]} material={goldMat}>
+        <cylinderGeometry args={[0.045, 0.085, 0.08, 24]} />
+      </mesh>
+      <mesh geometry={crestRingGeo} material={goldMat} position={[0, 1.5, 0]} />
+
+      {/* Seamlessly joined turned fluted antique gold mirror handle */}
+      <mesh geometry={handleLatheGeo} material={goldMat} position={[0, -1.36, 0]} />
     </group>
   );
 }

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 const HELIX_HEIGHT = 6.3;
-const HELIX_RADIUS = 0.98;
+const HELIX_RADIUS = 1.08;
 const HELIX_TURNS = 2.65;
 const RUNG_COUNT = 34;
 
@@ -87,8 +87,8 @@ export default function HelixSculpture({ opacity = 1 }: HelixSculptureProps) {
       );
     }
 
-    const sGeoA = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA), 192, 0.084, 18, false);
-    const sGeoB = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), 192, 0.084, 18, false);
+    const sGeoA = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsA), 220, 0.082, 24, false);
+    const sGeoB = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ptsB), 220, 0.082, 24, false);
     const oGeoA = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outerA), 160, 0.018, 10, false);
     const oGeoB = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outerB), 160, 0.018, 10, false);
     const iGeoA = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(innerA), 160, 0.015, 8, false);
