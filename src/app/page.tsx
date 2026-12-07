@@ -82,10 +82,28 @@ export default function HomePage() {
   const scrollToSection = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
+
+    // Land directly on the framed 3D sculpture & active headline rather than the pre-fade seam
+    const landingFractions: Record<string, number> = {
+      "chapter-hero": 0,
+      "chapter-thesis": 0.22,
+      "chapter-poems": 0.22,
+      "chapter-shame-lineage": 0.14,
+      "chapter-shame-passed": 0.24,
+      "chapter-allegory-lineage": 0.14,
+      "chapter-allegory-passed": 0.24,
+      "chapter-form-lineage": 0.14,
+      "chapter-form-passed": 0.24,
+      "chapter-synthesis": 0.45,
+    };
+    const frac = landingFractions[id] ?? 0.15;
+    const top = target.getBoundingClientRect().top + window.scrollY;
+    const scrollTarget = Math.max(0, top + target.offsetHeight * frac);
+
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { duration: 2.2 });
+      lenisRef.current.scrollTo(scrollTarget, { duration: 2.2 });
     } else {
-      target.scrollIntoView({ behavior: "smooth" });
+      window.scrollTo({ top: scrollTarget, behavior: "smooth" });
     }
   }, []);
 

@@ -63,9 +63,9 @@ export default function SynthesisOutroScene({
       className="relative z-10 min-h-[190vh]"
       aria-label="Chapter X: Closing Synthesis"
     >
-      <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
+      <div className="sticky top-0 flex h-screen w-full items-center px-8 pt-16 pb-10 sm:px-14 lg:px-20">
         <div className="mx-auto w-full max-w-[1520px]">
-          <div className="max-w-3xl text-left">
+          <div className="max-w-2xl text-left lg:w-[48%]">
             <h2 className="text-balance font-serif font-normal tracking-[-0.025em] leading-[1.0] text-[clamp(3.4rem,6.8vw,6.8rem)] text-[#FFFFFF]">
               Inheritance is never <span className="text-[#F3CE7A]">neutral.</span>
             </h2>

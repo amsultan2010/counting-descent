@@ -145,7 +145,7 @@ function SceneChoreography() {
 
       heirloom.visible = presence > 0.005;
       if (heirloom.visible) {
-        const hx = THREE.MathUtils.lerp(-3.8, -1.86, enter5) - exit5 * 2.2;
+        const hx = THREE.MathUtils.lerp(-3.8, -1.62, enter5) - exit5 * 2.2;
         const hy = 0.02 + Math.sin(t * 0.45) * 0.03;
         const hz = 0.1;
         heirloom.position.set(hx, hy, hz);

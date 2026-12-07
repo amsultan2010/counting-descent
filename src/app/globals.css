@@ -16,6 +16,7 @@
 
 html,
 body {
+  color-scheme: dark;
   background-color: #050505;
   color: #faf6ee;
   font-family: var(--font-playfair), Georgia, serif;

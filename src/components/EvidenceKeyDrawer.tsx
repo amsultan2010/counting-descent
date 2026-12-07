@@ -30,6 +30,7 @@ export default function EvidenceKeyDrawer({
       <Modal
         open={open}
         onOpenChange={onOpenChange}
+        data-lenis-prevent=""
         className="no-print"
         style={
           {
