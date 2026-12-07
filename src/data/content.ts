@@ -8,11 +8,14 @@ export interface ChapterMeta {
 export const CHAPTERS: ChapterMeta[] = [
   { index: 1, roman: "I", id: "chapter-hero", label: "Counting Descent" },
   { index: 2, roman: "II", id: "chapter-thesis", label: "Overarching Thesis" },
-  { index: 3, roman: "III", id: "chapter-poems", label: "Poetic Anatomy" },
-  { index: 4, roman: "IV", id: "chapter-core-1", label: "Inherited Shame" },
-  { index: 5, roman: "V", id: "chapter-core-2", label: "Political vs. Physical Allegory" },
-  { index: 6, roman: "VI", id: "chapter-core-3", label: "Poetic Form" },
-  { index: 7, roman: "VII", id: "chapter-synthesis", label: "Synthesis" },
+  { index: 3, roman: "III", id: "chapter-poems", label: "The Two Poems" },
+  { index: 4, roman: "IV", id: "chapter-shame-lineage", label: "Inherited Shame: a lineage" },
+  { index: 5, roman: "V", id: "chapter-shame-passed", label: "Inherited Shame: Passed Down" },
+  { index: 6, roman: "VI", id: "chapter-allegory-lineage", label: "Political Betrayal" },
+  { index: 7, roman: "VII", id: "chapter-allegory-passed", label: "Bodily Colonialism" },
+  { index: 8, roman: "VIII", id: "chapter-form-lineage", label: "Form & Agency" },
+  { index: 9, roman: "IX", id: "chapter-form-passed", label: "Form & Permanence" },
+  { index: 10, roman: "X", id: "chapter-synthesis", label: "Closing Synthesis" },
 ];
 
 export interface PoemSegment {
