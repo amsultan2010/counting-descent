@@ -765,57 +765,56 @@ export default function BookSculpture() {
     const openIn = THREE.MathUtils.smoothstep(s1, 0.44, 0.94);
     const openAmount = openIn * (1 - closePhase) * (1 - return7);
 
-    let px = 1.65;
-    let py = 0.04 + Math.sin(t * 0.9) * 0.06;
-    let pz = 0.35;
+    let px = 0.12;
+    let py = 0.02 + Math.sin(t * 0.9) * 0.05;
+    let pz = -0.05;
     let rx = 0.08 + Math.cos(t * 0.55) * 0.015;
-    let ry = -0.38;
+    let ry = -0.36;
     let rz = 0.02;
-    let sc = 1.05;
+    let sc = 0.96;
 
     if (return7 > 0.02 && exited >= 0.98) {
-      // Quiet poetic return on right side in Chapter VII
-      px = THREE.MathUtils.lerp(2.8, 1.85, return7);
-      py = THREE.MathUtils.lerp(-2.0, -0.1, return7) + Math.sin(t * 0.8) * 0.05;
-      pz = THREE.MathUtils.lerp(-2.2, 0.1, return7);
-      rx = 0.1;
-      ry = -0.45 + Math.sin(t * 0.3) * 0.08;
+      // Quiet poetic return on right side in Chapter VII (clear of right rail)
+      px = THREE.MathUtils.lerp(2.4, 0.38, return7);
+      py = THREE.MathUtils.lerp(-2.0, -0.05, return7) + Math.sin(t * 0.8) * 0.04;
+      pz = THREE.MathUtils.lerp(-2.2, -0.15, return7);
+      rx = 0.09;
+      ry = -0.42 + Math.sin(t * 0.3) * 0.08;
       rz = -0.02;
-      sc = THREE.MathUtils.lerp(0.65, 1.0, return7);
+      sc = THREE.MathUtils.lerp(0.62, 0.9, return7);
     } else {
       // Chapter I: Smooth 360 spin + dive INTO the open book spread
       const spinPhase = THREE.MathUtils.smoothstep(s1, 0.0, 0.52);
       const divePhase = THREE.MathUtils.smoothstep(s1, 0.38, 1.0);
 
       // Center spine at x = 0 when fully open (group origin is at the spine!)
-      px = THREE.MathUtils.lerp(0.26, 0.0, divePhase);
-      py = THREE.MathUtils.lerp(0.04 + Math.sin(t * 0.9) * 0.06, -0.02, divePhase);
-      // Dive close enough that the 2-page spread fills ~84% of the 16:9 viewport cleanly!
-      pz = THREE.MathUtils.lerp(0.35, 1.92, divePhase);
+      px = THREE.MathUtils.lerp(0.12, 0.0, divePhase);
+      py = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.9) * 0.05, -0.04, divePhase);
+      // Framed cleanly inside 1440x900 and 1920x1080 with generous margins on all 4 sides
+      pz = THREE.MathUtils.lerp(-0.05, 1.28, divePhase);
 
       rx = THREE.MathUtils.lerp(0.08, 0.03, divePhase);
-      ry = -0.38 + spinPhase * (Math.PI * 2 + 0.38);
+      ry = -0.36 + spinPhase * (Math.PI * 2 + 0.36);
       rz = THREE.MathUtils.lerp(0.02, 0.0, divePhase);
-      sc = THREE.MathUtils.lerp(1.04, 1.12, divePhase);
+      sc = THREE.MathUtils.lerp(0.96, 1.04, divePhase);
 
       // Gentle breathing tilt while reading Spread 1 (Chapter II) and Spread 2 (Chapter III)
       if (divePhase > 0.95 && closePhase < 0.01) {
-        ry = Math.sin(t * 0.28) * 0.025;
+        ry = Math.sin(t * 0.28) * 0.02;
         rx = 0.03 + Math.cos(t * 0.24) * 0.01;
-        // Subtle zoom-in while reading the two full poems in Chapter III
         const poemReadZoom = THREE.MathUtils.smoothstep(s3, 0.05, 0.3) * (1 - closePhase);
-        pz = THREE.MathUtils.lerp(1.92, 2.18, poemReadZoom);
+        pz = THREE.MathUtils.lerp(1.28, 1.44, poemReadZoom);
       }
 
       // End of Chapter III: Book closes, pulls back, spins smoothly out!
       if (closePhase > 0.001) {
         px = THREE.MathUtils.lerp(0.0, -2.4, closePhase);
-        py = THREE.MathUtils.lerp(-0.02, 1.5, closePhase);
-        pz = THREE.MathUtils.lerp(2.18, -3.5, closePhase);
+        py = THREE.MathUtils.lerp(-0.04, 1.5, closePhase);
+        pz = THREE.MathUtils.lerp(1.44, -3.5, closePhase);
         rx = THREE.MathUtils.lerp(0.03, 0.42, closePhase);
         ry = closePhase * Math.PI * 1.4;
         rz = closePhase * -0.2;
-        sc = THREE.MathUtils.lerp(1.12, 0.45, closePhase);
+        sc = THREE.MathUtils.lerp(1.04, 0.45, closePhase);
       }
     }
 
@@ -823,27 +822,31 @@ export default function BookSculpture() {
     group.rotation.set(rx, ry, rz);
     group.scale.setScalar(sc);
 
-    // Front cover swings cleanly open to 176 degrees (almost flat open book!)
+    // Front cover swings cleanly BEHIND the left open pages (-184 deg & shifts Z back to match back cover!)
     if (frontCoverPivotRef.current) {
-      frontCoverPivotRef.current.rotation.y = -openAmount * (Math.PI * 0.96);
+      frontCoverPivotRef.current.rotation.y = -openAmount * (Math.PI * 1.03);
+      frontCoverPivotRef.current.position.z = THREE.MathUtils.lerp(
+        depth / 2 - boardT / 2,
+        -depth / 2 + boardT / 2,
+        openAmount
+      );
     }
 
-    // SHEET 1 (Title Page -> Thesis Left Page): flips open right as the book finishes opening!
+    // SHEET 1 (Title Page -> Thesis Left Page): flips open cleanly in front of the front cover
     const flip1Raw = THREE.MathUtils.smoothstep(s1, 0.68, 0.98) * (1 - closePhase);
     const flip1 = flip1Raw * flip1Raw * (3 - 2 * flip1Raw);
     if (sheet1Ref.current) {
-      sheet1Ref.current.rotation.y = -flip1 * (Math.PI * 0.945);
+      sheet1Ref.current.rotation.y = -flip1 * (Math.PI * 0.965);
       sheet1Ref.current.position.z =
-        depth / 2 - boardT - 0.01 + THREE.MathUtils.lerp(0.025, 0.015, flip1);
-      const arch1 = Math.sin(flip1 * Math.PI) * 0.52 + openAmount * 0.085;
+        depth / 2 - boardT + THREE.MathUtils.lerp(0.025, 0.035, flip1);
+      const arch1 = Math.sin(flip1 * Math.PI) * 0.52 + (1 - flip1 * 2) * openAmount * 0.07;
       const twist1 = Math.sin(flip1 * Math.PI);
       bendPageGeometry(geometries.s1FrontGeo, pageW, arch1, twist1);
       bendPageGeometry(geometries.s1BackGeo, pageW, arch1, twist1);
     }
 
     // SHEET 2 (Thesis Right Page -> "a lineage" Left Page):
-    // Stays flat on right during Chapter II so user reads the full Thesis spread,
-    // then curls & flips dramatically across the spine at the end of Chapter II (s2: 0.68 -> 1.0)!
+    // Flips cleanly IN FRONT of Sheet 1 when turned to the left!
     const flip2Raw =
       THREE.MathUtils.clamp(
         THREE.MathUtils.smoothstep(s2, 0.66, 0.98) + (s3 > 0.01 ? 1 : 0),
@@ -853,10 +856,10 @@ export default function BookSculpture() {
       (1 - closePhase);
     const flip2 = flip2Raw * flip2Raw * (3 - 2 * flip2Raw);
     if (sheet2Ref.current) {
-      sheet2Ref.current.rotation.y = -flip2 * (Math.PI * 0.935);
+      sheet2Ref.current.rotation.y = -flip2 * (Math.PI * 0.95);
       sheet2Ref.current.position.z =
-        depth / 2 - boardT - 0.01 + THREE.MathUtils.lerp(0.012, 0.032, flip2);
-      const arch2 = Math.sin(flip2 * Math.PI) * 0.56 + openAmount * 0.095;
+        depth / 2 - boardT + THREE.MathUtils.lerp(0.01, 0.065, flip2);
+      const arch2 = Math.sin(flip2 * Math.PI) * 0.56 + (1 - flip2 * 2) * openAmount * 0.075;
       const twist2 = Math.sin(flip2 * Math.PI);
       bendPageGeometry(geometries.s2FrontGeo, pageW, arch2, twist2);
       bendPageGeometry(geometries.s2BackGeo, pageW, arch2, twist2);
@@ -864,14 +867,14 @@ export default function BookSculpture() {
 
     // SHEET 3 ("Passed Down" Right Page): rests arched on the right side of the open book
     if (sheet3Ref.current) {
-      sheet3Ref.current.position.z = depth / 2 - boardT - 0.012;
-      bendPageGeometry(geometries.s3FrontGeo, pageW, openAmount * 0.085, 0);
+      sheet3Ref.current.position.z = depth / 2 - boardT - 0.005;
+      bendPageGeometry(geometries.s3FrontGeo, pageW, openAmount * 0.075, 0);
     }
   });
 
   // Note: Group origin (0,0,0) is placed right at the SPINE so open-book spreads center cleanly!
   return (
-    <group ref={rootRef} position={[0.26, 0.04, 0.35]} rotation={[0.08, -0.38, 0.02]}>
+    <group ref={rootRef} position={[0.12, 0.02, -0.05]} rotation={[0.08, -0.36, 0.02]}>
       {/* Front cover hinged cleanly at the spine */}
       <group ref={frontCoverPivotRef} position={[0, 0, depth / 2 - boardT / 2]}>
         {/* Beveled terracotta cloth board */}
