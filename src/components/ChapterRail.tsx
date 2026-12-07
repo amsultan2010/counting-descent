@@ -42,8 +42,8 @@ export default function ChapterRail({ onSelectChapter }: ChapterRailProps) {
               }`}
             >
               <span>{chapter.roman}</span>
-              {/* Subtle museum chapter title label revealed cleanly on hover for presenter navigation */}
-              <span className="pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 whitespace-nowrap bg-[#050505]/95 px-2.5 py-0.5 font-serif italic text-sm font-normal text-[#F3CE7A] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              {/* Quiet chapter title tooltip revealed cleanly on hover */}
+              <span className="pointer-events-none absolute right-full top-1/2 mr-2.5 -translate-y-1/2 whitespace-nowrap border border-[#F3CE7A]/25 bg-[#050505]/95 px-2.5 py-0.5 font-serif italic text-xs font-normal text-[#F3CE7A] opacity-0 transition-opacity duration-150 group-hover:opacity-100">
                 {chapter.label}
               </span>
             </button>

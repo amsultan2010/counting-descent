@@ -83,11 +83,13 @@ export default function HeirloomSculpture() {
       new THREE.Vector2(0.45, 0.16), // sculpted cheeks
       new THREE.Vector2(0.48, 0.36), // prominent cheekbones
       new THREE.Vector2(0.45, 0.56), // brow / temples
-      new THREE.Vector2(0.36, 0.72), // crown curve
-      new THREE.Vector2(0.16, 0.8),
-      new THREE.Vector2(0.0, 0.82), // crown apex
+      new THREE.Vector2(0.4, 0.67), // upper forehead
+      new THREE.Vector2(0.31, 0.75), // crown curve
+      new THREE.Vector2(0.2, 0.795),
+      new THREE.Vector2(0.09, 0.818),
+      new THREE.Vector2(0.0, 0.825), // smooth crown apex
     ];
-    const bGeo = new THREE.LatheGeometry(bustProfile, 56);
+    const bGeo = new THREE.LatheGeometry(bustProfile, 84);
 
     // Sculpt subtle human anatomical facial asymmetry (gentle forward nose bridge, cheek planes, oval cranium)
     const pos = bGeo.attributes.position as THREE.BufferAttribute;

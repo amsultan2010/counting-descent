@@ -57,16 +57,16 @@ function SceneChoreography() {
         let scale = 0.76;
 
         if (vis4 > 0.01 && s6 < 0.001) {
-          // Chapter IV: Rifle + braided silk threads strictly inside the right half
+          // Chapter IV: Rifle + braided silk threads strictly inside the right half (clears right rail)
           const enter = THREE.MathUtils.smoothstep(s4, 0.0, 0.18);
           const exit = THREE.MathUtils.smoothstep(s4, 0.86, 1.0);
-          rx = THREE.MathUtils.lerp(3.6, 1.72, enter) + exit * 2.4;
+          rx = THREE.MathUtils.lerp(3.6, 1.48, enter) + exit * 2.4;
           ry = 0.04 + Math.sin(t * 0.8) * 0.045;
           rz = -0.1;
           rotX = 0.1 + Math.sin(t * 0.45) * 0.025;
-          rotY = -0.42 + s4 * 0.55;
+          rotY = -0.46 + s4 * 0.52;
           rotZ = 0.34;
-          scale = THREE.MathUtils.lerp(0.62, 0.76, enter) * (1 - exit * 0.4);
+          scale = THREE.MathUtils.lerp(0.6, 0.7, enter) * (1 - exit * 0.4);
         } else {
           // Chapter VI: Re-enters RIGHT and rises smoothly to UPRIGHT VERTICAL
           const enter6 = THREE.MathUtils.smoothstep(s6, 0.0, 0.2);
@@ -91,17 +91,17 @@ function SceneChoreography() {
             scale = THREE.MathUtils.lerp(0.78, 0.72, toHelix);
           }
 
-          // Chapter VIII: Glides RIGHT (x: +1.68) and lowers calmly onto the Obsidian & Gold Relic Pedestal!
+          // Chapter VIII: Glides RIGHT (x: +1.48) and lowers calmly onto the Obsidian & Gold Relic Pedestal!
           if (s8 > 0.001) {
             const settle = THREE.MathUtils.smoothstep(s8, 0.0, 0.45);
             const exit8 = THREE.MathUtils.smoothstep(s8, 0.85, 1.0);
-            rx = THREE.MathUtils.lerp(-1.68, 1.68, settle) + exit8 * 2.6;
+            rx = THREE.MathUtils.lerp(-1.68, 1.48, settle) + exit8 * 2.6;
             ry = THREE.MathUtils.lerp(0.0, -0.06, settle);
             rz = 0.0;
             rotX = THREE.MathUtils.lerp(0.04, 0.14, settle);
-            rotY = THREE.MathUtils.lerp(0.4, -0.32, settle);
+            rotY = THREE.MathUtils.lerp(0.4, -0.38, settle);
             rotZ = THREE.MathUtils.lerp(Math.PI / 2, 0.0, settle);
-            scale = THREE.MathUtils.lerp(0.72, 0.76, settle) * (1 - exit8 * 0.45);
+            scale = THREE.MathUtils.lerp(0.72, 0.68, settle) * (1 - exit8 * 0.45);
           }
         }
 
@@ -122,11 +122,11 @@ function SceneChoreography() {
       pedestal.visible = presence > 0.01;
 
       if (pedestal.visible) {
-        const px = 1.68 + exit8 * 2.6;
+        const px = 1.48 + exit8 * 2.6;
         const py = THREE.MathUtils.lerp(-1.85, -0.22, enter8);
         pedestal.position.set(px, py, 0.0);
-        pedestal.rotation.set(0.14, -0.32, 0.0);
-        pedestal.scale.setScalar(0.76 * (1 - exit8 * 0.45));
+        pedestal.rotation.set(0.14, -0.38, 0.0);
+        pedestal.scale.setScalar(0.68 * (1 - exit8 * 0.45));
       }
     }
 
