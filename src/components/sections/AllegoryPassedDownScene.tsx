@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -83,9 +84,15 @@ export default function AllegoryPassedDownScene() {
               Through an extended metaphor fusing imperial conquest with human genetics, Smith relocates systemic oppression from external institutions into living anatomical proof.
             </p>
 
-            <p className="ch7-compare w-full border-t border-[#F3CE7A]/28 pt-6 text-pretty font-serif font-normal text-xl sm:text-2xl leading-[1.48] text-[#F3CE7A]">
-              Paired together, civic betrayal in public life and colonial history encoded in the mirror reveal how racism governs both social status and self-perception.
-            </p>
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 22, padding: "20px 24px" }}
+              className="ch7-compare w-full"
+            >
+              <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
+                Paired together, civic betrayal in public life and colonial history encoded in the mirror reveal how racism governs both social status and self-perception.
+              </p>
+            </Glass>
           </div>
         </div>
       </div>

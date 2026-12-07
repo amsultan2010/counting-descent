@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -86,9 +87,15 @@ export default function ShameLineageScene() {
               my name from my grandfather&apos;s gun&rdquo;
             </blockquote>
 
-            <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]/85">
-              &ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;
-            </p>
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 18, padding: "14px 20px" }}
+              className="inline-block"
+            >
+              <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]">
+                &ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;
+              </p>
+            </Glass>
 
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -101,9 +102,15 @@ export default function FormPassedDownScene() {
               Tightly governed enjambment forces syntax to spill across couplet breaks just as colonial history bleeds across generations, while the temporal shift from present detachment to childhood memory settles into quiet self-reckoning.
             </p>
 
-            <p className="ch9-compare w-full border-t border-[#F3CE7A]/28 pt-6 text-pretty font-serif font-normal text-xl sm:text-2xl leading-[1.48] text-[#F3CE7A]">
-              Syntactic fracture in &ldquo;a lineage&rdquo; drives outward resistance, whereas bleeding couplets in &ldquo;Passed Down&rdquo; culminate in unerasable, reflective permanence.
-            </p>
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 22, padding: "20px 24px" }}
+              className="ch9-compare w-full"
+            >
+              <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
+                Syntactic fracture in &ldquo;a lineage&rdquo; drives outward resistance, whereas bleeding couplets in &ldquo;Passed Down&rdquo; culminate in unerasable, reflective permanence.
+              </p>
+            </Glass>
           </div>
         </div>
       </div>

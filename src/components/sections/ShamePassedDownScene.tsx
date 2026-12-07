@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -85,9 +86,15 @@ export default function ShamePassedDownScene() {
               Smith deploys sharp situational irony by casting inherited freckles as an &ldquo;heirloom&rdquo;, subverting a noun traditionally tied to generational pride into an inescapable marker of colonial discomfort.
             </p>
 
-            <p className="ch5-compare w-full border-t border-[#F3CE7A]/28 pt-6 text-pretty font-serif font-normal text-xl sm:text-2xl leading-[1.48] text-[#F3CE7A]">
-              Where &ldquo;a lineage&rdquo; externalizes family shame as a weapon to unknot, &ldquo;Passed Down&rdquo; renders it an intimate maternal bequest that cannot be refused.
-            </p>
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 22, padding: "20px 24px" }}
+              className="ch5-compare w-full"
+            >
+              <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
+                Where &ldquo;a lineage&rdquo; externalizes family shame as a weapon to unknot, &ldquo;Passed Down&rdquo; renders it an intimate maternal bequest that cannot be refused.
+              </p>
+            </Glass>
           </div>
         </div>
       </div>

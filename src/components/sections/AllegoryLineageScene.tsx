@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -85,9 +86,15 @@ export default function AllegoryLineageScene() {
               By juxtaposing military sacrifice abroad with segregated domestic labor at home, Smith builds a political allegory exposing a nation that exploits Black citizens as instruments while withholding reciprocity.
             </p>
 
-            <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]/90">
-              That social hierarchy persists in the present tense, where the speaker is &ldquo;still told i am picking up after white folks&rdquo;.
-            </p>
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 20, padding: "16px 22px" }}
+              className="w-full"
+            >
+              <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
+                That social hierarchy persists in the present tense, where the speaker is &ldquo;still told i am picking up after white folks&rdquo;.
+              </p>
+            </Glass>
           </div>
         </div>
       </div>
