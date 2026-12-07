@@ -137,9 +137,11 @@ export default function RifleSculpture({ opacity = 1 }: RifleSculptureProps) {
 
     const wMat = new THREE.MeshStandardMaterial({
       map: wTex,
-      color: "#A95E30",
-      roughness: 0.34,
-      metalness: 0.16,
+      bumpMap: wTex,
+      bumpScale: 0.015,
+      color: "#BE723C",
+      roughness: 0.36,
+      metalness: 0.14,
       transparent: true,
       opacity: 1,
     });

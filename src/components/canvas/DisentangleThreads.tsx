@@ -5,10 +5,10 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { scrollStore } from "@/lib/scrollStore";
 
-const THREAD_COUNT = 12;
-const CURVE_POINTS = 12;
+const THREAD_COUNT = 8;
+const CURVE_POINTS = 14;
 const TUBULAR_SEGMENTS = 64;
-const RADIAL_SEGMENTS = 7;
+const RADIAL_SEGMENTS = 6;
 
 interface ThreadConfig {
   color: string;
@@ -18,26 +18,24 @@ interface ThreadConfig {
   baseRadius: number;
   turns: number;
   phaseOffset: number;
-  unwindAngle: number;
   unwindSpread: number;
   thickness: number;
 }
 
+// Sleek, taut, razor-fine golden & burnt-orange silk filaments (never thick spaghetti!)
 const THREAD_CONFIGS: ThreadConfig[] = Array.from({ length: THREAD_COUNT }, (_, i) => {
-  const paletteIdx = i % 3;
-  const color = paletteIdx === 0 ? "#F0C66B" : paletteIdx === 1 ? "#FF7F2A" : "#FFF1D6";
-  const emissive = paletteIdx === 0 ? "#C9922E" : paletteIdx === 1 ? "#E86A17" : "#D4A853";
+  const isOrange = i % 2 === 1;
   return {
-    color,
-    emissive,
-    xStart: -1.75 + i * 0.17,
-    xEnd: 0.72 + i * 0.16,
-    baseRadius: 0.18 + (i % 3) * 0.042,
-    turns: 2.3 + (i % 2) * 0.65,
+    color: isOrange ? "#FF8A38" : "#F3CE7A",
+    emissive: isOrange ? "#C84B08" : "#9E7222",
+    xStart: -1.35 + i * 0.16,
+    xEnd: 1.05 + i * 0.15,
+    baseRadius: 0.15 + (i % 3) * 0.028,
+    turns: 2.0 + (i % 2) * 0.5,
     phaseOffset: (i / THREAD_COUNT) * Math.PI * 2,
-    unwindAngle: (i / THREAD_COUNT) * Math.PI * 2 + 0.35,
-    unwindSpread: 1.45 + (i % 4) * 0.38,
-    thickness: paletteIdx === 2 ? 0.0085 : paletteIdx === 1 ? 0.012 : 0.015,
+    // Restrained, architectural unwind spread so threads stay strictly within the right-half pedestal
+    unwindSpread: 0.42 + (i % 3) * 0.16,
+    thickness: isOrange ? 0.0055 : 0.007,
   };
 });
 
@@ -51,21 +49,17 @@ function buildThreadPoints(
 
   for (let p = 0; p < CURVE_POINTS; p++) {
     const u = p / (CURVE_POINTS - 1);
-    const angle = cfg.phaseOffset + u * Math.PI * 2 * cfg.turns * (1 - ease * 0.58);
+    // Gradually uncoil spiral turns as user scrolls through Chapter IV
+    const angle = cfg.phaseOffset + u * Math.PI * 2 * cfg.turns * (1 - ease * 0.62);
+    const envelope = Math.sin(u * Math.PI);
 
-    const radialExpand =
-      cfg.baseRadius + ease * cfg.unwindSpread * (0.42 + Math.sin(u * Math.PI) * 0.92);
-    const wave = Math.sin(time * 1.5 + u * 6 + cfg.phaseOffset) * (0.018 + ease * 0.11);
+    // Tightly bound at unwind=0; poised elliptical silk halo at unwind=1
+    const radial = cfg.baseRadius + ease * cfg.unwindSpread * (0.35 + envelope * 0.85);
+    const gentleRipple = Math.sin(time * 1.1 + u * 4.5 + cfg.phaseOffset) * (0.008 + ease * 0.032);
 
-    const xBase = THREE.MathUtils.lerp(cfg.xStart, cfg.xEnd, u);
-    const xDrift = (u - 0.5) * ease * 1.85;
-    const x = xBase + xDrift;
-
-    const dirY = Math.sin(cfg.unwindAngle) * ease * 0.85;
-    const dirZ = Math.cos(cfg.unwindAngle) * ease * 0.7;
-
-    const y = Math.sin(angle) * radialExpand + dirY + wave + 0.06;
-    const z = Math.cos(angle) * radialExpand + dirZ + wave * 0.65;
+    const x = THREE.MathUtils.lerp(cfg.xStart, cfg.xEnd, u) + (u - 0.5) * ease * 0.45;
+    const y = Math.sin(angle) * radial + gentleRipple + 0.06;
+    const z = Math.cos(angle) * radial * 0.78 + gentleRipple * 0.5;
 
     targetPoints[p].set(x, y, z);
   }
@@ -81,11 +75,11 @@ export default function DisentangleThreads() {
         new THREE.MeshStandardMaterial({
           color: cfg.color,
           emissive: cfg.emissive,
-          emissiveIntensity: 0.95,
-          roughness: 0.22,
-          metalness: 0.82,
+          emissiveIntensity: 0.65,
+          roughness: 0.25,
+          metalness: 0.88,
           transparent: true,
-          opacity: 0.94,
+          opacity: 0.9,
         })
     );
 
@@ -131,21 +125,22 @@ export default function DisentangleThreads() {
     const s4 = THREE.MathUtils.clamp(scrollStore.s4, 0, 1);
     const s5 = THREE.MathUtils.clamp(scrollStore.s5, 0, 1);
 
-    const fadeOut = 1 - THREE.MathUtils.smoothstep(s5, 0.02, 0.25);
-    const fadeIn = THREE.MathUtils.smoothstep(s4, 0.0, 0.08);
-    const opacity = fadeIn * fadeOut;
+    // Strictly active ONLY in Chapter IV (Inherited Shame: "a lineage")
+    const fadeIn = THREE.MathUtils.smoothstep(s4, 0.0, 0.1);
+    const fadeOut = 1 - THREE.MathUtils.smoothstep(s4, 0.85, 1.0) - THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
+    const opacity = THREE.MathUtils.clamp(fadeIn * fadeOut, 0, 1);
 
     const visible = opacity > 0.01;
     for (let i = 0; i < THREAD_COUNT; i++) {
       const mesh = meshRefs.current[i];
       if (!mesh) continue;
       mesh.visible = visible;
-      materials[i].opacity = opacity * 0.94;
+      materials[i].opacity = opacity * 0.92;
     }
     if (!visible) return;
 
     const t = state.clock.getElapsedTime();
-    const quantizedKey = Math.round(s4 * 120) + Math.round(t * 18) * 0.0001;
+    const quantizedKey = Math.round(s4 * 120) + Math.round(t * 15) * 0.0001;
     if (Math.abs(quantizedKey - lastUnwindRef.current) < 0.00005) return;
     lastUnwindRef.current = quantizedKey;
 
