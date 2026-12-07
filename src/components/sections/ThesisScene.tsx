@@ -32,10 +32,9 @@ export default function ThesisScene() {
         },
       });
 
-      // Scrub each word smoothly from 0.18 opacity to 1
       tl.fromTo(
         ".thesis-word",
-        { opacity: 0.18 },
+        { opacity: 0.28 },
         {
           opacity: 1,
           stagger: 0.045,
@@ -45,7 +44,6 @@ export default function ThesisScene() {
         0
       );
 
-      // Gently reveal the two minimal anchors below
       tl.fromTo(
         ".thesis-anchors",
         { autoAlpha: 0, y: 18 },
@@ -64,22 +62,18 @@ export default function ThesisScene() {
       aria-label="Chapter II: Overarching Thesis"
     >
       <div className="sticky top-0 flex h-screen w-full items-center justify-center px-8 sm:px-14 lg:px-24">
-        <div className="mx-auto flex w-full max-w-5xl flex-col items-center text-center">
-          <p className="mb-10 font-sans text-[11px] uppercase tracking-[0.26em] text-[#D4A853]/85">
-            Chapter II &middot; Two Sites of Inheritance
-          </p>
-
-          <blockquote className="font-serif font-light tracking-[-0.02em] leading-[1.24] text-[clamp(1.75rem,3.2vw,3.2rem)] text-[#F4EFE6]">
+        <div className="text-scrim mx-auto flex w-full max-w-6xl flex-col items-center text-center">
+          <blockquote className="font-serif font-normal tracking-[-0.02em] leading-[1.2] text-[clamp(2.2rem,3.85vw,3.9rem)] text-[#FFFFFF]">
             &ldquo;
             {THESIS_WORDS.map((item, idx) => {
               const colorClass =
                 item.tone === "orange"
-                  ? "text-[#FF7F2A] italic"
+                  ? "text-[#FF8A38] italic font-semibold"
                   : item.tone === "gold"
-                    ? "text-[#D4A853] italic"
-                    : "text-[#F4EFE6]";
+                    ? "text-[#F3CE7A] italic font-semibold"
+                    : "text-[#FFFFFF] font-normal";
               return (
-                <span key={idx} className={`thesis-word inline-block opacity-[0.18] ${colorClass}`}>
+                <span key={idx} className={`thesis-word inline-block opacity-[0.28] ${colorClass}`}>
                   {item.word}
                   {idx < THESIS_WORDS.length - 1 ? "\u00A0" : ""}
                 </span>
@@ -89,30 +83,30 @@ export default function ThesisScene() {
           </blockquote>
 
           {/* Two clean minimal anchors separated by a thin vertical gold line */}
-          <div className="thesis-anchors mt-16 grid w-full max-w-3xl grid-cols-[1fr_1px_1fr] items-center gap-8 sm:gap-12">
+          <div className="thesis-anchors mt-16 grid w-full max-w-4xl grid-cols-[1fr_1px_1fr] items-center gap-8 sm:gap-14">
             <div className="text-right">
-              <p className="font-serif italic text-[clamp(1.3rem,1.9vw,1.75rem)] text-[#F4EFE6]">
+              <p className="font-serif italic font-semibold text-[clamp(1.65rem,2.4vw,2.35rem)] text-[#FFFFFF]">
                 &ldquo;a lineage&rdquo;{" "}
-                <span className="not-italic font-sans text-xs tracking-[0.14em] text-[#D4A853]/80">
+                <span className="not-italic font-normal text-lg text-[#F3CE7A]">
                   (p. 24)
                 </span>
               </p>
-              <p className="mt-2 font-sans text-xs tracking-[0.16em] uppercase text-[#F4EFE6]/62">
-                External &middot; Political &middot; Active Struggle
+              <p className="mt-2 font-serif text-base sm:text-lg font-medium text-[#FAF6EE]/88">
+                External, Political, Active Struggle
               </p>
             </div>
 
-            <div className="h-14 w-[1px] bg-[#D4A853]/45" aria-hidden="true" />
+            <div className="h-16 w-[1px] bg-[#F3CE7A]/55" aria-hidden="true" />
 
             <div className="text-left">
-              <p className="font-serif italic text-[clamp(1.3rem,1.9vw,1.75rem)] text-[#F4EFE6]">
+              <p className="font-serif italic font-semibold text-[clamp(1.65rem,2.4vw,2.35rem)] text-[#FFFFFF]">
                 &ldquo;Passed Down&rdquo;{" "}
-                <span className="not-italic font-sans text-xs tracking-[0.14em] text-[#D4A853]/80">
+                <span className="not-italic font-normal text-lg text-[#F3CE7A]">
                   (p. 36)
                 </span>
               </p>
-              <p className="mt-2 font-sans text-xs tracking-[0.16em] uppercase text-[#F4EFE6]/62">
-                Internal &middot; Bodily &middot; Quiet Permanence
+              <p className="mt-2 font-serif text-base sm:text-lg font-medium text-[#FAF6EE]/88">
+                Internal, Bodily, Quiet Permanence
               </p>
             </div>
           </div>

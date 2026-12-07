@@ -31,7 +31,7 @@ export default function CoreIdeaTwoScene() {
         },
       });
 
-      gsap.set([".c2-beat-2", ".c2-beat-3"], { autoAlpha: 0, y: 26 });
+      gsap.set([".c2-beat-2", ".c2-beat-3"], { autoAlpha: 0, y: 24 });
       gsap.set(".c2-carpets", { autoAlpha: 0, y: -18 });
 
       // Beat 1 exits cleanly before Beat 2 enters (zero overlap)
@@ -40,8 +40,8 @@ export default function CoreIdeaTwoScene() {
       // Beat 2 enters
       tl.to(".c2-beat-2", { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" }, 0.3);
 
-      // Split kinetic transition: "fought a war for his country" dissolves downward into bright orange "cleaned carpets for white folks"
-      tl.to(".c2-war", { opacity: 0.54, y: 10, duration: 0.16, ease: "none" }, 0.4);
+      // Split kinetic transition: "fought a war for his country" softens as "cleaned carpets for white folks" ignites
+      tl.to(".c2-war", { opacity: 0.7, y: 8, duration: 0.16, ease: "none" }, 0.4);
       tl.to(".c2-carpets", { autoAlpha: 1, y: 0, duration: 0.16, ease: "power2.out" }, 0.42);
 
       // Beat 2 exits completely before Beat 3 enters
@@ -58,74 +58,59 @@ export default function CoreIdeaTwoScene() {
       id="chapter-core-2"
       ref={sectionRef}
       className="relative z-10 min-h-[260vh]"
-      aria-label="Chapter V: Core Idea II, Political vs. Physical Allegory"
+      aria-label="Chapter V: Political vs. Physical Allegory"
     >
       <div className="sticky top-0 flex h-screen w-full flex-col justify-between px-8 py-12 sm:px-14 lg:px-20">
-        {/* Top-left quiet gallery label */}
-        <div className="mx-auto w-full max-w-[1440px]">
-          <p className="font-sans text-[11px] uppercase tracking-[0.26em] text-[#D4A853]">
-            Core Idea II &middot; Political vs. Physical Allegory
-          </p>
-        </div>
+        <div className="h-4" />
 
         {/* Center stage beats */}
-        <div
-          className="relative mx-auto flex w-full max-w-5xl flex-1 items-center justify-center"
-          style={{ textShadow: "0 2px 28px rgba(5,5,5,0.95), 0 0 12px rgba(5,5,5,0.85)" }}
-        >
+        <div className="text-scrim relative mx-auto flex w-full max-w-6xl flex-1 items-center justify-center">
           {/* Beat 1: Intro Hook */}
           <div className="c2-beat-1 absolute inset-0 flex flex-col items-center justify-center text-center">
-            <h2 className="max-w-4xl font-serif font-light tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,5.2vw,5.2rem)] text-[#F4EFE6]">
+            <h2 className="max-w-5xl font-serif font-semibold tracking-[-0.02em] leading-[1.06] text-[clamp(3rem,6vw,6rem)] text-[#FFFFFF]">
               Systemic oppression leaves its mark on both society and DNA.
             </h2>
           </div>
 
-          {/* Beat 2: "a lineage" Political Allegory & Juxtaposition */}
-          <div className="c2-beat-2 absolute inset-0 flex flex-col items-center justify-between py-12 text-center">
-            <p className="font-sans text-[11px] uppercase tracking-[0.22em] text-[#F4EFE6]/62">
-              &ldquo;a lineage&rdquo; &middot; Political Allegory &amp; Juxtaposition
-            </p>
-
+          {/* Beat 2: "a lineage" */}
+          <div className="c2-beat-2 absolute inset-0 flex flex-col items-center justify-center gap-10 text-center">
             <div className="flex flex-col items-center gap-5">
-              <p className="c2-war font-serif font-light tracking-[-0.02em] leading-[1.12] text-[clamp(2rem,4vw,4rem)] text-[#F4EFE6]">
+              <p className="c2-war font-serif font-medium tracking-[-0.02em] leading-[1.1] text-[clamp(2.3rem,4.5vw,4.6rem)] text-[#FFFFFF]">
                 &ldquo;fought a war for his country&rdquo;
               </p>
-              <span className="h-8 w-[1px] bg-[#D4A853]/50" aria-hidden="true" />
-              <p className="c2-carpets font-serif italic font-light tracking-[-0.02em] leading-[1.12] text-[clamp(2.1rem,4.3vw,4.3rem)] text-[#FF7F2A]">
+              <span className="h-9 w-[1px] bg-[#F3CE7A]/65" aria-hidden="true" />
+              <p className="c2-carpets font-serif italic font-bold tracking-[-0.02em] leading-[1.1] text-[clamp(2.5rem,4.9vw,5rem)] text-[#FF8A38]">
                 &ldquo;cleaned carpets for white folks&rdquo;
               </p>
             </div>
 
-            <p className="max-w-2xl font-sans text-sm font-light leading-relaxed text-[#F4EFE6]/78">
+            <p className="max-w-3xl font-serif text-xl sm:text-2xl font-normal leading-relaxed text-[#FAF6EE]">
               Pairing wartime service with segregated labor exposes a society that uses Black citizens as instruments and leaves them with nothing in return.
             </p>
           </div>
 
-          {/* Beat 3: "Passed Down" Extended Colonial & Biological Metaphor */}
-          <div className="c2-beat-3 absolute inset-0 flex flex-col items-center justify-between py-12 text-center">
-            <p className="font-sans text-[11px] uppercase tracking-[0.22em] text-[#F4EFE6]/62">
-              &ldquo;Passed Down&rdquo; &middot; Extended Colonial &amp; Biological Metaphor
-            </p>
-
-            <div className="max-w-4xl space-y-4">
-              <p className="font-serif italic font-light tracking-[-0.02em] leading-[1.12] text-[clamp(2.2rem,4.4vw,4.4rem)] text-[#D4A853]">
+          {/* Beat 3: "Passed Down" */}
+          <div className="c2-beat-3 absolute inset-0 flex flex-col items-center justify-center gap-10 text-center">
+            <div className="max-w-5xl space-y-5">
+              <p className="font-serif italic font-bold tracking-[-0.02em] leading-[1.1] text-[clamp(2.6rem,5vw,5.1rem)] text-[#F3CE7A]">
                 &ldquo;A colony of inconsistent color&rdquo;
               </p>
-              <p className="font-serif font-light tracking-[-0.02em] leading-[1.18] text-[clamp(1.65rem,3.1vw,3.1rem)] text-[#F4EFE6]">
+              <p className="font-serif font-medium tracking-[-0.02em] leading-[1.15] text-[clamp(2rem,3.6vw,3.7rem)] text-[#FFFFFF]">
                 &ldquo;remnants of colonialism in this{" "}
-                <span className="italic text-[#FF7F2A]">double-helix</span> of a body&rdquo;
+                <span className="italic font-bold text-[#FF8A38]">double-helix</span> of a
+                body&rdquo;
               </p>
             </div>
 
-            <p className="max-w-2xl font-sans text-sm font-light leading-relaxed text-[#F4EFE6]/78">
+            <p className="max-w-3xl font-serif text-xl sm:text-2xl font-normal leading-relaxed text-[#FAF6EE]">
               Calling his own genetics a &ldquo;colony&rdquo; shifts oppression from an outside institution into living biological evidence.
             </p>
           </div>
         </div>
 
         {/* Bottom Comparative Hairline (gold) */}
-        <div className="mx-auto w-full max-w-[1440px] border-t border-[#D4A853]/35 pt-4">
-          <p className="font-serif italic text-base sm:text-lg text-[#D4A853]/90">
+        <div className="text-scrim mx-auto w-full max-w-[1480px] border-t border-[#F3CE7A]/40 pt-4">
+          <p className="font-serif italic font-medium text-xl sm:text-2xl text-[#F3CE7A]">
             Institutional betrayal in public life vs. colonial history encoded inside the mirror.
           </p>
         </div>

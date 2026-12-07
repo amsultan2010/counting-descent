@@ -47,34 +47,30 @@ export default function SynthesisOutroScene({
       aria-label="Chapter VII: Final Synthesis"
     >
       <div className="sticky top-0 flex h-screen w-full items-center justify-center px-8 sm:px-14 lg:px-20">
-        <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-          <p className="font-sans text-[11px] uppercase tracking-[0.26em] text-[#D4A853]">
-            Synthesis &middot; Clint Smith
-          </p>
-
-          <h2 className="mt-7 font-serif font-light tracking-[-0.02em] leading-[1.02] text-[clamp(3rem,6.5vw,6.5rem)] text-[#F4EFE6]">
-            Inheritance is never <span className="italic text-[#D4A853]">neutral.</span>
+        <div className="text-scrim mx-auto flex max-w-5xl flex-col items-center text-center">
+          <h2 className="font-serif font-semibold tracking-[-0.025em] leading-[1.0] text-[clamp(3.6rem,7.6vw,7.6rem)] text-[#FFFFFF]">
+            Inheritance is never <span className="italic font-bold text-[#F3CE7A]">neutral.</span>
           </h2>
 
-          <p className="mt-8 max-w-2xl font-serif text-[clamp(1.2rem,1.8vw,1.65rem)] font-light leading-[1.52] text-[#F4EFE6]/82">
+          <p className="mt-9 max-w-3xl font-serif font-normal text-[clamp(1.45rem,2.2vw,2.1rem)] leading-[1.48] text-[#FAF6EE]">
             Whether carried in a grandfather&apos;s name or written across a mother&apos;s cheeks, Smith shows that claiming identity means confronting the histories embedded in both society and the self.
           </p>
 
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-8">
+          <div className="mt-14 flex flex-wrap items-center justify-center gap-10">
             <button
               type="button"
               onClick={onOpenEvidenceKey}
-              className="cursor-pointer border-b border-[#D4A853]/70 pb-1.5 font-serif text-lg tracking-[0.04em] text-[#F4EFE6] transition-colors hover:border-[#FF7F2A] hover:text-[#FF7F2A] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#D4A853]"
+              className="cursor-pointer border-b border-[#F3CE7A] pb-1.5 font-serif text-xl sm:text-2xl font-medium tracking-[0.02em] text-[#FFFFFF] transition-colors hover:border-[#FF8A38] hover:text-[#FF8A38] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#F3CE7A]"
             >
               Open Evidence Key
             </button>
 
-            <span className="h-4 w-[1px] bg-[#D4A853]/30" aria-hidden="true" />
+            <span className="h-5 w-[1px] bg-[#F3CE7A]/40" aria-hidden="true" />
 
             <button
               type="button"
               onClick={onReturnToTop}
-              className="cursor-pointer border-b border-[#F4EFE6]/30 pb-1.5 font-serif text-lg tracking-[0.04em] text-[#F4EFE6]/72 transition-colors hover:border-[#D4A853] hover:text-[#D4A853] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#D4A853]"
+              className="cursor-pointer border-b border-[#FAF6EE]/45 pb-1.5 font-serif text-xl sm:text-2xl font-normal tracking-[0.02em] text-[#FAF6EE]/85 transition-colors hover:border-[#F3CE7A] hover:text-[#F3CE7A] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#F3CE7A]"
             >
               Return to Top
             </button>

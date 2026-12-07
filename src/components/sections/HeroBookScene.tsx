@@ -26,23 +26,20 @@ export default function HeroBookScene() {
         (context) => {
           const reduceMotion = context.conditions?.reduceMotion ?? false;
 
-          // Staggered line-mask entrance reveal on page load
           if (!reduceMotion) {
             const introTl = gsap.timeline({ defaults: { ease: "power3.out" } });
             introTl
-              .from(".hero-kicker", { autoAlpha: 0, y: 14, duration: 0.9 }, 0.15)
-              .from(".hero-line", { yPercent: 108, duration: 1.15, stagger: 0.14 }, 0.25)
-              .from(".hero-rule", { scaleX: 0, transformOrigin: "left center", duration: 0.8 }, 0.62)
-              .from(".hero-pairing", { autoAlpha: 0, y: 14, duration: 0.9 }, 0.72)
-              .from(".hero-credits", { autoAlpha: 0, duration: 0.9 }, 0.9);
+              .from(".hero-line", { yPercent: 108, duration: 1.15, stagger: 0.14 }, 0.18)
+              .from(".hero-rule", { scaleX: 0, transformOrigin: "left center", duration: 0.8 }, 0.56)
+              .from(".hero-pairing", { autoAlpha: 0, y: 16, duration: 0.9 }, 0.66)
+              .from(".hero-credits", { autoAlpha: 0, duration: 0.9 }, 0.84);
 
-            // Subtle elongating gold hairline cue at bottom center
             gsap.fromTo(
               ".hero-scroll-line",
-              { scaleY: 0.28, transformOrigin: "top center", opacity: 0.35 },
+              { scaleY: 0.28, transformOrigin: "top center", opacity: 0.4 },
               {
                 scaleY: 1,
-                opacity: 0.85,
+                opacity: 0.9,
                 duration: 2.2,
                 ease: "sine.inOut",
                 repeat: -1,
@@ -51,7 +48,6 @@ export default function HeroBookScene() {
             );
           }
 
-          // Scrub hero typography out gracefully as the 3D book performs its 360-degree turn
           const scrollTl = gsap.timeline({
             scrollTrigger: {
               trigger: section,
@@ -100,35 +96,30 @@ export default function HeroBookScene() {
       aria-label="Chapter I: Counting Descent"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        <div className="mx-auto flex h-full max-w-[1480px] flex-col justify-between px-8 py-10 sm:px-14 lg:px-20">
-          {/* Top spacer so title sits in editorial balance */}
-          <div className="h-8" />
+        <div className="mx-auto flex h-full max-w-[1520px] flex-col justify-between px-8 py-10 sm:px-14 lg:px-20">
+          <div className="h-6" />
 
-          {/* Left-aligned editorial typography balanced against the 3D book on the right */}
-          <div className="hero-copy-block max-w-2xl">
-            <p className="hero-kicker font-sans text-[11px] font-normal uppercase tracking-[0.26em] text-[#D4A853]">
-              Clint Smith &middot; Counting Descent
-            </p>
-
-            <h1 className="mt-6 font-serif font-light tracking-[-0.02em] leading-[0.94] text-[#F4EFE6] text-[clamp(3.6rem,7.4vw,7.5rem)]">
+          {/* Left-aligned sculptural Playfair Display title balanced against the 3D book */}
+          <div className="hero-copy-block text-scrim max-w-3xl">
+            <h1 className="font-serif tracking-[-0.025em] leading-[0.92] text-[clamp(4.4rem,9vw,9rem)]">
               <span className="block overflow-hidden pb-1">
-                <span className="hero-line block">What We</span>
+                <span className="hero-line block font-semibold text-[#FFFFFF]">What We</span>
               </span>
-              <span className="block overflow-hidden pb-2">
-                <span className="hero-line block italic text-[#D4A853]">Inherit</span>
+              <span className="block overflow-hidden pb-3">
+                <span className="hero-line block italic font-bold text-[#F3CE7A]">Inherit</span>
               </span>
             </h1>
 
-            <div className="hero-rule mt-8 h-[1px] w-12 bg-[#E86A17]" />
+            <div className="hero-rule mt-8 h-[2px] w-16 bg-[#FF7F2A]" />
 
-            <p className="hero-pairing mt-7 font-serif italic text-[clamp(1.35rem,2.1vw,1.95rem)] font-light tracking-[-0.01em] text-[#F4EFE6]/90">
+            <p className="hero-pairing mt-7 font-serif italic font-medium text-[clamp(1.75rem,2.7vw,2.65rem)] tracking-[-0.01em] text-[#FAF6EE]">
               &ldquo;a lineage&rdquo; and &ldquo;Passed Down&rdquo;
             </p>
           </div>
 
           {/* Bottom-left credits & bottom-center elongating gold hairline */}
           <div className="hero-bottom-meta relative flex items-end justify-between pb-1">
-            <p className="hero-credits font-sans text-xs font-light tracking-[0.08em] text-[#F4EFE6]/58">
+            <p className="hero-credits text-scrim font-serif text-base sm:text-lg font-normal tracking-[0.02em] text-[#FAF6EE]/85">
               Sultan, Mohammad, Joud, and Elijah
             </p>
 
@@ -136,7 +127,7 @@ export default function HeroBookScene() {
               className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center"
               aria-hidden="true"
             >
-              <span className="hero-scroll-line block h-14 w-[1px] bg-gradient-to-b from-[#D4A853] to-transparent" />
+              <span className="hero-scroll-line block h-16 w-[1px] bg-gradient-to-b from-[#F3CE7A] to-transparent" />
             </div>
 
             <div className="w-24" />
