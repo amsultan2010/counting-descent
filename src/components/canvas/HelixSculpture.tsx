@@ -4,17 +4,64 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-const HELIX_HEIGHT = 5.4;
-const HELIX_RADIUS = 0.78;
-const HELIX_TURNS = 2.5;
-const RUNG_COUNT = 28;
-const MOTE_COUNT = 180;
+const HELIX_HEIGHT = 5.6;
+const HELIX_RADIUS = 0.82;
+const HELIX_TURNS = 2.6;
+const RUNG_COUNT = 32;
+const MOTE_COUNT = 240;
 
-// Deterministic pseudo-random generator for stable visual constellations
 function seededRandom(seed: number): number {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
   return x - Math.floor(x);
 }
+
+const freckleVertexShader = /* glsl */ `
+  attribute float aScale;
+  attribute float aPhase;
+  attribute vec3 aColor;
+  uniform float uTime;
+  uniform float uPixelRatio;
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    vec3 pos = position;
+    float angle = uTime * 0.24 + aPhase;
+    float c = cos(angle * 0.3);
+    float s = sin(angle * 0.3);
+    pos.x += sin(uTime * 0.75 + aPhase) * 0.14;
+    pos.y += cos(uTime * 0.55 + aPhase * 1.3) * 0.16;
+    pos.xz = mat2(c, -s, s, c) * pos.xz;
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    float twinkle = 0.65 + 0.35 * sin(uTime * 2.4 + aPhase * 5.0);
+    gl_PointSize = aScale * uPixelRatio * (145.0 / max(-mvPosition.z, 1.0)) * twinkle;
+
+    vColor = aColor;
+    vAlpha = twinkle;
+  }
+`;
+
+const freckleFragmentShader = /* glsl */ `
+  uniform float uOpacity;
+  varying vec3 vColor;
+  varying float vAlpha;
+
+  void main() {
+    vec2 uv = gl_PointCoord - 0.5;
+    float d = length(uv);
+    if (d > 0.5) discard;
+
+    // Bright pinpoint star core + soft warm halo
+    float core = exp(-d * d * 42.0);
+    float halo = exp(-d * d * 8.5) * 0.55;
+    float alpha = (core + halo) * vAlpha * uOpacity;
+
+    vec3 col = mix(vColor, vec3(1.0, 0.97, 0.92), core * 0.75);
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
 
 interface HelixSculptureProps {
   opacity?: number;
@@ -22,22 +69,24 @@ interface HelixSculptureProps {
 
 export default function HelixSculpture({ opacity = 1 }: HelixSculptureProps) {
   const rungsRef = useRef<THREE.InstancedMesh>(null);
+  const ringsRef = useRef<THREE.InstancedMesh>(null);
   const nodesRef = useRef<THREE.InstancedMesh>(null);
-  const motesRef = useRef<THREE.InstancedMesh>(null);
 
   const {
     strandGeoA,
     strandGeoB,
     rungGeo,
+    ringGeo,
     nodeGeo,
-    moteGeo,
-    backboneMat,
+    goldStrandMat,
+    emberStrandMat,
     rungMat,
+    ringMat,
     nodeMat,
-    moteMat,
-    moteSeeds,
+    freckleGeo,
+    freckleMat,
   } = useMemo(() => {
-    const sampleCount = 120;
+    const sampleCount = 150;
     const ptsA: THREE.Vector3[] = [];
     const ptsB: THREE.Vector3[] = [];
 
@@ -58,80 +107,133 @@ export default function HelixSculpture({ opacity = 1 }: HelixSculptureProps) {
     const curveA = new THREE.CatmullRomCurve3(ptsA);
     const curveB = new THREE.CatmullRomCurve3(ptsB);
 
-    const sGeoA = new THREE.TubeGeometry(curveA, 128, 0.045, 10, false);
-    const sGeoB = new THREE.TubeGeometry(curveB, 128, 0.045, 10, false);
+    const sGeoA = new THREE.TubeGeometry(curveA, 160, 0.056, 14, false);
+    const sGeoB = new THREE.TubeGeometry(curveB, 160, 0.056, 14, false);
 
-    const rGeo = new THREE.CylinderGeometry(0.015, 0.015, HELIX_RADIUS * 2, 8);
+    const rGeo = new THREE.CylinderGeometry(0.017, 0.017, HELIX_RADIUS * 2, 10);
     rGeo.rotateZ(Math.PI / 2);
 
-    const nGeo = new THREE.SphereGeometry(0.055, 12, 12);
-    const mGeo = new THREE.SphereGeometry(0.022, 8, 8);
+    // Central hydrogen-bond ring on each rung
+    const rgGeo = new THREE.TorusGeometry(0.058, 0.013, 10, 20);
+    rgGeo.rotateY(Math.PI / 2);
 
-    const bMat = new THREE.MeshStandardMaterial({
-      color: "#D4A853",
-      metalness: 0.85,
-      roughness: 0.25,
+    const nGeo = new THREE.SphereGeometry(0.068, 16, 16);
+
+    // Dual-tone strands: liquid ivory-gold + molten ember-orange bronze
+    const gMat = new THREE.MeshStandardMaterial({
+      color: "#F3CE7A",
+      emissive: "#8A5E14",
+      emissiveIntensity: 0.25,
+      metalness: 0.92,
+      roughness: 0.18,
       transparent: true,
       opacity: 1,
     });
 
-    const rgMat = new THREE.MeshStandardMaterial({
-      color: "#EAE2D3",
-      metalness: 0.55,
-      roughness: 0.35,
+    const eMat = new THREE.MeshStandardMaterial({
+      color: "#F27424",
+      emissive: "#C84B08",
+      emissiveIntensity: 0.45,
+      metalness: 0.78,
+      roughness: 0.22,
       transparent: true,
-      opacity: 0.85,
+      opacity: 1,
+    });
+
+    const ruMat = new THREE.MeshStandardMaterial({
+      color: "#FAF5EB",
+      metalness: 0.65,
+      roughness: 0.24,
+      transparent: true,
+      opacity: 0.9,
+    });
+
+    const riMat = new THREE.MeshStandardMaterial({
+      color: "#F3CE7A",
+      emissive: "#A6761E",
+      emissiveIntensity: 0.35,
+      metalness: 0.92,
+      roughness: 0.2,
+      transparent: true,
+      opacity: 0.95,
     });
 
     const ndMat = new THREE.MeshStandardMaterial({
-      color: "#FF7F2A",
-      emissive: "#E86A17",
-      emissiveIntensity: 1.4,
-      roughness: 0.3,
-      metalness: 0.2,
+      color: "#FF8C3A",
+      emissive: "#FF6A14",
+      emissiveIntensity: 1.65,
+      roughness: 0.22,
+      metalness: 0.25,
       transparent: true,
       opacity: 1,
     });
 
-    const mtMat = new THREE.MeshStandardMaterial({
-      color: "#F0A44B",
-      emissive: "#E86A17",
-      emissiveIntensity: 0.85,
-      roughness: 0.4,
-      metalness: 0.1,
-      transparent: true,
-      opacity: 0.72,
-    });
+    // High-quality GLSL freckle-light bokeh points around the helix
+    const positions = new Float32Array(MOTE_COUNT * 3);
+    const scales = new Float32Array(MOTE_COUNT);
+    const phases = new Float32Array(MOTE_COUNT);
+    const colors = new Float32Array(MOTE_COUNT * 3);
 
-    const seeds = Array.from({ length: MOTE_COUNT }, (_, i) => ({
-      angle: seededRandom(i + 1) * Math.PI * 2,
-      radius: 0.85 + seededRandom(i + 101) * 1.35,
-      yBase: (seededRandom(i + 201) - 0.5) * (HELIX_HEIGHT + 0.9),
-      speed: 0.18 + seededRandom(i + 301) * 0.35,
-      bobAmp: 0.06 + seededRandom(i + 401) * 0.14,
-      scale: 0.45 + seededRandom(i + 501) * 1.15,
-      phase: seededRandom(i + 601) * Math.PI * 2,
-    }));
+    const cGold = new THREE.Color("#F5CB70");
+    const cOrange = new THREE.Color("#FF822E");
+    const cWhite = new THREE.Color("#FFF4DE");
+
+    for (let i = 0; i < MOTE_COUNT; i++) {
+      const a = seededRandom(i + 1) * Math.PI * 2;
+      const r = 0.92 + seededRandom(i + 101) * 1.45;
+      const y = (seededRandom(i + 201) - 0.5) * (HELIX_HEIGHT + 1.2);
+      positions[i * 3] = Math.cos(a) * r;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = Math.sin(a) * r;
+      scales[i] = 0.65 + seededRandom(i + 301) * 1.65;
+      phases[i] = seededRandom(i + 401) * Math.PI * 2;
+
+      const pick = seededRandom(i + 501);
+      const col = pick < 0.45 ? cGold : pick < 0.82 ? cOrange : cWhite;
+      colors[i * 3] = col.r;
+      colors[i * 3 + 1] = col.g;
+      colors[i * 3 + 2] = col.b;
+    }
+
+    const fGeo = new THREE.BufferGeometry();
+    fGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    fGeo.setAttribute("aScale", new THREE.BufferAttribute(scales, 1));
+    fGeo.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+    fGeo.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
+
+    const fMat = new THREE.ShaderMaterial({
+      vertexShader: freckleVertexShader,
+      fragmentShader: freckleFragmentShader,
+      uniforms: {
+        uTime: { value: 0 },
+        uOpacity: { value: 0.9 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
 
     return {
       strandGeoA: sGeoA,
       strandGeoB: sGeoB,
       rungGeo: rGeo,
+      ringGeo: rgGeo,
       nodeGeo: nGeo,
-      moteGeo: mGeo,
-      backboneMat: bMat,
-      rungMat: rgMat,
+      goldStrandMat: gMat,
+      emberStrandMat: eMat,
+      rungMat: ruMat,
+      ringMat: riMat,
       nodeMat: ndMat,
-      moteMat: mtMat,
-      moteSeeds: seeds,
+      freckleGeo: fGeo,
+      freckleMat: fMat,
     };
   }, []);
 
-  // Populate static base-pair rungs and nucleotide nodes once
   useEffect(() => {
     const dummy = new THREE.Object3D();
 
-    if (rungsRef.current && nodesRef.current) {
+    if (rungsRef.current && ringsRef.current && nodesRef.current) {
       for (let i = 0; i < RUNG_COUNT; i++) {
         const u = (i + 0.5) / RUNG_COUNT;
         const y = (u - 0.5) * HELIX_HEIGHT;
@@ -142,6 +244,7 @@ export default function HelixSculpture({ opacity = 1 }: HelixSculptureProps) {
         dummy.scale.setScalar(1);
         dummy.updateMatrix();
         rungsRef.current.setMatrixAt(i, dummy.matrix);
+        ringsRef.current.setMatrixAt(i, dummy.matrix);
 
         // Node on strand A
         dummy.position.set(Math.cos(theta) * HELIX_RADIUS, y, Math.sin(theta) * HELIX_RADIUS);
@@ -159,71 +262,62 @@ export default function HelixSculpture({ opacity = 1 }: HelixSculptureProps) {
         nodesRef.current.setMatrixAt(i * 2 + 1, dummy.matrix);
       }
       rungsRef.current.instanceMatrix.needsUpdate = true;
+      ringsRef.current.instanceMatrix.needsUpdate = true;
       nodesRef.current.instanceMatrix.needsUpdate = true;
     }
   }, []);
 
-  // Sync opacity smoothly
   useMemo(() => {
-    backboneMat.opacity = opacity;
-    rungMat.opacity = opacity * 0.85;
+    goldStrandMat.opacity = opacity;
+    emberStrandMat.opacity = opacity;
+    rungMat.opacity = opacity * 0.9;
+    ringMat.opacity = opacity * 0.95;
     nodeMat.opacity = opacity;
-    moteMat.opacity = opacity * 0.72;
-  }, [opacity, backboneMat, rungMat, nodeMat, moteMat]);
+    freckleMat.uniforms.uOpacity.value = opacity * 0.9;
+  }, [opacity, goldStrandMat, emberStrandMat, rungMat, ringMat, nodeMat, freckleMat]);
 
   useEffect(() => {
     return () => {
       strandGeoA.dispose();
       strandGeoB.dispose();
       rungGeo.dispose();
+      ringGeo.dispose();
       nodeGeo.dispose();
-      moteGeo.dispose();
-      backboneMat.dispose();
+      goldStrandMat.dispose();
+      emberStrandMat.dispose();
       rungMat.dispose();
+      ringMat.dispose();
       nodeMat.dispose();
-      moteMat.dispose();
+      freckleGeo.dispose();
+      freckleMat.dispose();
     };
   }, [
     strandGeoA,
     strandGeoB,
     rungGeo,
+    ringGeo,
     nodeGeo,
-    moteGeo,
-    backboneMat,
+    goldStrandMat,
+    emberStrandMat,
     rungMat,
+    ringMat,
     nodeMat,
-    moteMat,
+    freckleGeo,
+    freckleMat,
   ]);
 
-  const tempObj = useMemo(() => new THREE.Object3D(), []);
-
   useFrame((state) => {
-    const motes = motesRef.current;
-    if (!motes || opacity <= 0.01) return;
-
-    const t = state.clock.getElapsedTime();
-    for (let i = 0; i < MOTE_COUNT; i++) {
-      const m = moteSeeds[i];
-      const a = m.angle + t * m.speed * 0.35;
-      const r = m.radius + Math.sin(t * 0.8 + m.phase) * 0.08;
-      const y = m.yBase + Math.sin(t * m.speed + m.phase) * m.bobAmp;
-
-      tempObj.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
-      const pulse = m.scale * (0.85 + Math.sin(t * 1.6 + m.phase) * 0.2);
-      tempObj.scale.setScalar(pulse);
-      tempObj.updateMatrix();
-      motes.setMatrixAt(i, tempObj.matrix);
-    }
-    motes.instanceMatrix.needsUpdate = true;
+    freckleMat.uniforms.uTime.value = state.clock.getElapsedTime();
   });
 
   return (
     <group>
-      <mesh geometry={strandGeoA} material={backboneMat} />
-      <mesh geometry={strandGeoB} material={backboneMat} />
+      <mesh geometry={strandGeoA} material={goldStrandMat} />
+      <mesh geometry={strandGeoB} material={emberStrandMat} />
       <instancedMesh ref={rungsRef} args={[rungGeo, rungMat, RUNG_COUNT]} />
+      <instancedMesh ref={ringsRef} args={[ringGeo, ringMat, RUNG_COUNT]} />
       <instancedMesh ref={nodesRef} args={[nodeGeo, nodeMat, RUNG_COUNT * 2]} />
-      <instancedMesh ref={motesRef} args={[moteGeo, moteMat, MOTE_COUNT]} />
+      <points geometry={freckleGeo} material={freckleMat} />
     </group>
   );
 }

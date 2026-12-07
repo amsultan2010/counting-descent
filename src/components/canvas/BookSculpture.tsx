@@ -5,137 +5,158 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { scrollStore } from "@/lib/scrollStore";
 
-function createCoverTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1536;
-  const ctx = canvas.getContext("2d")!;
+function paintCoverCanvas(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-  // Matte charcoal-black cloth base (lifted slightly so silhouette separates cleanly from #050505 void)
-  ctx.fillStyle = "#161412";
-  ctx.fillRect(0, 0, 1024, 1536);
+  const W = canvas.width;
+  const H = canvas.height;
 
-  // Subtle radial vignette
-  const grad = ctx.createRadialGradient(512, 680, 120, 512, 768, 920);
-  grad.addColorStop(0, "rgba(48, 40, 30, 0.55)");
-  grad.addColorStop(1, "rgba(12, 11, 10, 0.92)");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1024, 1536);
+  // Warm archival alabaster-ivory linen base so the hardcover pops vividly off #050505
+  ctx.fillStyle = "#EDE3D2";
+  ctx.fillRect(0, 0, W, H);
 
-  // Subtle burnished-gold outer cover frame for crisp edge contrast
-  ctx.strokeStyle = "rgba(212, 168, 83, 0.42)";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(18, 18, 988, 1500);
-
-  // Subtle woven linen cloth grain
-  ctx.fillStyle = "rgba(244, 239, 230, 0.025)";
-  for (let y = 0; y < 1536; y += 6) {
-    ctx.fillRect(0, y, 1024, 1);
+  // Subtle woven bookcloth linen texture
+  ctx.fillStyle = "rgba(64, 48, 30, 0.045)";
+  for (let y = 0; y < H; y += 6) {
+    ctx.fillRect(0, y, W, 1.5);
   }
-  ctx.fillStyle = "rgba(212, 168, 83, 0.018)";
-  for (let x = 0; x < 1024; x += 8) {
-    ctx.fillRect(x, 0, 1, 1536);
+  ctx.fillStyle = "rgba(255, 252, 245, 0.06)";
+  for (let x = 0; x < W; x += 8) {
+    ctx.fillRect(x, 0, 1.5, H);
   }
 
-  // Architectural vertical burnished-gold and burnt-orange margin bars
-  ctx.fillStyle = "#9E7830";
-  ctx.fillRect(86, 120, 3, 1296);
-  ctx.fillStyle = "rgba(212, 168, 83, 0.35)";
-  ctx.fillRect(102, 180, 1.5, 1176);
+  // Soft edge shading on ivory cloth
+  const outerGrad = ctx.createRadialGradient(W * 0.5, H * 0.45, W * 0.15, W * 0.5, H * 0.5, W * 0.85);
+  outerGrad.addColorStop(0, "rgba(255, 250, 240, 0.2)");
+  outerGrad.addColorStop(1, "rgba(110, 86, 56, 0.22)");
+  ctx.fillStyle = outerGrad;
+  ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = "#E86A17";
-  ctx.fillRect(935, 120, 3, 1296);
-  ctx.fillStyle = "rgba(232, 106, 23, 0.35)";
-  ctx.fillRect(920, 180, 1.5, 1176);
+  // Outer double gold-and-ember architectural fillet border
+  ctx.strokeStyle = "#C6953B";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(56, 56, W - 112, H - 112);
 
-  // Subtle horizontal architectural hairlines top & bottom
-  ctx.fillStyle = "rgba(212, 168, 83, 0.45)";
-  ctx.fillRect(140, 148, 744, 2);
-  ctx.fillRect(140, 1386, 744, 2);
+  ctx.strokeStyle = "#E86A17";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(76, 76, W - 152, H - 152);
 
-  // Centered editorial serif title: COUNTING DESCENT
+  // Deep obsidian-velvet inlaid center plaque for dramatic museum contrast
+  const insetX = 128;
+  const insetY = 176;
+  const insetW = W - insetX * 2;
+  const insetH = H - insetY * 2;
+
+  ctx.fillStyle = "#110F0E";
+  ctx.fillRect(insetX, insetY, insetW, insetH);
+
+  // Subtle warm radial glow inside the obsidian plaque
+  const plaqueGrad = ctx.createRadialGradient(
+    W * 0.5,
+    H * 0.44,
+    40,
+    W * 0.5,
+    H * 0.48,
+    insetW * 0.72
+  );
+  plaqueGrad.addColorStop(0, "rgba(212, 168, 83, 0.16)");
+  plaqueGrad.addColorStop(1, "rgba(10, 9, 8, 0)");
+  ctx.fillStyle = plaqueGrad;
+  ctx.fillRect(insetX, insetY, insetW, insetH);
+
+  // Burnished gold frame around the inset plaque
+  ctx.strokeStyle = "#E2B85E";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(insetX, insetY, insetW, insetH);
+
+  // Vertical gold and orange architectural accent lines inside plaque
+  ctx.fillStyle = "rgba(226, 184, 94, 0.55)";
+  ctx.fillRect(insetX + 36, insetY + 44, 2.5, insetH - 88);
+  ctx.fillStyle = "rgba(232, 106, 23, 0.65)";
+  ctx.fillRect(insetX + insetW - 38.5, insetY + 44, 2.5, insetH - 88);
+
+  // Crisp Playfair Display typography
+  const fontFamily = getComputedStyle(document.documentElement)
+    .getPropertyValue("--font-playfair")
+    .trim() || '"Playfair Display", Georgia, serif';
+
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  ctx.fillStyle = "#F4EFE6";
-  ctx.font = '500 108px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText("COUNTING", 512, 540);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `700 132px ${fontFamily}, Georgia, serif`;
+  ctx.fillText("COUNTING", W * 0.5, H * 0.37);
 
+  ctx.fillStyle = "#E8BF68";
+  ctx.font = `italic 600 144px ${fontFamily}, Georgia, serif`;
+  ctx.fillText("DESCENT", W * 0.5, H * 0.46);
+
+  // Bright burnt-orange rule
+  ctx.fillStyle = "#FF7F2A";
+  ctx.fillRect(W * 0.5 - 110, H * 0.535, 220, 6);
+
+  // High-contrast author name
+  ctx.fillStyle = "#FAF6EE";
+  ctx.font = `600 54px ${fontFamily}, Georgia, serif`;
+  ctx.fillText("C L I N T   S M I T H", W * 0.5, H * 0.605);
+
+  // Quiet monograph word at bottom of plaque
   ctx.fillStyle = "#D4A853";
-  ctx.font = 'italic 500 116px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText("DESCENT", 512, 668);
-
-  // Thin burnt-orange horizontal rule
-  ctx.fillStyle = "#E86A17";
-  ctx.fillRect(432, 772, 160, 4);
-
-  // Author name in spaced uppercase serif
-  ctx.fillStyle = "#F4EFE6";
-  ctx.font = '500 42px "Cormorant Garamond", Georgia, serif';
-  const author = "C L I N T   S M I T H";
-  ctx.fillText(author, 512, 862);
-
-  // Quiet monograph mark at bottom
-  ctx.fillStyle = "rgba(212, 168, 83, 0.6)";
-  ctx.font = 'italic 400 28px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText("poems", 512, 1315);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.anisotropy = 8;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
+  ctx.font = `italic 500 40px ${fontFamily}, Georgia, serif`;
+  ctx.fillText("poems", W * 0.5, H * 0.805);
 }
 
-function createSpineTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 1536;
-  const ctx = canvas.getContext("2d")!;
+function paintSpineCanvas(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const W = canvas.width;
+  const H = canvas.height;
 
-  ctx.fillStyle = "#0C0B0A";
-  ctx.fillRect(0, 0, 256, 1536);
+  // Deep charcoal-espresso leather spine with gleaming gold foil
+  ctx.fillStyle = "#161311";
+  ctx.fillRect(0, 0, W, H);
 
-  // Gold foil trim bands
-  ctx.fillStyle = "#D4A853";
-  ctx.fillRect(28, 148, 200, 3);
-  ctx.fillRect(28, 1386, 200, 3);
+  // Gold foil bands
+  ctx.fillStyle = "#E2B85E";
+  ctx.fillRect(20, 176, W - 40, 8);
+  ctx.fillRect(20, H - 184, W - 40, 8);
+  ctx.fillStyle = "#E86A17";
+  ctx.fillRect(20, 198, W - 40, 4);
+  ctx.fillRect(20, H - 202, W - 40, 4);
 
-  // Vertical gold-foil spine lettering
+  const fontFamily = getComputedStyle(document.documentElement)
+    .getPropertyValue("--font-playfair")
+    .trim() || '"Playfair Display", Georgia, serif';
+
   ctx.save();
-  ctx.translate(128, 768);
+  ctx.translate(W * 0.5, H * 0.5);
   ctx.rotate(Math.PI / 2);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#D4A853";
-  ctx.font = '500 44px "Cormorant Garamond", Georgia, serif';
+  ctx.fillStyle = "#F0C975";
+  ctx.font = `600 52px ${fontFamily}, Georgia, serif`;
   ctx.fillText("COUNTING DESCENT   ·   CLINT SMITH", 0, 0);
   ctx.restore();
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.anisotropy = 8;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
 }
 
-function createPageEdgeTexture(): THREE.CanvasTexture {
+function createGildedPageTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
+  canvas.width = 512;
   canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = "#EAE2D3";
-  ctx.fillRect(0, 0, 256, 512);
+  // Gilded warm gold-cream page edges
+  ctx.fillStyle = "#E8D7B4";
+  ctx.fillRect(0, 0, 512, 512);
 
-  for (let x = 0; x < 256; x += 4) {
-    const shade = x % 8 === 0 ? "rgba(60, 48, 34, 0.14)" : "rgba(60, 48, 34, 0.06)";
-    ctx.fillStyle = shade;
+  for (let x = 0; x < 512; x += 4) {
+    ctx.fillStyle = x % 8 === 0 ? "rgba(120, 84, 30, 0.2)" : "rgba(255, 248, 232, 0.25)";
     ctx.fillRect(x, 0, 1.5, 512);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   return texture;
@@ -145,73 +166,138 @@ export default function BookSculpture() {
   const rootRef = useRef<THREE.Group>(null);
   const frontCoverPivotRef = useRef<THREE.Group>(null);
 
-  const width = 2.2;
-  const height = 3.3;
-  const depth = 0.38;
-  const boardThickness = 0.045;
+  const width = 2.3;
+  const height = 3.45;
+  const depth = 0.42;
+  const boardThickness = 0.052;
 
-  const { coverTex, spineTex, pageTex, materials } = useMemo(() => {
-    const cTex = createCoverTexture();
-    const sTex = createSpineTexture();
-    const pTex = createPageEdgeTexture();
+  const { coverCanvas, spineCanvas, coverTex, spineTex, pageTex, ribbonGeo, materials } =
+    useMemo(() => {
+      const cCanvas = document.createElement("canvas");
+      cCanvas.width = 1400;
+      cCanvas.height = 2100;
+      paintCoverCanvas(cCanvas);
 
-    const frontMat = new THREE.MeshStandardMaterial({
-      map: cTex,
-      roughness: 0.65,
-      metalness: 0.35,
-      transparent: true,
-      opacity: 1,
-    });
+      const sCanvas = document.createElement("canvas");
+      sCanvas.width = 320;
+      sCanvas.height = 2100;
+      paintSpineCanvas(sCanvas);
 
-    const boardMat = new THREE.MeshStandardMaterial({
-      color: "#11100E",
-      roughness: 0.72,
-      metalness: 0.25,
-      transparent: true,
-      opacity: 1,
-    });
+      const cTex = new THREE.CanvasTexture(cCanvas);
+      cTex.anisotropy = 8;
+      cTex.colorSpace = THREE.SRGBColorSpace;
 
-    const spineMat = new THREE.MeshStandardMaterial({
-      map: sTex,
-      roughness: 0.58,
-      metalness: 0.42,
-      transparent: true,
-      opacity: 1,
-    });
+      const sTex = new THREE.CanvasTexture(sCanvas);
+      sTex.anisotropy = 8;
+      sTex.colorSpace = THREE.SRGBColorSpace;
 
-    const pageMat = new THREE.MeshStandardMaterial({
-      map: pTex,
-      color: "#EAE2D3",
-      roughness: 0.88,
-      metalness: 0.02,
-      transparent: true,
-      opacity: 1,
-    });
+      const pTex = createGildedPageTexture();
 
-    const goldEdgeMat = new THREE.MeshStandardMaterial({
-      color: "#D4A853",
-      roughness: 0.32,
-      metalness: 0.85,
-      transparent: true,
-      opacity: 1,
-    });
+      // Flowing burnt-orange silk bookmark ribbon emerging from bottom of book
+      const ribbonCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.18, -height / 2 + 0.2, 0.02),
+        new THREE.Vector3(0.24, -height / 2 - 0.18, 0.08),
+        new THREE.Vector3(0.36, -height / 2 - 0.44, 0.02),
+        new THREE.Vector3(0.29, -height / 2 - 0.68, -0.05),
+      ]);
+      const rGeo = new THREE.TubeGeometry(ribbonCurve, 24, 0.024, 8, false);
+      rGeo.scale(1.6, 1, 0.32);
 
-    return {
-      coverTex: cTex,
-      spineTex: sTex,
-      pageTex: pTex,
-      materials: { frontMat, boardMat, spineMat, pageMat, goldEdgeMat },
+      const frontMat = new THREE.MeshStandardMaterial({
+        map: cTex,
+        roughness: 0.48,
+        metalness: 0.22,
+        transparent: true,
+        opacity: 1,
+      });
+
+      const ivoryBoardMat = new THREE.MeshStandardMaterial({
+        color: "#E5DAC7",
+        roughness: 0.55,
+        metalness: 0.12,
+        transparent: true,
+        opacity: 1,
+      });
+
+      const spineMat = new THREE.MeshStandardMaterial({
+        map: sTex,
+        roughness: 0.44,
+        metalness: 0.38,
+        transparent: true,
+        opacity: 1,
+      });
+
+      const pageMat = new THREE.MeshStandardMaterial({
+        map: pTex,
+        color: "#F3E3C0",
+        roughness: 0.42,
+        metalness: 0.52,
+        transparent: true,
+        opacity: 1,
+      });
+
+      const goldFoilMat = new THREE.MeshStandardMaterial({
+        color: "#E8BF68",
+        roughness: 0.2,
+        metalness: 0.92,
+        transparent: true,
+        opacity: 1,
+      });
+
+      const ribbonMat = new THREE.MeshStandardMaterial({
+        color: "#E86A17",
+        emissive: "#B84708",
+        emissiveIntensity: 0.35,
+        roughness: 0.42,
+        metalness: 0.15,
+        transparent: true,
+        opacity: 1,
+      });
+
+      return {
+        coverCanvas: cCanvas,
+        spineCanvas: sCanvas,
+        coverTex: cTex,
+        spineTex: sTex,
+        pageTex: pTex,
+        ribbonGeo: rGeo,
+        materials: {
+          frontMat,
+          ivoryBoardMat,
+          spineMat,
+          pageMat,
+          goldFoilMat,
+          ribbonMat,
+        },
+      };
+    }, [height]);
+
+  // Repaint cover and spine once Playfair Display font finishes loading
+  useEffect(() => {
+    let active = true;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!active) return;
+        paintCoverCanvas(coverCanvas);
+        paintSpineCanvas(spineCanvas);
+        coverTex.needsUpdate = true;
+        spineTex.needsUpdate = true;
+      });
+    }
+    return () => {
+      active = false;
     };
-  }, []);
+  }, [coverCanvas, spineCanvas, coverTex, spineTex]);
 
   useEffect(() => {
     return () => {
       coverTex.dispose();
       spineTex.dispose();
       pageTex.dispose();
+      ribbonGeo.dispose();
       Object.values(materials).forEach((m) => m.dispose());
     };
-  }, [coverTex, spineTex, pageTex, materials]);
+  }, [coverTex, spineTex, pageTex, ribbonGeo, materials]);
 
   useFrame((state) => {
     const group = rootRef.current;
@@ -220,88 +306,113 @@ export default function BookSculpture() {
     const s1 = THREE.MathUtils.clamp(scrollStore.s1, 0, 1);
     const t = state.clock.getElapsedTime();
 
-    // Hide completely once Chapter 1 has scrolled past
     const visibility = 1 - THREE.MathUtils.smoothstep(s1, 0.72, 1.0);
     group.visible = visibility > 0.005;
     if (!group.visible) return;
 
-    // Gentle floating levitation at rest + dramatic 360-degree turn on scroll
     const floatY = Math.sin(t * 1.1) * 0.08 * (1 - s1 * 0.6);
-    const targetX = THREE.MathUtils.lerp(1.55, 0.2, s1);
-    const targetY = THREE.MathUtils.lerp(0.05, 0.42, s1) + floatY;
-    const targetZ = THREE.MathUtils.lerp(0, 0.75, Math.sin(s1 * Math.PI));
+    const targetX = THREE.MathUtils.lerp(1.65, 0.2, s1);
+    const targetY = THREE.MathUtils.lerp(0.06, 0.42, s1) + floatY;
+    const targetZ = THREE.MathUtils.lerp(0.15, 0.8, Math.sin(s1 * Math.PI));
 
     group.position.set(targetX, targetY, targetZ);
 
-    const rotX = THREE.MathUtils.lerp(0.14, 0.28, s1) + Math.cos(t * 0.7) * 0.02;
-    const rotY = -0.48 + s1 * Math.PI * 2;
-    const rotZ = THREE.MathUtils.lerp(0.04, -0.08, s1);
+    const rotX = THREE.MathUtils.lerp(0.12, 0.26, s1) + Math.cos(t * 0.7) * 0.02;
+    const rotY = -0.44 + s1 * Math.PI * 2;
+    const rotZ = THREE.MathUtils.lerp(0.03, -0.07, s1);
     group.rotation.set(rotX, rotY, rotZ);
 
     const scale = THREE.MathUtils.lerp(1, 0.82, THREE.MathUtils.smoothstep(s1, 0.65, 1));
     group.scale.setScalar(scale);
 
-    // Slightly hinge front cover open mid-scroll
     if (frontCoverPivotRef.current) {
-      const openAngle = Math.sin(THREE.MathUtils.clamp(s1 * 1.25, 0, 1) * Math.PI) * 0.32;
+      const openAngle = Math.sin(THREE.MathUtils.clamp(s1 * 1.25, 0, 1) * Math.PI) * 0.34;
       frontCoverPivotRef.current.rotation.y = -openAngle;
     }
 
-    // Smooth opacity fade out into Chapter 2
     materials.frontMat.opacity = visibility;
-    materials.boardMat.opacity = visibility;
+    materials.ivoryBoardMat.opacity = visibility;
     materials.spineMat.opacity = visibility;
     materials.pageMat.opacity = visibility;
-    materials.goldEdgeMat.opacity = visibility;
+    materials.goldFoilMat.opacity = visibility;
+    materials.ribbonMat.opacity = visibility;
   });
 
   const frontMaterials = useMemo(
     () => [
-      materials.boardMat, // right
-      materials.boardMat, // left
-      materials.boardMat, // top
-      materials.boardMat, // bottom
-      materials.frontMat, // front (+z)
-      materials.boardMat, // back (-z)
+      materials.goldFoilMat,
+      materials.ivoryBoardMat,
+      materials.goldFoilMat,
+      materials.goldFoilMat,
+      materials.frontMat,
+      materials.ivoryBoardMat,
     ],
     [materials]
   );
 
+  // Raised spine ribs (classic collector's hardcover hubs)
+  const spineRibY = [-1.15, -0.58, 0, 0.58, 1.15];
+
   return (
-    <group ref={rootRef} position={[1.55, 0.05, 0]} rotation={[0.14, -0.48, 0.04]}>
+    <group ref={rootRef} position={[1.65, 0.06, 0.15]} rotation={[0.12, -0.44, 0.03]}>
       {/* Front cover board hinged along the spine edge */}
       <group ref={frontCoverPivotRef} position={[-width / 2, 0, depth / 2 - boardThickness / 2]}>
         <mesh position={[width / 2, 0, 0]} material={frontMaterials}>
           <boxGeometry args={[width, height, boardThickness]} />
         </mesh>
+
+        {/* Sculpted 3D gold corner brackets on the front cover */}
+        {[
+          [width - 0.12, height / 2 - 0.12],
+          [width - 0.12, -height / 2 + 0.12],
+        ].map(([cx, cy], idx) => (
+          <mesh
+            key={idx}
+            position={[cx, cy, boardThickness / 2 + 0.008]}
+            material={materials.goldFoilMat}
+          >
+            <boxGeometry args={[0.16, 0.16, 0.014]} />
+          </mesh>
+        ))}
       </group>
 
       {/* Back cover board */}
-      <mesh position={[0, 0, -depth / 2 + boardThickness / 2]} material={materials.boardMat}>
+      <mesh position={[0, 0, -depth / 2 + boardThickness / 2]} material={materials.ivoryBoardMat}>
         <boxGeometry args={[width, height, boardThickness]} />
       </mesh>
 
-      {/* Curved hardcover spine */}
+      {/* Curved charcoal-leather hardcover spine */}
       <mesh
         position={[-width / 2, 0, 0]}
         rotation={[0, -Math.PI / 2, 0]}
         material={materials.spineMat}
       >
-        <cylinderGeometry args={[depth / 2, depth / 2, height, 24, 1, false, -Math.PI / 2, Math.PI]} />
+        <cylinderGeometry
+          args={[depth / 2, depth / 2, height, 32, 1, false, -Math.PI / 2, Math.PI]}
+        />
       </mesh>
 
-      {/* Recessed cream-white page block */}
+      {/* Raised 3D gold-trimmed spine hubs */}
+      {spineRibY.map((ry, i) => (
+        <mesh
+          key={i}
+          position={[-width / 2, ry, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          material={materials.goldFoilMat}
+        >
+          <cylinderGeometry
+            args={[depth / 2 + 0.012, depth / 2 + 0.012, 0.028, 24, 1, false, -Math.PI / 2, Math.PI]}
+          />
+        </mesh>
+      ))}
+
+      {/* Gilded cream-gold page block */}
       <mesh position={[0.02, 0, 0]} material={materials.pageMat}>
-        <boxGeometry args={[width - 0.12, height - 0.12, depth - boardThickness * 2 - 0.01]} />
+        <boxGeometry args={[width - 0.1, height - 0.1, depth - boardThickness * 2 - 0.01]} />
       </mesh>
 
-      {/* Subtle gold head-band and tail-band on spine */}
-      <mesh position={[-width / 2 + 0.02, height / 2 - 0.055, 0]} material={materials.goldEdgeMat}>
-        <boxGeometry args={[0.06, 0.025, depth - boardThickness * 2.2]} />
-      </mesh>
-      <mesh position={[-width / 2 + 0.02, -height / 2 + 0.055, 0]} material={materials.goldEdgeMat}>
-        <boxGeometry args={[0.06, 0.025, depth - boardThickness * 2.2]} />
-      </mesh>
+      {/* Flowing burnt-orange silk bookmark ribbon */}
+      <mesh geometry={ribbonGeo} material={materials.ribbonMat} />
     </group>
   );
 }
