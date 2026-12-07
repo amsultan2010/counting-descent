@@ -345,36 +345,36 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.fillRect(x, 215, 84, 3);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `400 58px ${font}`;
+  ctx.font = `400 54px ${font}`;
   const afterMain = drawWrappedText(
     ctx,
-    "Both poems confront histories the speaker never chose,",
+    "Across both poems, Clint Smith interrogates unchosen Black histories,",
     x,
-    275,
+    265,
     W - 265,
-    84
+    78
   );
 
   ctx.fillStyle = "#9C3714";
-  ctx.font = `500 56px ${font}`;
+  ctx.font = `500 52px ${font}`;
   const afterSecond = drawWrappedText(
     ctx,
-    "with one carried through external lineage (a name, a war, a gun)",
+    "locating generational trauma in external political lineage (a name, a war, a gun)",
     x,
-    afterMain + 38,
+    afterMain + 36,
     W - 265,
-    82
+    76
   );
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `400 56px ${font}`;
+  ctx.font = `400 52px ${font}`;
   drawWrappedText(
     ctx,
-    "and the other written into biology itself (skin, freckles, DNA).",
+    "and in biological permanence written onto the body (skin, freckles, DNA).",
     x,
-    afterSecond + 38,
+    afterSecond + 36,
     W - 265,
-    82
+    76
   );
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
@@ -410,18 +410,18 @@ function paintThesisRightPage(canvas: HTMLCanvasElement) {
   ctx.fillText("page 24", x + 300, 272);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `500 40px ${font}`;
-  drawWrappedText(ctx, "External, political, active struggle.", x, 355, maxW, 56);
+  ctx.font = `500 38px ${font}`;
+  drawWrappedText(ctx, "External, political, active resistance.", x, 355, maxW, 54);
 
   ctx.fillStyle = "#3E2F24";
-  ctx.font = `400 36px ${font}`;
+  ctx.font = `400 35px ${font}`;
   drawWrappedText(
     ctx,
-    "History carried through a shared name, wartime betrayal, and a grandfather's gun.",
+    "Confronts generational violence through recurring symbolism, political allegory, fractured caesuras, and assertive anaphora.",
     x,
-    435,
+    430,
     maxW,
-    54
+    52
   );
 
   ctx.fillStyle = "rgba(160, 108, 36, 0.45)";
@@ -436,18 +436,18 @@ function paintThesisRightPage(canvas: HTMLCanvasElement) {
   ctx.fillText("page 36", x + 430, 782);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `500 40px ${font}`;
-  drawWrappedText(ctx, "Internal, bodily, quiet permanence.", x, 865, maxW, 56);
+  ctx.font = `500 38px ${font}`;
+  drawWrappedText(ctx, "Internal, corporeal, quiet reckoning.", x, 865, maxW, 54);
 
   ctx.fillStyle = "#3E2F24";
-  ctx.font = `400 36px ${font}`;
+  ctx.font = `400 35px ${font}`;
   drawWrappedText(
     ctx,
-    "History etched into skin, freckles, and the double-helix of a body.",
+    "Maps colonial history onto anatomy through situational irony, extended biological metaphor, and enjambed couplets.",
     x,
-    945,
+    940,
     maxW,
-    54
+    52
   );
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
