@@ -133,8 +133,6 @@ export default function HomePage() {
         <Stage />
       </div>
 
-      <div className="film-grain-overlay" aria-hidden="true" />
-
       <TopGlassToolbar
         evidenceOpen={drawerOpen}
         onToggleEvidenceKey={() => setDrawerOpen((prev) => !prev)}
@@ -149,7 +147,7 @@ export default function HomePage() {
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
-      <main className="no-print relative z-10">
+      <main data-glisse-refraction="off" className="no-print relative z-10">
         <HeroBookScene />
         <ThesisScene />
         <PoemsAnatomyScene />

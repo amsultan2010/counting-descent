@@ -31,6 +31,7 @@ export default function EvidenceKeyDrawer({
         open={open}
         onOpenChange={onOpenChange}
         data-lenis-prevent=""
+        data-glisse-refraction="off"
         className="evidence-modal no-print"
         style={
           {
