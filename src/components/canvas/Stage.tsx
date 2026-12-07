@@ -101,21 +101,21 @@ function SceneChoreography() {
 
       helix.visible = presence > 0.01;
       if (helix.visible) {
-        let hx = 2.45;
+        let hx = 3.15;
         let hy = 0.0 + Math.sin(t * 0.7) * 0.08;
-        let hz = -1.6;
+        let hz = -2.4;
         let rotZ = 0.14;
-        let scale = 0.72 * presence;
+        let scale = 0.62 * presence;
 
         // Chapter 5: Glide to +1.8, then past 50% drift inward to +0.45 intersecting the rifle
         if (s5 > 0.001) {
           const enter5 = THREE.MathUtils.smoothstep(s5, 0.0, 0.35);
           const toCenter = THREE.MathUtils.smoothstep(s5, 0.48, 0.92);
-          hx = THREE.MathUtils.lerp(2.45, 1.8, enter5);
+          hx = THREE.MathUtils.lerp(3.15, 1.8, enter5);
           hx = THREE.MathUtils.lerp(hx, 0.45, toCenter);
-          hz = THREE.MathUtils.lerp(-1.6, -0.15, enter5);
+          hz = THREE.MathUtils.lerp(-2.4, -0.15, enter5);
           rotZ = THREE.MathUtils.lerp(0.14, -0.1, toCenter);
-          scale = THREE.MathUtils.lerp(0.72, 0.88, enter5);
+          scale = THREE.MathUtils.lerp(0.62, 0.88, enter5);
         }
 
         // Chapter 6: Upright, anchored, steadily rotating in place

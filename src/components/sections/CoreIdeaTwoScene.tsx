@@ -34,21 +34,21 @@ export default function CoreIdeaTwoScene() {
       gsap.set([".c2-beat-2", ".c2-beat-3"], { autoAlpha: 0, y: 26 });
       gsap.set(".c2-carpets", { autoAlpha: 0, y: -18 });
 
-      // Beat 1 exits
-      tl.to(".c2-beat-1", { autoAlpha: 0, y: -26, duration: 0.14, ease: "power2.in" }, 0.2);
+      // Beat 1 exits cleanly before Beat 2 enters (zero overlap)
+      tl.to(".c2-beat-1", { autoAlpha: 0, y: -24, duration: 0.1, ease: "power2.in" }, 0.18);
 
       // Beat 2 enters
-      tl.to(".c2-beat-2", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.28);
+      tl.to(".c2-beat-2", { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" }, 0.3);
 
       // Split kinetic transition: "fought a war for his country" dissolves downward into bright orange "cleaned carpets for white folks"
-      tl.to(".c2-war", { opacity: 0.28, y: 12, duration: 0.18, ease: "none" }, 0.4);
-      tl.to(".c2-carpets", { autoAlpha: 1, y: 0, duration: 0.18, ease: "power2.out" }, 0.42);
+      tl.to(".c2-war", { opacity: 0.54, y: 10, duration: 0.16, ease: "none" }, 0.4);
+      tl.to(".c2-carpets", { autoAlpha: 1, y: 0, duration: 0.16, ease: "power2.out" }, 0.42);
 
-      // Beat 2 exits
-      tl.to(".c2-beat-2", { autoAlpha: 0, y: -26, duration: 0.12, ease: "power2.in" }, 0.64);
+      // Beat 2 exits completely before Beat 3 enters
+      tl.to(".c2-beat-2", { autoAlpha: 0, y: -24, duration: 0.09, ease: "power2.in" }, 0.6);
 
       // Beat 3 enters
-      tl.to(".c2-beat-3", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.72);
+      tl.to(".c2-beat-3", { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" }, 0.71);
     },
     { scope: sectionRef }
   );
@@ -69,7 +69,10 @@ export default function CoreIdeaTwoScene() {
         </div>
 
         {/* Center stage beats */}
-        <div className="relative mx-auto flex w-full max-w-5xl flex-1 items-center justify-center">
+        <div
+          className="relative mx-auto flex w-full max-w-5xl flex-1 items-center justify-center"
+          style={{ textShadow: "0 2px 28px rgba(5,5,5,0.95), 0 0 12px rgba(5,5,5,0.85)" }}
+        >
           {/* Beat 1: Intro Hook */}
           <div className="c2-beat-1 absolute inset-0 flex flex-col items-center justify-center text-center">
             <h2 className="max-w-4xl font-serif font-light tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,5.2vw,5.2rem)] text-[#F4EFE6]">

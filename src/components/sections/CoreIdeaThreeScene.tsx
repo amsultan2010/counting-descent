@@ -34,34 +34,34 @@ export default function CoreIdeaThreeScene() {
       gsap.set([".c3-beat-2", ".c3-beat-3"], { autoAlpha: 0, y: 26 });
       gsap.set(".c3-younger", { autoAlpha: 0, y: 12 });
 
-      // Beat 1 exits
-      tl.to(".c3-beat-1", { autoAlpha: 0, y: -26, duration: 0.14, ease: "power2.in" }, 0.2);
+      // Beat 1 exits cleanly before Beat 2 enters (zero overlap)
+      tl.to(".c3-beat-1", { autoAlpha: 0, y: -24, duration: 0.1, ease: "power2.in" }, 0.18);
 
       // Beat 2 enters: Lowercase, Wide Caesuras & Anaphora
-      tl.to(".c3-beat-2", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.28);
+      tl.to(".c3-beat-2", { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" }, 0.3);
 
       // Widen caesura gaps & gently layer translucent golden echoes of "i am trying"
-      tl.to(".c3-caesura", { width: "4.5rem", duration: 0.24, ease: "none" }, 0.34);
+      tl.to(".c3-caesura", { width: "4.5rem", duration: 0.22, ease: "none" }, 0.35);
       tl.fromTo(
         ".c3-anaphora-echo",
-        { opacity: 0, y: 14 },
-        { opacity: 0.14, y: 0, stagger: 0.05, duration: 0.18, ease: "none" },
-        0.34
+        { opacity: 0, y: 12 },
+        { opacity: 0.1, y: 0, stagger: 0.05, duration: 0.16, ease: "none" },
+        0.35
       );
 
-      // Beat 2 exits
-      tl.to(".c3-beat-2", { autoAlpha: 0, y: -26, duration: 0.12, ease: "power2.in" }, 0.62);
+      // Beat 2 exits completely before Beat 3 enters
+      tl.to(".c3-beat-2", { autoAlpha: 0, y: -24, duration: 0.09, ease: "power2.in" }, 0.6);
 
       // Beat 3 enters: Enjambed Couplets & Reflective Shift
-      tl.to(".c3-beat-3", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.7);
+      tl.to(".c3-beat-3", { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" }, 0.71);
 
       // "patches" glides vertically toward the 1px gold stanza divider into "of darkness"
-      tl.fromTo(".c3-patches", { y: -12 }, { y: 8, duration: 0.16, ease: "none" }, 0.74);
-      tl.fromTo(".c3-darkness", { y: 12 }, { y: -6, duration: 0.16, ease: "none" }, 0.74);
+      tl.fromTo(".c3-patches", { y: -12 }, { y: 8, duration: 0.15, ease: "none" }, 0.75);
+      tl.fromTo(".c3-darkness", { y: 12 }, { y: -6, duration: 0.15, ease: "none" }, 0.75);
 
       // "Sometimes I forget" dissolves smoothly into "When I was younger"
-      tl.to(".c3-forget", { opacity: 0.25, duration: 0.12, ease: "none" }, 0.84);
-      tl.to(".c3-younger", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.84);
+      tl.to(".c3-forget", { opacity: 0.32, duration: 0.12, ease: "none" }, 0.85);
+      tl.to(".c3-younger", { autoAlpha: 1, y: 0, duration: 0.12, ease: "power2.out" }, 0.85);
     },
     { scope: sectionRef }
   );
@@ -82,7 +82,10 @@ export default function CoreIdeaThreeScene() {
         </div>
 
         {/* Center stage beats */}
-        <div className="relative mx-auto flex w-full max-w-5xl flex-1 items-center justify-center">
+        <div
+          className="relative mx-auto flex w-full max-w-5xl flex-1 items-center justify-center"
+          style={{ textShadow: "0 2px 28px rgba(5,5,5,0.95), 0 0 12px rgba(5,5,5,0.85)" }}
+        >
           {/* Beat 1: Intro Hook */}
           <div className="c3-beat-1 absolute inset-0 flex flex-col items-center justify-center text-center">
             <h2 className="max-w-4xl font-serif font-light tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,5.2vw,5.2rem)] text-[#F4EFE6]">
@@ -97,24 +100,24 @@ export default function CoreIdeaThreeScene() {
             </p>
 
             <div className="relative flex w-full flex-col items-center justify-center">
-              {/* Translucent golden anaphora echoes behind the line */}
+              {/* Translucent golden anaphora echoes framing the line */}
               <div
-                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 select-none"
+                className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-10 select-none"
                 aria-hidden="true"
               >
-                <span className="c3-anaphora-echo font-serif italic text-[clamp(2.4rem,5vw,5rem)] text-[#D4A853] -translate-y-12">
+                <span className="c3-anaphora-echo font-serif italic text-[clamp(2.2rem,4.6vw,4.6rem)] text-[#D4A853] -translate-y-16">
                   i am trying
                 </span>
-                <span className="c3-anaphora-echo font-serif italic text-[clamp(2.4rem,5vw,5rem)] text-[#D4A853] translate-y-12">
+                <span className="c3-anaphora-echo font-serif italic text-[clamp(2.2rem,4.6vw,4.6rem)] text-[#D4A853] translate-y-16">
                   i am trying
                 </span>
               </div>
 
               <blockquote className="relative z-10 max-w-5xl font-serif font-light tracking-[-0.015em] leading-[1.35] text-[clamp(1.75rem,3.3vw,3.35rem)] text-[#F4EFE6]">
                 &ldquo;<span className="italic text-[#FF7F2A]">i am trying</span> to pick it up
-                <span className="c3-caesura inline-block w-6 align-baseline" aria-hidden="true" />
+                <span className="c3-caesura inline-block w-6 align-baseline">{" "}</span>
                 off the carpet and place it
-                <span className="c3-caesura inline-block w-6 align-baseline" aria-hidden="true" />
+                <span className="c3-caesura inline-block w-6 align-baseline">{" "}</span>
                 back where it belongs&rdquo;
               </blockquote>
             </div>

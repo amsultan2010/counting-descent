@@ -11,16 +11,21 @@ function createCoverTexture(): THREE.CanvasTexture {
   canvas.height = 1536;
   const ctx = canvas.getContext("2d")!;
 
-  // Matte charcoal-black cloth base
-  ctx.fillStyle = "#0E0D0C";
+  // Matte charcoal-black cloth base (lifted slightly so silhouette separates cleanly from #050505 void)
+  ctx.fillStyle = "#161412";
   ctx.fillRect(0, 0, 1024, 1536);
 
   // Subtle radial vignette
-  const grad = ctx.createRadialGradient(512, 680, 100, 512, 768, 920);
-  grad.addColorStop(0, "rgba(38, 32, 24, 0.45)");
-  grad.addColorStop(1, "rgba(5, 5, 5, 0.85)");
+  const grad = ctx.createRadialGradient(512, 680, 120, 512, 768, 920);
+  grad.addColorStop(0, "rgba(48, 40, 30, 0.55)");
+  grad.addColorStop(1, "rgba(12, 11, 10, 0.92)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 1536);
+
+  // Subtle burnished-gold outer cover frame for crisp edge contrast
+  ctx.strokeStyle = "rgba(212, 168, 83, 0.42)";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(18, 18, 988, 1500);
 
   // Subtle woven linen cloth grain
   ctx.fillStyle = "rgba(244, 239, 230, 0.025)";
@@ -65,10 +70,10 @@ function createCoverTexture(): THREE.CanvasTexture {
   ctx.fillRect(432, 772, 160, 4);
 
   // Author name in spaced uppercase serif
-  ctx.fillStyle = "rgba(244, 239, 230, 0.88)";
-  ctx.font = '400 38px "Cormorant Garamond", Georgia, serif';
+  ctx.fillStyle = "#F4EFE6";
+  ctx.font = '500 42px "Cormorant Garamond", Georgia, serif';
   const author = "C L I N T   S M I T H";
-  ctx.fillText(author, 512, 858);
+  ctx.fillText(author, 512, 862);
 
   // Quiet monograph mark at bottom
   ctx.fillStyle = "rgba(212, 168, 83, 0.6)";

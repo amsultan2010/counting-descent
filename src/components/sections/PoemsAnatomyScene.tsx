@@ -43,18 +43,18 @@ export default function PoemsAnatomyScene() {
         0
       );
 
-      // Moment 1: ignite group 1 in both poems while dimming non-highlighted text
-      tl.to(".poem-base-seg", { opacity: 0.34, duration: 0.12 }, 0.12)
+      // Moment 1: ignite group 1 in both poems while keeping non-highlighted lines comfortably legible
+      tl.to(".poem-base-seg", { opacity: 0.56, duration: 0.12 }, 0.12)
         .to(".poem-hl-1", { color: "#FF7F2A", opacity: 1, duration: 0.12 }, 0.12)
-        .to(".poem-hl-2", { opacity: 0.34, duration: 0.12 }, 0.12)
-        .to(".poem-hl-3", { opacity: 0.34, duration: 0.12 }, 0.12);
+        .to(".poem-hl-2", { opacity: 0.56, duration: 0.12 }, 0.12)
+        .to(".poem-hl-3", { opacity: 0.56, duration: 0.12 }, 0.12);
 
       // Moment 2: transition spotlight to group 2
-      tl.to(".poem-hl-1", { color: "#D4A853", opacity: 0.45, duration: 0.12 }, 0.44)
+      tl.to(".poem-hl-1", { color: "#D4A853", opacity: 0.65, duration: 0.12 }, 0.44)
         .to(".poem-hl-2", { color: "#FF7F2A", opacity: 1, duration: 0.12 }, 0.44);
 
       // Moment 3: transition spotlight to group 3
-      tl.to(".poem-hl-2", { color: "#D4A853", opacity: 0.45, duration: 0.12 }, 0.74)
+      tl.to(".poem-hl-2", { color: "#D4A853", opacity: 0.65, duration: 0.12 }, 0.74)
         .to(".poem-hl-3", { color: "#FF7F2A", opacity: 1, duration: 0.12 }, 0.74);
     },
     { scope: sectionRef }
