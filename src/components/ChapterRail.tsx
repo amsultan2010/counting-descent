@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Glass } from "glisse";
 import { CHAPTERS, type ChapterMeta } from "@/data/content";
 import { scrollStore, subscribeActiveChapter } from "@/lib/scrollStore";
@@ -33,14 +33,19 @@ export default function ChapterRail({ onSelectChapter }: ChapterRailProps) {
           }}
         >
           <Glass
-            variant="regular"
-            style={{
-              borderRadius: 999,
-              padding: "5px 14px",
-              whiteSpace: "nowrap",
-            }}
+            variant="clear"
+            style={
+              {
+                borderRadius: 999,
+                padding: "5px 14px",
+                whiteSpace: "nowrap",
+                "--lg-glass-zoom": 1.05,
+                "--lg-rim-shine": 0.72,
+                "--lg-glass-dispersion": 1,
+              } as CSSProperties
+            }
           >
-            <span className="font-serif text-xs tracking-[0.04em] text-[#F3CE7A]">
+            <span className="font-serif text-xs font-medium tracking-[0.04em] text-[#F3CE7A]">
               {hovered.chapter.roman} · {hovered.chapter.label}
             </span>
           </Glass>
@@ -48,11 +53,17 @@ export default function ChapterRail({ onSelectChapter }: ChapterRailProps) {
       )}
 
       <Glass
-        variant="regular"
-        style={{
-          borderRadius: 999,
-          padding: "10px 6px",
-        }}
+        variant="clear"
+        style={
+          {
+            borderRadius: 999,
+            padding: "10px 6px",
+            "--lg-glass-zoom": 1.06,
+            "--lg-glass-depth": 0.5,
+            "--lg-rim-shine": 0.76,
+            "--lg-glass-dispersion": 1,
+          } as CSSProperties
+        }
       >
         <div className="flex flex-col items-center gap-1">
           {CHAPTERS.map((chapter, idx) => {
