@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -16,18 +17,24 @@ export default function AllegoryLineageScene() {
       const section = sectionRef.current;
       if (!section) return;
 
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => {
+          scrollStore.s6 = self.progress;
+          if (self.isActive) {
+            setActiveChapter(6);
+          }
+        },
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
           scrub: true,
-          onUpdate: (self) => {
-            scrollStore.s6 = self.progress;
-            if (self.isActive) {
-              setActiveChapter(6);
-            }
-          },
         },
       });
 
@@ -47,7 +54,7 @@ export default function AllegoryLineageScene() {
     <section
       id="chapter-allegory-lineage"
       ref={sectionRef}
-      className="relative z-10 min-h-[195vh]"
+      className="relative z-10 min-h-[280vh]"
       aria-label="Chapter VI: Political Allegory in a lineage"
     >
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
@@ -79,9 +86,15 @@ export default function AllegoryLineageScene() {
               By juxtaposing military sacrifice abroad with segregated domestic labor at home, Smith builds a political allegory exposing a nation that exploits Black citizens as instruments while withholding reciprocity.
             </p>
 
-            <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]/90">
-              That social hierarchy persists in the present tense, where the speaker is &ldquo;still told i am picking up after white folks&rdquo;.
-            </p>
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 20, padding: "16px 22px" }}
+              className="w-full"
+            >
+              <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
+                That social hierarchy persists in the present tense, where the speaker is &ldquo;still told i am picking up after white folks&rdquo;.
+              </p>
+            </Glass>
           </div>
         </div>
       </div>

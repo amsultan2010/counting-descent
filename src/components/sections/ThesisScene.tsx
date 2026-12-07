@@ -19,7 +19,7 @@ export default function ThesisScene() {
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        end: "bottom bottom",
+        end: "bottom top",
         onUpdate: (self) => {
           scrollStore.s2 = self.progress;
           if (self.isActive) {
@@ -35,7 +35,7 @@ export default function ThesisScene() {
     <section
       id="chapter-thesis"
       ref={sectionRef}
-      className="relative z-10 min-h-[200vh]"
+      className="relative z-10 min-h-[250vh]"
       aria-label="Chapter II: Overarching Thesis"
     >
       {/* Text is printed directly onto the physical 3D open pages of Counting Descent (zero floating cards).

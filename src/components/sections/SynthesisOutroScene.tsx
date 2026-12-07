@@ -1,12 +1,29 @@
 "use client";
 
 import { useRef } from "react";
+import { Button } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { scrollStore, setActiveChapter } from "@/lib/scrollStore";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+function ArrowUpIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 12.5V3.5M4.25 7.25L8 3.5l3.75 3.75" />
+    </svg>
+  );
+}
 
 interface SynthesisOutroSceneProps {
   onOpenEvidenceKey: () => void;
@@ -43,12 +60,12 @@ export default function SynthesisOutroScene({
     <section
       id="chapter-synthesis"
       ref={sectionRef}
-      className="relative z-10 min-h-[155vh]"
+      className="relative z-10 min-h-[190vh]"
       aria-label="Chapter X: Closing Synthesis"
     >
-      <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
+      <div className="sticky top-0 flex h-screen w-full items-center px-8 pt-16 pb-10 sm:px-14 lg:px-20">
         <div className="mx-auto w-full max-w-[1520px]">
-          <div className="max-w-3xl text-left">
+          <div className="max-w-2xl text-left lg:w-[48%]">
             <h2 className="text-balance font-serif font-normal tracking-[-0.025em] leading-[1.0] text-[clamp(3.4rem,6.8vw,6.8rem)] text-[#FFFFFF]">
               Inheritance is never <span className="text-[#F3CE7A]">neutral.</span>
             </h2>
@@ -57,24 +74,14 @@ export default function SynthesisOutroScene({
               Whether transmitted through a grandfather&apos;s patronymic and firearm or inscribed across a mother&apos;s cheeks and double-helix, Smith demonstrates that authentic selfhood requires interrogating the histories embedded within both society and the body.
             </p>
 
-            <div className="mt-12 flex flex-wrap items-center gap-10">
-              <button
-                type="button"
-                onClick={onOpenEvidenceKey}
-                className="cursor-pointer border-b border-[#F3CE7A] pb-1.5 font-serif text-xl sm:text-2xl font-normal tracking-[0.02em] text-[#FFFFFF] transition-colors hover:border-[#FF8A38] hover:text-[#FF8A38] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#F3CE7A]"
-              >
+            <div className="mt-12 flex flex-wrap items-center gap-4">
+              <Button variant="filled" size="lg" onClick={onOpenEvidenceKey}>
                 Open Evidence Key
-              </button>
+              </Button>
 
-              <span className="h-5 w-[1px] bg-[#F3CE7A]/40" aria-hidden="true" />
-
-              <button
-                type="button"
-                onClick={onReturnToTop}
-                className="cursor-pointer border-b border-[#FAF6EE]/45 pb-1.5 font-serif text-xl sm:text-2xl font-normal tracking-[0.02em] text-[#FAF6EE]/85 transition-colors hover:border-[#F3CE7A] hover:text-[#F3CE7A] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#F3CE7A]"
-              >
+              <Button size="lg" icon={<ArrowUpIcon />} onClick={onReturnToTop}>
                 Return to Top
-              </button>
+              </Button>
             </div>
           </div>
         </div>

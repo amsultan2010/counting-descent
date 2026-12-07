@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
-import { scrollStore } from "@/lib/scrollStore";
+import { smoothScroll } from "@/lib/scrollStore";
 
 const PAGE_SEGMENTS_X = 48;
 const PAGE_SEGMENTS_Y = 12;
@@ -1071,69 +1071,66 @@ export default function BookSculpture() {
     if (!group) return;
 
     const t = state.clock.getElapsedTime();
-    const s1 = THREE.MathUtils.clamp(scrollStore.s1, 0, 1);
-    const s2 = THREE.MathUtils.clamp(scrollStore.s2, 0, 1);
-    const s3 = THREE.MathUtils.clamp(scrollStore.s3, 0, 1);
-    const s4 = THREE.MathUtils.clamp(scrollStore.s4, 0, 1);
-    const s10 = THREE.MathUtils.clamp(scrollStore.s10, 0, 1);
+    const s1 = smoothScroll.s1;
+    const s2 = smoothScroll.s2;
+    const s3 = smoothScroll.s3;
+    const s4 = smoothScroll.s4;
+    const s10 = smoothScroll.s10;
 
-    const closePhase = THREE.MathUtils.smoothstep(s3, 0.76, 0.99);
-    const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.12);
+    // Single unbroken parametric timeline uBook in [0, 3] across Chapters I -> II -> III
+    const uBook = s1 + s2 + s3;
+
+    const closePhase = THREE.MathUtils.smoothstep(uBook, 2.66, 2.98);
+    const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.14);
     const exited = Math.max(closePhase, enter4);
-    const return10 = THREE.MathUtils.smoothstep(s10, 0.08, 0.65);
+    const return10 = THREE.MathUtils.smoothstep(s10, 0.06, 0.72);
 
-    const visible = exited < 0.99 || return10 > 0.02;
+    const visible = exited < 0.99 || return10 > 0.01;
     group.visible = visible;
     if (!visible) return;
 
-    const openIn = THREE.MathUtils.smoothstep(s1, 0.42, 0.94);
+    const openIn = THREE.MathUtils.smoothstep(uBook, 0.44, 0.88);
     const openAmount = openIn * (1 - closePhase) * (1 - return10);
 
     let px = 0.25;
-    let py = 0.02 + Math.sin(t * 0.85) * 0.045;
+    let py = 0.02 + Math.sin(t * 0.45) * 0.03;
     let pz = -0.15;
-    let rx = 0.08 + Math.cos(t * 0.5) * 0.012;
+    let rx = 0.08 + Math.cos(t * 0.35) * 0.01;
     let ry = -0.38;
     let rz = 0.02;
     let sc = 0.94;
 
-    if (return10 > 0.02 && exited >= 0.98) {
-      px = THREE.MathUtils.lerp(2.6, 0.42, return10);
-      py = THREE.MathUtils.lerp(-1.6, -0.04, return10) + Math.sin(t * 0.8) * 0.04;
+    if (return10 > 0.01 && exited >= 0.98) {
+      px = THREE.MathUtils.lerp(2.6, 0.78, return10);
+      py = THREE.MathUtils.lerp(-1.6, -0.04, return10) + Math.sin(t * 0.45) * 0.03;
       pz = THREE.MathUtils.lerp(-2.2, -0.2, return10);
       rx = 0.1;
-      ry = -0.44 + Math.sin(t * 0.3) * 0.08;
+      ry = -0.44 + Math.sin(t * 0.22) * 0.06;
       rz = -0.02;
       sc = THREE.MathUtils.lerp(0.65, 0.92, return10);
     } else {
-      const spinPhase = THREE.MathUtils.smoothstep(s1, 0.0, 0.5);
-      const divePhase = THREE.MathUtils.smoothstep(s1, 0.36, 1.0);
+      const spinPhase = THREE.MathUtils.smoothstep(uBook, 0.0, 0.68);
+      const divePhase = THREE.MathUtils.smoothstep(uBook, 0.42, 0.94);
+      const poemZoom = THREE.MathUtils.smoothstep(uBook, 2.02, 2.34) * (1 - closePhase);
 
-      px = THREE.MathUtils.lerp(0.25, 0.0, divePhase);
-      py = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.85) * 0.045, -0.04, divePhase);
-      pz = THREE.MathUtils.lerp(-0.15, 0.46, divePhase);
+      const basePx = THREE.MathUtils.lerp(0.25, 0.0, divePhase);
+      const basePy = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.45) * 0.03, -0.04, divePhase);
+      const basePz = THREE.MathUtils.lerp(-0.15, 0.46, divePhase) + poemZoom * 0.12;
+      const baseRx =
+        THREE.MathUtils.lerp(0.08, 0.12, divePhase) + Math.cos(t * 0.2) * 0.008 * divePhase;
+      const baseRy =
+        -0.38 + spinPhase * (Math.PI * 2 + 0.38) + Math.sin(t * 0.2) * 0.015 * divePhase;
+      const baseRz = THREE.MathUtils.lerp(0.02, 0.0, divePhase);
+      const baseSc = THREE.MathUtils.lerp(0.94, 0.96, divePhase);
 
-      rx = THREE.MathUtils.lerp(0.08, 0.12, divePhase);
-      ry = -0.38 + spinPhase * (Math.PI * 2 + 0.38);
-      rz = THREE.MathUtils.lerp(0.02, 0.0, divePhase);
-      sc = THREE.MathUtils.lerp(0.94, 0.96, divePhase);
-
-      if (divePhase > 0.95 && closePhase < 0.01) {
-        ry = Math.sin(t * 0.25) * 0.018;
-        rx = 0.12 + Math.cos(t * 0.22) * 0.01;
-        const poemZoom = THREE.MathUtils.smoothstep(s3, 0.04, 0.26) * (1 - closePhase);
-        pz = THREE.MathUtils.lerp(0.46, 0.58, poemZoom);
-      }
-
-      if (closePhase > 0.001) {
-        px = THREE.MathUtils.lerp(0.0, -2.6, closePhase);
-        py = THREE.MathUtils.lerp(-0.04, 1.5, closePhase);
-        pz = THREE.MathUtils.lerp(0.58, -3.5, closePhase);
-        rx = THREE.MathUtils.lerp(0.14, 0.42, closePhase);
-        ry = closePhase * Math.PI * 1.45;
-        rz = closePhase * -0.2;
-        sc = THREE.MathUtils.lerp(0.98, 0.44, closePhase);
-      }
+      // Continuous blend into exit glide (zero discontinuities at closePhase boundary)
+      px = THREE.MathUtils.lerp(basePx, -2.5, closePhase);
+      py = THREE.MathUtils.lerp(basePy, 1.4, closePhase);
+      pz = THREE.MathUtils.lerp(basePz, -3.2, closePhase);
+      rx = THREE.MathUtils.lerp(baseRx, 0.4, closePhase);
+      ry = baseRy + closePhase * Math.PI * 0.95;
+      rz = THREE.MathUtils.lerp(baseRz, -0.18, closePhase);
+      sc = THREE.MathUtils.lerp(baseSc, 0.46, closePhase);
     }
 
     group.position.set(px, py, pz);
@@ -1141,7 +1138,7 @@ export default function BookSculpture() {
     group.scale.setScalar(sc);
 
     // ZERO-CLIPPING KINEMATICS:
-    // 1. Spine shell & endbands flatten smoothly BEHIND the book (-Z) as it opens so they NEVER poke through open pages!
+    // 1. Spine shell & endbands flatten smoothly BEHIND the book (-Z) as it opens
     if (spineShellRef.current) {
       spineShellRef.current.scale.set(
         THREE.MathUtils.lerp(1.0, 0.18, openAmount),
@@ -1159,7 +1156,7 @@ export default function BookSculpture() {
       tailBandRef.current.scale.z = bandScaleZ;
     }
 
-    // 2. Front cover hinges smoothly from 0° to -182° and shifts cleanly to match the back cover plane (-depth/2)
+    // 2. Front cover hinges slowly from 0° to -182° and shifts cleanly to match the back cover plane
     if (frontCoverPivotRef.current) {
       frontCoverPivotRef.current.rotation.y = -openAmount * (Math.PI * 1.015);
       frontCoverPivotRef.current.position.z = THREE.MathUtils.lerp(
@@ -1169,11 +1166,11 @@ export default function BookSculpture() {
       );
     }
 
-    // 3. Sheet 1 flips ONLY AFTER front cover is wide open (>60% open), so no page EVER lingers outside the cover!
-    const flip1Raw = THREE.MathUtils.smoothstep(s1, 0.68, 0.98) * (1 - closePhase);
+    // 3. Sheet 1 flips slowly across the Ch I -> Ch II transition after front cover opens
+    const flip1Raw = THREE.MathUtils.smoothstep(uBook, 0.68, 1.06) * (1 - closePhase);
     const flip1 = flip1Raw * flip1Raw * (3 - 2 * flip1Raw);
 
-    // 4. Left arched page stack is parented inside the front cover and ONLY grows in thickness AFTER Sheet 1 lands!
+    // 4. Left arched page stack grows cleanly after Sheet 1 lands
     if (leftStackRef.current) {
       const leftThick = THREE.MathUtils.smoothstep(flip1, 0.72, 1.0) * openAmount;
       leftStackRef.current.visible = leftThick > 0.02;
@@ -1185,14 +1182,8 @@ export default function BookSculpture() {
       rightStackRef.current.scale.set(1, 1, THREE.MathUtils.lerp(2.05, 0.92, openAmount));
     }
 
-    // 5. Sheet 2 flips smoothly from Spread 1 -> Spread 2 across the second half of Chapter II
-    const flip2Raw =
-      THREE.MathUtils.clamp(
-        THREE.MathUtils.smoothstep(s2, 0.56, 0.96) + (s3 > 0.01 ? 1 : 0),
-        0,
-        1
-      ) *
-      (1 - closePhase);
+    // 5. Sheet 2 flips slowly from Spread 1 -> Spread 2 across the second half of Chapter II (zero snap)
+    const flip2Raw = THREE.MathUtils.smoothstep(uBook, 1.42, 1.96) * (1 - closePhase);
     const flip2 = flip2Raw * flip2Raw * (3 - 2 * flip2Raw);
 
     // Only recompute page vertex bending & normals when scroll state actually changes (eliminates 60fps stutter!)

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -16,18 +17,24 @@ export default function FormPassedDownScene() {
       const section = sectionRef.current;
       if (!section) return;
 
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => {
+          scrollStore.s9 = self.progress;
+          if (self.isActive) {
+            setActiveChapter(9);
+          }
+        },
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
           scrub: true,
-          onUpdate: (self) => {
-            scrollStore.s9 = self.progress;
-            if (self.isActive) {
-              setActiveChapter(9);
-            }
-          },
         },
       });
 
@@ -35,8 +42,8 @@ export default function FormPassedDownScene() {
 
       tl.fromTo(
         ".ch9-stage",
-        { autoAlpha: 0, y: 16 },
-        { autoAlpha: 1, y: 0, duration: 0.16, ease: "power2.out" },
+        { autoAlpha: 0.25, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" },
         0
       );
       tl.fromTo(".ch9-patches", { y: -10 }, { y: 6, duration: 0.3, ease: "none" }, 0.18);
@@ -59,10 +66,10 @@ export default function FormPassedDownScene() {
     <section
       id="chapter-form-passed"
       ref={sectionRef}
-      className="relative z-10 min-h-[180vh]"
+      className="relative z-10 min-h-[250vh]"
       aria-label="Chapter IX: Enjambed Couplets and Temporal Shift in Passed Down"
     >
-      <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
+      <div className="sticky top-0 flex h-screen w-full items-center px-8 pt-16 pb-10 sm:px-14 sm:pr-20 lg:px-20 lg:pr-24">
         <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center justify-end">
           <div className="ch9-stage flex w-full max-w-[44rem] flex-col items-end space-y-6 text-right lg:w-[49%] lg:border-l lg:border-[#F3CE7A]/22 lg:pl-12">
             <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
@@ -95,9 +102,15 @@ export default function FormPassedDownScene() {
               Tightly governed enjambment forces syntax to spill across couplet breaks just as colonial history bleeds across generations, while the temporal shift from present detachment to childhood memory settles into quiet self-reckoning.
             </p>
 
-            <p className="ch9-compare w-full border-t border-[#F3CE7A]/28 pt-6 text-pretty font-serif font-normal text-xl sm:text-2xl leading-[1.48] text-[#F3CE7A]">
-              Syntactic fracture in &ldquo;a lineage&rdquo; drives outward resistance, whereas bleeding couplets in &ldquo;Passed Down&rdquo; culminate in unerasable, reflective permanence.
-            </p>
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 22, padding: "20px 24px" }}
+              className="ch9-compare w-full"
+            >
+              <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
+                Syntactic fracture in &ldquo;a lineage&rdquo; drives outward resistance, whereas bleeding couplets in &ldquo;Passed Down&rdquo; culminate in unerasable, reflective permanence.
+              </p>
+            </Glass>
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -18,18 +19,24 @@ export default function ShameLineageScene() {
       const section = sectionRef.current;
       if (!section) return;
 
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => {
+          scrollStore.s4 = self.progress;
+          if (self.isActive) {
+            setActiveChapter(4);
+          }
+        },
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
           scrub: true,
-          onUpdate: (self) => {
-            scrollStore.s4 = self.progress;
-            if (self.isActive) {
-              setActiveChapter(4);
-            }
-          },
         },
       });
 
@@ -52,7 +59,7 @@ export default function ShameLineageScene() {
     <section
       id="chapter-shame-lineage"
       ref={sectionRef}
-      className="relative z-10 min-h-[195vh]"
+      className="relative z-10 min-h-[280vh]"
       aria-label="Chapter IV: Symbolism and Diction in a lineage"
     >
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
@@ -80,9 +87,15 @@ export default function ShameLineageScene() {
               my name from my grandfather&apos;s gun&rdquo;
             </blockquote>
 
-            <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]/85">
-              &ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;
-            </p>
+            <Glass
+              variant="regular"
+              style={{ borderRadius: 18, padding: "14px 20px" }}
+              className="inline-block"
+            >
+              <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]">
+                &ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;
+              </p>
+            </Glass>
 
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 

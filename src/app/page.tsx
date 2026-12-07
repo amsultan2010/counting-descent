@@ -17,6 +17,7 @@ import FormLineageScene from "@/components/sections/FormLineageScene";
 import FormPassedDownScene from "@/components/sections/FormPassedDownScene";
 import SynthesisOutroScene from "@/components/sections/SynthesisOutroScene";
 import ChapterRail from "@/components/ChapterRail";
+import TopGlassToolbar from "@/components/TopGlassToolbar";
 import EvidenceKeyDrawer from "@/components/EvidenceKeyDrawer";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,12 +32,12 @@ export default function HomePage() {
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Smooth, crisp, immediately responsive Lenis scroll synced 1:1 to GSAP ScrollTrigger
+    // Deliberate, lush gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
     const lenis = new Lenis({
-      lerp: 0.095,
-      wheelMultiplier: 0.85,
+      lerp: 0.055,
+      wheelMultiplier: 0.55,
       smoothWheel: true,
-      touchMultiplier: 1.15,
+      touchMultiplier: 0.85,
     });
     lenisRef.current = lenis;
 
@@ -81,16 +82,34 @@ export default function HomePage() {
   const scrollToSection = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
+
+    // Land directly on the framed 3D sculpture & active headline rather than the pre-fade seam
+    const landingFractions: Record<string, number> = {
+      "chapter-hero": 0,
+      "chapter-thesis": 0.22,
+      "chapter-poems": 0.22,
+      "chapter-shame-lineage": 0.14,
+      "chapter-shame-passed": 0.24,
+      "chapter-allegory-lineage": 0.14,
+      "chapter-allegory-passed": 0.24,
+      "chapter-form-lineage": 0.14,
+      "chapter-form-passed": 0.24,
+      "chapter-synthesis": 0.45,
+    };
+    const frac = landingFractions[id] ?? 0.15;
+    const top = target.getBoundingClientRect().top + window.scrollY;
+    const scrollTarget = Math.max(0, top + target.offsetHeight * frac);
+
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { duration: 1.8 });
+      lenisRef.current.scrollTo(scrollTarget, { duration: 2.2 });
     } else {
-      target.scrollIntoView({ behavior: "smooth" });
+      window.scrollTo({ top: scrollTarget, behavior: "smooth" });
     }
   }, []);
 
   const scrollToTop = useCallback(() => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.9 });
+      lenisRef.current.scrollTo(0, { duration: 2.4 });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -116,12 +135,17 @@ export default function HomePage() {
 
       <div className="film-grain-overlay" aria-hidden="true" />
 
+      <TopGlassToolbar
+        evidenceOpen={drawerOpen}
+        onToggleEvidenceKey={() => setDrawerOpen((prev) => !prev)}
+        onSelectChapter={scrollToSection}
+      />
+
       <ChapterRail onSelectChapter={scrollToSection} />
 
       <EvidenceKeyDrawer
         open={drawerOpen}
-        onOpen={() => setDrawerOpen(true)}
-        onClose={() => setDrawerOpen(false)}
+        onOpenChange={setDrawerOpen}
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
