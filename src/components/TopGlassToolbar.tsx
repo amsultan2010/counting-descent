@@ -113,7 +113,6 @@ export default function TopGlassToolbar({
       {/* Translucent crystal live-chapter pill in top-left */}
       <div className="no-print fixed left-5 top-5 z-40 hidden sm:block sm:left-8 sm:top-6">
         <Glass
-          variant="clear"
           interactive
           role="button"
           tabIndex={0}
@@ -134,6 +133,8 @@ export default function TopGlassToolbar({
             {
               borderRadius: 999,
               padding: "7px 16px",
+              "--lg-glass": "rgb(20 16 13 / 0.28)",
+              "--lg-blur": "10px",
               "--lg-glass-zoom": 1.05,
               "--lg-glass-depth": 0.45,
               "--lg-rim-shine": 0.72,

@@ -145,12 +145,12 @@ function SceneChoreography() {
 
       heirloom.visible = presence > 0.005;
       if (heirloom.visible) {
-        const hx = THREE.MathUtils.lerp(-3.6, -1.48, enter5) - exit5 * 2.2;
-        const hy = 0.02 + Math.sin(t * 0.45) * 0.03;
+        const hx = THREE.MathUtils.lerp(-3.5, -1.36, enter5) - exit5 * 2.2;
+        const hy = -0.06 + Math.sin(t * 0.45) * 0.03;
         const hz = 0.1;
         heirloom.position.set(hx, hy, hz);
         heirloom.rotation.set(0.04, 0.18 + Math.sin(t * 0.28) * 0.08 + (s5 - 0.5) * 0.7, 0.02);
-        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.66, 0.96, enter5) * (1 - exit5 * 0.35));
+        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.62, 0.86, enter5) * (1 - exit5 * 0.35));
       }
     }
 

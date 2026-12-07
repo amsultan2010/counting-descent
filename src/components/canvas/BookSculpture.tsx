@@ -1101,13 +1101,13 @@ export default function BookSculpture() {
     let sc = 0.94;
 
     if (return10 > 0.01 && exited >= 0.98) {
-      px = THREE.MathUtils.lerp(2.6, 0.78, return10);
-      py = THREE.MathUtils.lerp(-1.6, -0.04, return10) + Math.sin(t * 0.45) * 0.03;
+      px = THREE.MathUtils.lerp(2.4, 0.22, return10);
+      py = THREE.MathUtils.lerp(-1.5, -0.04, return10) + Math.sin(t * 0.45) * 0.03;
       pz = THREE.MathUtils.lerp(-2.2, -0.2, return10);
       rx = 0.1;
       ry = -0.44 + Math.sin(t * 0.22) * 0.06;
       rz = -0.02;
-      sc = THREE.MathUtils.lerp(0.65, 0.92, return10);
+      sc = THREE.MathUtils.lerp(0.62, 0.84, return10);
     } else {
       const spinPhase = THREE.MathUtils.smoothstep(uBook, 0.0, 0.68);
       const divePhase = THREE.MathUtils.smoothstep(uBook, 0.42, 0.94);
