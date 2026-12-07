@@ -5,8 +5,8 @@ import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
 import { smoothScroll } from "@/lib/scrollStore";
 
-const PAGE_SEGMENTS_X = 48;
-const PAGE_SEGMENTS_Y = 12;
+const PAGE_SEGMENTS_X = 28;
+const PAGE_SEGMENTS_Y = 6;
 
 function getPlayfairFamily(): string {
   if (typeof document === "undefined") return '"Playfair Display", Georgia, serif';

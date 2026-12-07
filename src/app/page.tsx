@@ -32,12 +32,12 @@ export default function HomePage() {
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Deliberate, lush gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
+    // Silky, responsive gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
     const lenis = new Lenis({
-      lerp: 0.055,
-      wheelMultiplier: 0.55,
+      lerp: 0.085,
+      wheelMultiplier: 0.78,
       smoothWheel: true,
-      touchMultiplier: 0.85,
+      touchMultiplier: 1.0,
     });
     lenisRef.current = lenis;
 
@@ -133,8 +133,6 @@ export default function HomePage() {
         <Stage />
       </div>
 
-      <div className="film-grain-overlay" aria-hidden="true" />
-
       <TopGlassToolbar
         evidenceOpen={drawerOpen}
         onToggleEvidenceKey={() => setDrawerOpen((prev) => !prev)}
@@ -149,7 +147,7 @@ export default function HomePage() {
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
-      <main className="no-print relative z-10">
+      <main data-glisse-refraction="off" className="no-print relative z-10">
         <HeroBookScene />
         <ThesisScene />
         <PoemsAnatomyScene />
