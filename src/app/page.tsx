@@ -32,12 +32,12 @@ export default function HomePage() {
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Deliberate, lush gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
+    // Silky, responsive gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
     const lenis = new Lenis({
-      lerp: 0.055,
-      wheelMultiplier: 0.55,
+      lerp: 0.085,
+      wheelMultiplier: 0.78,
       smoothWheel: true,
-      touchMultiplier: 0.85,
+      touchMultiplier: 1.0,
     });
     lenisRef.current = lenis;
 

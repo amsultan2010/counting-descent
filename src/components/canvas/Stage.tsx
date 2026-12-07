@@ -21,7 +21,7 @@ function SceneChoreography() {
 
   useFrame((state, delta) => {
     // Advance frame-rate independent damped scroll state once per frame before reading transforms
-    dampSmoothScroll(delta, 4.2);
+    dampSmoothScroll(delta, 9.0);
 
     const t = state.clock.getElapsedTime();
     const s4 = smoothScroll.s4;

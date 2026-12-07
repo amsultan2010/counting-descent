@@ -6,9 +6,9 @@ import * as THREE from "three";
 import { smoothScroll } from "@/lib/scrollStore";
 
 const THREAD_COUNT = 10;
-const CURVE_POINTS = 16;
-const TUBULAR_SEGMENTS = 72;
-const RADIAL_SEGMENTS = 8;
+const CURVE_POINTS = 14;
+const TUBULAR_SEGMENTS = 44;
+const RADIAL_SEGMENTS = 6;
 const BEAD_PER_THREAD = 3;
 
 function createBraidedSilkBumpTexture(): THREE.CanvasTexture {
@@ -101,9 +101,10 @@ function buildThreadPoints(
 }
 
 export default function DisentangleThreads() {
+  const groupRef = useRef<THREE.Group>(null);
   const meshRefs = useRef<(THREE.Mesh | null)[]>([]);
   const knotsRef = useRef<THREE.InstancedMesh>(null);
-  const lastUnwindRef = useRef(-1);
+  const lastUnwindStepRef = useRef(-1);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const { braidedBumpTex, materials, knotGeo, knotMat, pointBuffers, curves, initialGeometries } =
@@ -204,16 +205,21 @@ export default function DisentangleThreads() {
     if (!visible) return;
 
     const t = state.clock.getElapsedTime();
+    if (groupRef.current) {
+      groupRef.current.rotation.x = Math.sin(t * 0.4) * 0.025;
+    }
+
+    // Only rebuild TubeGeometry when scroll unwind actually changes (zero idle GC churn)
     const unwindProgress = THREE.MathUtils.smoothstep(s4, 0.14, 0.82);
-    const quantizedKey = Math.round(unwindProgress * 160) + Math.round(t * 10) * 0.0001;
-    if (Math.abs(quantizedKey - lastUnwindRef.current) < 0.00005) return;
-    lastUnwindRef.current = quantizedKey;
+    const unwindStep = Math.round(unwindProgress * 80);
+    if (unwindStep === lastUnwindStepRef.current) return;
+    lastUnwindStepRef.current = unwindStep;
 
     let beadIdx = 0;
     for (let i = 0; i < THREAD_COUNT; i++) {
       const mesh = meshRefs.current[i];
       if (!mesh) continue;
-      buildThreadPoints(THREAD_CONFIGS[i], unwindProgress, t, pointBuffers[i]);
+      buildThreadPoints(THREAD_CONFIGS[i], unwindProgress, 0, pointBuffers[i]);
       const nextGeo = new THREE.TubeGeometry(
         curves[i],
         TUBULAR_SEGMENTS,
@@ -229,7 +235,7 @@ export default function DisentangleThreads() {
           const u = THREE.MathUtils.clamp(0.2 + b * 0.3 + unwindProgress * 0.08, 0.08, 0.92);
           const pos = curves[i].getPoint(u);
           dummy.position.copy(pos);
-          dummy.rotation.set(t * 0.25 + b, t * 0.2 + i, 0);
+          dummy.rotation.set(b * 0.6 + unwindProgress * 1.4, i * 0.4 + unwindProgress, 0);
           dummy.scale.setScalar(0.85 + (b % 2) * 0.3);
           dummy.updateMatrix();
           knotsRef.current.setMatrixAt(beadIdx++, dummy.matrix);
@@ -242,7 +248,7 @@ export default function DisentangleThreads() {
   });
 
   return (
-    <group>
+    <group ref={groupRef}>
       {THREAD_CONFIGS.map((_, i) => (
         <mesh
           key={i}
