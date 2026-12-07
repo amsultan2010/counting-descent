@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
+import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -119,9 +120,23 @@ export default function HeroBookScene() {
           </div>
 
           <div className="hero-bottom-meta relative flex items-end justify-between pb-1">
-            <p className="hero-credits font-serif text-base sm:text-lg font-normal tracking-[0.02em] text-[#FAF6EE]/80">
-              Sultan, Mohammad, Joud, and Elijah
-            </p>
+            <Glass
+              variant="clear"
+              className="hero-credits inline-block"
+              style={
+                {
+                  borderRadius: 999,
+                  padding: "7px 18px",
+                  "--lg-glass-zoom": 1.04,
+                  "--lg-rim-shine": 0.72,
+                  "--lg-glass-dispersion": 1,
+                } as CSSProperties
+              }
+            >
+              <p className="font-serif text-sm sm:text-base font-normal tracking-[0.03em] text-[#FAF6EE]/90">
+                Sultan, Mohammad, Joud, and Elijah
+              </p>
+            </Glass>
 
             <div
               className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center"
