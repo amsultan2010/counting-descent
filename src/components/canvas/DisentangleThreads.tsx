@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { scrollStore } from "@/lib/scrollStore";
+import { smoothScroll } from "@/lib/scrollStore";
 
 const THREAD_COUNT = 10;
 const CURVE_POINTS = 16;
@@ -90,7 +90,7 @@ function buildThreadPoints(
     const envelope = Math.sin(u * Math.PI);
 
     const radial = cfg.baseRadius + ease * cfg.unwindSpread * (0.32 + envelope * 0.88);
-    const ripple = Math.sin(time * 1.15 + u * 5.0 + cfg.phaseOffset) * (0.007 + ease * 0.028);
+    const ripple = Math.sin(time * 0.45 + u * 4.5 + cfg.phaseOffset) * (0.006 + ease * 0.022);
 
     const x = THREE.MathUtils.lerp(cfg.xStart, cfg.xEnd, u) + (u - 0.5) * ease * 0.42;
     const y = Math.sin(angle) * radial + ripple + 0.07;
@@ -182,12 +182,12 @@ export default function DisentangleThreads() {
   }, [braidedBumpTex, materials, knotGeo, knotMat]);
 
   useFrame((state) => {
-    const s4 = THREE.MathUtils.clamp(scrollStore.s4, 0, 1);
-    const s5 = THREE.MathUtils.clamp(scrollStore.s5, 0, 1);
+    const s4 = smoothScroll.s4;
+    const s5 = smoothScroll.s5;
 
-    const fadeIn = THREE.MathUtils.smoothstep(s4, 0.0, 0.1);
+    const fadeIn = THREE.MathUtils.smoothstep(s4, 0.04, 0.24);
     const fadeOut =
-      1 - THREE.MathUtils.smoothstep(s4, 0.85, 1.0) - THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
+      1 - THREE.MathUtils.smoothstep(s4, 0.78, 0.98) - THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
     const opacity = THREE.MathUtils.clamp(fadeIn * fadeOut, 0, 1);
 
     const visible = opacity > 0.01;
@@ -204,7 +204,8 @@ export default function DisentangleThreads() {
     if (!visible) return;
 
     const t = state.clock.getElapsedTime();
-    const quantizedKey = Math.round(s4 * 120) + Math.round(t * 15) * 0.0001;
+    const unwindProgress = THREE.MathUtils.smoothstep(s4, 0.14, 0.82);
+    const quantizedKey = Math.round(unwindProgress * 160) + Math.round(t * 10) * 0.0001;
     if (Math.abs(quantizedKey - lastUnwindRef.current) < 0.00005) return;
     lastUnwindRef.current = quantizedKey;
 
@@ -212,7 +213,7 @@ export default function DisentangleThreads() {
     for (let i = 0; i < THREAD_COUNT; i++) {
       const mesh = meshRefs.current[i];
       if (!mesh) continue;
-      buildThreadPoints(THREAD_CONFIGS[i], s4, t, pointBuffers[i]);
+      buildThreadPoints(THREAD_CONFIGS[i], unwindProgress, t, pointBuffers[i]);
       const nextGeo = new THREE.TubeGeometry(
         curves[i],
         TUBULAR_SEGMENTS,
@@ -225,10 +226,10 @@ export default function DisentangleThreads() {
 
       if (knotsRef.current) {
         for (let b = 0; b < BEAD_PER_THREAD; b++) {
-          const u = THREE.MathUtils.clamp(0.2 + b * 0.3 + s4 * 0.08, 0.08, 0.92);
+          const u = THREE.MathUtils.clamp(0.2 + b * 0.3 + unwindProgress * 0.08, 0.08, 0.92);
           const pos = curves[i].getPoint(u);
           dummy.position.copy(pos);
-          dummy.rotation.set(t * 0.5 + b, t * 0.4 + i, 0);
+          dummy.rotation.set(t * 0.25 + b, t * 0.2 + i, 0);
           dummy.scale.setScalar(0.85 + (b % 2) * 0.3);
           dummy.updateMatrix();
           knotsRef.current.setMatrixAt(beadIdx++, dummy.matrix);

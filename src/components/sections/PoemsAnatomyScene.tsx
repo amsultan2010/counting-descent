@@ -20,7 +20,7 @@ export default function PoemsAnatomyScene() {
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        end: "bottom bottom",
+        end: "bottom top",
         onUpdate: (self) => {
           scrollStore.s3 = self.progress;
           if (self.isActive) {
@@ -36,7 +36,7 @@ export default function PoemsAnatomyScene() {
     <section
       id="chapter-poems"
       ref={sectionRef}
-      className="relative z-10 min-h-[220vh]"
+      className="relative z-10 min-h-[260vh]"
       aria-label="Chapter III: Living Poetic Anatomy"
     >
       {/* Both full poems are printed directly onto the physical 3D open pages of Counting Descent

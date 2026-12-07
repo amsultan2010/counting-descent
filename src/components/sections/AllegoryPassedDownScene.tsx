@@ -16,18 +16,24 @@ export default function AllegoryPassedDownScene() {
       const section = sectionRef.current;
       if (!section) return;
 
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => {
+          scrollStore.s7 = self.progress;
+          if (self.isActive) {
+            setActiveChapter(7);
+          }
+        },
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
           scrub: true,
-          onUpdate: (self) => {
-            scrollStore.s7 = self.progress;
-            if (self.isActive) {
-              setActiveChapter(7);
-            }
-          },
         },
       });
 
@@ -51,7 +57,7 @@ export default function AllegoryPassedDownScene() {
     <section
       id="chapter-allegory-passed"
       ref={sectionRef}
-      className="relative z-10 min-h-[190vh]"
+      className="relative z-10 min-h-[260vh]"
       aria-label="Chapter VII: Extended Colonial and Biological Metaphor in Passed Down"
     >
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">

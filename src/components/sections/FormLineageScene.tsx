@@ -16,18 +16,24 @@ export default function FormLineageScene() {
       const section = sectionRef.current;
       if (!section) return;
 
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => {
+          scrollStore.s8 = self.progress;
+          if (self.isActive) {
+            setActiveChapter(8);
+          }
+        },
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
           scrub: true,
-          onUpdate: (self) => {
-            scrollStore.s8 = self.progress;
-            if (self.isActive) {
-              setActiveChapter(8);
-            }
-          },
         },
       });
 
@@ -51,7 +57,7 @@ export default function FormLineageScene() {
     <section
       id="chapter-form-lineage"
       ref={sectionRef}
-      className="relative z-10 min-h-[195vh]"
+      className="relative z-10 min-h-[280vh]"
       aria-label="Chapter VIII: Orthography, Caesura, and Anaphora in a lineage"
     >
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">

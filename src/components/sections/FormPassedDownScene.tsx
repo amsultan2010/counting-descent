@@ -16,18 +16,24 @@ export default function FormPassedDownScene() {
       const section = sectionRef.current;
       if (!section) return;
 
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom top",
+        onUpdate: (self) => {
+          scrollStore.s9 = self.progress;
+          if (self.isActive) {
+            setActiveChapter(9);
+          }
+        },
+      });
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
           start: "top top",
           end: "bottom bottom",
           scrub: true,
-          onUpdate: (self) => {
-            scrollStore.s9 = self.progress;
-            if (self.isActive) {
-              setActiveChapter(9);
-            }
-          },
         },
       });
 
@@ -59,7 +65,7 @@ export default function FormPassedDownScene() {
     <section
       id="chapter-form-passed"
       ref={sectionRef}
-      className="relative z-10 min-h-[180vh]"
+      className="relative z-10 min-h-[250vh]"
       aria-label="Chapter IX: Enjambed Couplets and Temporal Shift in Passed Down"
     >
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">

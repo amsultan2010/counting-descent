@@ -31,12 +31,12 @@ export default function HomePage() {
   const progressBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Smooth, crisp, immediately responsive Lenis scroll synced 1:1 to GSAP ScrollTrigger
+    // Deliberate, lush gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
     const lenis = new Lenis({
-      lerp: 0.095,
-      wheelMultiplier: 0.85,
+      lerp: 0.055,
+      wheelMultiplier: 0.55,
       smoothWheel: true,
-      touchMultiplier: 1.15,
+      touchMultiplier: 0.85,
     });
     lenisRef.current = lenis;
 
@@ -82,7 +82,7 @@ export default function HomePage() {
     const target = document.getElementById(id);
     if (!target) return;
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { duration: 1.8 });
+      lenisRef.current.scrollTo(target, { duration: 2.2 });
     } else {
       target.scrollIntoView({ behavior: "smooth" });
     }
@@ -90,7 +90,7 @@ export default function HomePage() {
 
   const scrollToTop = useCallback(() => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 1.9 });
+      lenisRef.current.scrollTo(0, { duration: 2.4 });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }

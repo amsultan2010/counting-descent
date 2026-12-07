@@ -43,7 +43,7 @@ export default function SynthesisOutroScene({
     <section
       id="chapter-synthesis"
       ref={sectionRef}
-      className="relative z-10 min-h-[155vh]"
+      className="relative z-10 min-h-[190vh]"
       aria-label="Chapter X: Closing Synthesis"
     >
       <div className="sticky top-0 flex h-screen w-full items-center px-8 sm:px-14 lg:px-20">
