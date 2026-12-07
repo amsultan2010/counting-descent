@@ -45,7 +45,7 @@ export default function CoreIdeaOneScene() {
       tl.to(
         ".disentangle-word",
         {
-          letterSpacing: "0.2em",
+          letterSpacing: "0.18em",
           duration: 0.24,
           ease: "none",
         },
@@ -54,7 +54,7 @@ export default function CoreIdeaOneScene() {
       tl.to(
         ".disentangle-char",
         {
-          y: (i: number) => (i % 2 === 0 ? -7 : 7),
+          y: (i: number) => (i % 2 === 0 ? -6 : 6),
           duration: 0.24,
           ease: "none",
         },
@@ -85,53 +85,59 @@ export default function CoreIdeaOneScene() {
       className="relative z-10 min-h-[260vh]"
       aria-label="Chapter IV: Inherited Shame"
     >
-      <div className="sticky top-0 flex h-screen w-full flex-col justify-between px-8 py-12 sm:px-14 lg:px-20">
+      {/* Asymmetric Left-Anchored Editorial Stage — leaving RIGHT 52% completely open for the Hero 3D Rifle & Threads */}
+      <div className="sticky top-0 flex h-screen w-full flex-col justify-between px-6 py-10 sm:px-12 lg:px-16">
         <div className="h-4" />
 
-        {/* Center stage beats (cross-fading cleanly in place over the 3D Rifle & threads) */}
-        <div className="text-scrim relative mx-auto flex w-full max-w-6xl flex-1 items-center justify-center">
-          {/* Beat 1: Intro Hook */}
-          <div className="c1-beat-1 absolute inset-0 flex flex-col items-center justify-center text-center">
-            <h2 className="max-w-5xl font-serif font-semibold tracking-[-0.02em] leading-[1.06] text-[clamp(3rem,6vw,6rem)] text-[#FFFFFF]">
-              Caught between honoring family and resenting what they leave behind.
-            </h2>
+        <div className="relative mx-auto flex w-full max-w-[1520px] flex-1 items-center">
+          {/* Beat 1: Left-aligned bold hook */}
+          <div className="c1-beat-1 absolute left-0 top-1/2 w-full max-w-2xl -translate-y-1/2">
+            <div className="liquid-glass px-8 py-10 sm:px-11 sm:py-12">
+              <h2 className="relative z-10 font-serif font-semibold tracking-[-0.02em] leading-[1.06] text-[clamp(2.6rem,4.6vw,4.7rem)] text-[#FFFFFF]">
+                Caught between honoring family and resenting what they leave behind.
+              </h2>
+            </div>
           </div>
 
-          {/* Beat 2: "a lineage" */}
-          <div className="c1-beat-2 absolute inset-0 flex flex-col items-center justify-center gap-12 text-center">
-            <blockquote className="max-w-5xl font-serif font-medium tracking-[-0.02em] leading-[1.12] text-[clamp(2.4rem,4.7vw,4.8rem)] text-[#FFFFFF]">
-              &ldquo;i am trying to{" "}
-              <span className="disentangle-word inline-block italic font-bold text-[#FF8A38]">
-                {DISENTANGLE_CHARS.map((ch, idx) => (
-                  <span key={idx} className="disentangle-char inline-block">
-                    {ch}
-                  </span>
-                ))}
-              </span>{" "}
-              my name from my grandfather&apos;s gun&rdquo;
-            </blockquote>
+          {/* Beat 2: Left-aligned Liquid Glass panel for "a lineage" */}
+          <div className="c1-beat-2 absolute left-0 top-1/2 w-full max-w-2xl -translate-y-1/2">
+            <div className="liquid-glass px-8 py-10 sm:px-11 sm:py-12 space-y-7">
+              <blockquote className="relative z-10 font-serif font-medium tracking-[-0.02em] leading-[1.12] text-[clamp(2.1rem,3.6vw,3.7rem)] text-[#FFFFFF]">
+                &ldquo;i am trying to{" "}
+                <span className="disentangle-word inline-block italic font-bold text-[#FF8A38]">
+                  {DISENTANGLE_CHARS.map((ch, idx) => (
+                    <span key={idx} className="disentangle-char inline-block">
+                      {ch}
+                    </span>
+                  ))}
+                </span>{" "}
+                my name from my grandfather&apos;s gun&rdquo;
+              </blockquote>
 
-            <p className="max-w-3xl font-serif text-xl sm:text-2xl font-normal leading-relaxed text-[#FAF6EE]">
-              You cannot simply drop a gun; you must disentangle from it, showing an identity knotted inside inherited violence.
-            </p>
+              <p className="relative z-10 border-t border-[#F3CE7A]/25 pt-5 font-serif text-xl sm:text-2xl font-normal leading-relaxed text-[#FAF6EE]">
+                You cannot simply drop a gun; you must disentangle from it, showing an identity knotted inside inherited violence.
+              </p>
+            </div>
           </div>
 
-          {/* Beat 3: "Passed Down" */}
-          <div className="c1-beat-3 absolute inset-0 flex flex-col items-center justify-center gap-12 text-center">
-            <blockquote className="max-w-5xl font-serif font-medium tracking-[-0.02em] leading-[1.12] text-[clamp(2.5rem,4.9vw,5rem)] text-[#FFFFFF]">
-              &ldquo;ashamed of my mother for the{" "}
-              <span className="heirloom-word italic font-bold text-[#F3CE7A]">heirloom</span> of
-              her cheeks&rdquo;
-            </blockquote>
+          {/* Beat 3: Left-aligned Liquid Glass panel for "Passed Down" */}
+          <div className="c1-beat-3 absolute left-0 top-1/2 w-full max-w-2xl -translate-y-1/2">
+            <div className="liquid-glass px-8 py-10 sm:px-11 sm:py-12 space-y-7">
+              <blockquote className="relative z-10 font-serif font-medium tracking-[-0.02em] leading-[1.12] text-[clamp(2.2rem,3.8vw,3.9rem)] text-[#FFFFFF]">
+                &ldquo;ashamed of my mother for the{" "}
+                <span className="heirloom-word italic font-bold text-[#F3CE7A]">heirloom</span> of
+                her cheeks&rdquo;
+              </blockquote>
 
-            <p className="max-w-3xl font-serif text-xl sm:text-2xl font-normal leading-relaxed text-[#FAF6EE]">
-              Calling freckles an &ldquo;heirloom&rdquo; turns a word meant for pride into an ironic marker of unwanted colonial shame.
-            </p>
+              <p className="relative z-10 border-t border-[#F3CE7A]/25 pt-5 font-serif text-xl sm:text-2xl font-normal leading-relaxed text-[#FAF6EE]">
+                Calling freckles an &ldquo;heirloom&rdquo; turns a word meant for pride into an ironic marker of unwanted colonial shame.
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Comparative Hairline (gold) */}
-        <div className="text-scrim mx-auto w-full max-w-[1480px] border-t border-[#F3CE7A]/40 pt-4">
+        {/* Bottom Comparative Hairline */}
+        <div className="text-scrim mx-auto w-full max-w-[1520px] border-t border-[#F3CE7A]/35 pt-4">
           <p className="font-serif italic font-medium text-xl sm:text-2xl text-[#F3CE7A]">
             External weapon to untangle vs. intimate physical gift that cannot be refused.
           </p>
