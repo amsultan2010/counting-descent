@@ -145,12 +145,12 @@ function SceneChoreography() {
 
       heirloom.visible = presence > 0.005;
       if (heirloom.visible) {
-        const hx = THREE.MathUtils.lerp(-3.6, -1.48, enter5) - exit5 * 2.2;
-        const hy = 0.02 + Math.sin(t * 0.45) * 0.03;
+        const hx = THREE.MathUtils.lerp(-3.5, -1.36, enter5) - exit5 * 2.2;
+        const hy = -0.06 + Math.sin(t * 0.45) * 0.03;
         const hz = 0.1;
         heirloom.position.set(hx, hy, hz);
         heirloom.rotation.set(0.04, 0.18 + Math.sin(t * 0.28) * 0.08 + (s5 - 0.5) * 0.7, 0.02);
-        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.66, 0.96, enter5) * (1 - exit5 * 0.35));
+        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.62, 0.86, enter5) * (1 - exit5 * 0.35));
       }
     }
 
@@ -194,8 +194,7 @@ function SceneChoreography() {
 
   return (
     <>
-      <color attach="background" args={["#050505"]} />
-      <fogExp2 attach="fog" args={["#050505", 0.05]} />
+      <fogExp2 attach="fog" args={["#070504", 0.042]} />
 
       {/* Procedural museum gallery reflection studio */}
       <Environment resolution={256}>
@@ -269,8 +268,12 @@ export default function Stage() {
       data-glisse-backdrop=""
       className="fixed inset-0 z-0 pointer-events-none"
       style={{
-        background:
-          "radial-gradient(ellipse 68% 62% at 50% 48%, #0A0908 0%, #050505 74%)",
+        background: [
+          "radial-gradient(ellipse 42% 38% at 88% 12%, rgba(232, 106, 23, 0.16) 0%, rgba(232, 106, 23, 0) 70%)",
+          "radial-gradient(ellipse 46% 42% at 14% 78%, rgba(212, 168, 83, 0.14) 0%, rgba(212, 168, 83, 0) 72%)",
+          "radial-gradient(ellipse 38% 48% at 92% 62%, rgba(243, 206, 122, 0.12) 0%, rgba(243, 206, 122, 0) 68%)",
+          "radial-gradient(ellipse 68% 62% at 50% 48%, #120D0A 0%, #060504 74%)",
+        ].join(", "),
       }}
       aria-hidden="true"
     >
@@ -280,10 +283,10 @@ export default function Stage() {
         gl={{
           antialias: true,
           powerPreference: "high-performance",
-          alpha: false,
+          alpha: true,
           preserveDrawingBuffer: true,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.06,
+          toneMappingExposure: 1.08,
         }}
       >
         <SceneChoreography />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -64,9 +64,22 @@ export default function AllegoryPassedDownScene() {
       <div className="sticky top-0 flex h-screen w-full items-center px-8 pt-16 pb-10 sm:px-14 sm:pr-20 lg:px-20 lg:pr-24">
         <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center justify-end">
           <div className="ch7-stage flex w-full max-w-[44rem] flex-col items-end space-y-6 text-right lg:w-[49%] lg:border-l lg:border-[#F3CE7A]/22 lg:pl-12">
-            <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
-              Extended Colonial and Biological Metaphor in &ldquo;Passed Down&rdquo;
-            </p>
+            <Glass
+              variant="clear"
+              className="inline-block"
+              style={
+                {
+                  borderRadius: 999,
+                  padding: "6px 16px",
+                  "--lg-rim-shine": 0.72,
+                  "--lg-glass-dispersion": 1,
+                } as CSSProperties
+              }
+            >
+              <p className="font-serif text-sm sm:text-base font-medium tracking-[0.03em] text-[#F3CE7A]">
+                Colonial &amp; Biological Metaphor · &ldquo;Passed Down&rdquo;
+              </p>
+            </Glass>
 
             <div className="space-y-4">
               <p className="text-balance font-serif font-medium tracking-[-0.015em] leading-[1.1] text-[clamp(2.2rem,3.4vw,3.5rem)] text-[#F3CE7A]">
@@ -85,8 +98,18 @@ export default function AllegoryPassedDownScene() {
             </p>
 
             <Glass
-              variant="regular"
-              style={{ borderRadius: 22, padding: "20px 24px" }}
+              interactive
+              style={
+                {
+                  borderRadius: 24,
+                  padding: "20px 24px",
+                  "--lg-glass": "rgb(255 244 226 / 0.085)",
+                  "--lg-blur": "10px",
+                  "--lg-glass-zoom": 1.04,
+                  "--lg-rim-shine": 0.68,
+                  "--lg-glass-dispersion": 1,
+                } as CSSProperties
+              }
               className="ch7-compare w-full"
             >
               <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">

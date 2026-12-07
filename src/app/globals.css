@@ -6,12 +6,22 @@
 }
 
 :root {
-  --lg-fill: #d4621a;
+  --lg-fill: #e06b20;
   --lg-foreground: #faf6ee;
-  --lg-glass: rgb(34 28 23 / 0.54);
-  --lg-rim-shine: 0.28;
-  --lg-glass-dispersion: 0.45;
+  --lg-glass: rgb(255 245 232 / 0.1);
+  --lg-blur: 8px;
+  --lg-glass-bend: 0.88;
+  --lg-glass-dispersion: 1;
+  --lg-rim-shine: 0.62;
   --lg-corner-shape: squircle;
+}
+
+/* Keep the Evidence Key Modal luminous and translucent over the 3D stage via documented --lg-* tokens */
+.evidence-modal .lg-modal-card {
+  --lg-glass: rgb(22 18 15 / 0.52);
+  --lg-blur: 18px;
+  --lg-rim-shine: 0.58;
+  --lg-glass-dispersion: 0.9;
 }
 
 html,

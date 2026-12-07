@@ -31,7 +31,7 @@ export default function EvidenceKeyDrawer({
         open={open}
         onOpenChange={onOpenChange}
         data-lenis-prevent=""
-        className="no-print"
+        className="evidence-modal no-print"
         style={
           {
             "--lg-modal-width": "840px",

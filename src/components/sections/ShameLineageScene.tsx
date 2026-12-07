@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Glass } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -71,9 +71,22 @@ export default function ShameLineageScene() {
           </div>
 
           <div className="ch4-analysis absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 space-y-6 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
-            <p className="font-serif text-base sm:text-lg font-normal tracking-[0.04em] text-[#F3CE7A]/90">
-              Repeated Symbolism and Diction in &ldquo;a lineage&rdquo;
-            </p>
+            <Glass
+              variant="clear"
+              className="inline-block"
+              style={
+                {
+                  borderRadius: 999,
+                  padding: "6px 16px",
+                  "--lg-rim-shine": 0.72,
+                  "--lg-glass-dispersion": 1,
+                } as CSSProperties
+              }
+            >
+              <p className="font-serif text-sm sm:text-base font-medium tracking-[0.03em] text-[#F3CE7A]">
+                Repeated Symbolism &amp; Diction · &ldquo;a lineage&rdquo;
+              </p>
+            </Glass>
 
             <blockquote className="text-balance font-serif font-normal tracking-[-0.015em] leading-[1.16] text-[clamp(2rem,3.1vw,3.25rem)] text-[#FFFFFF]">
               &ldquo;i am trying to{" "}
@@ -88,8 +101,18 @@ export default function ShameLineageScene() {
             </blockquote>
 
             <Glass
-              variant="regular"
-              style={{ borderRadius: 18, padding: "14px 20px" }}
+              interactive
+              style={
+                {
+                  borderRadius: 20,
+                  padding: "14px 22px",
+                  "--lg-glass": "rgb(255 244 226 / 0.085)",
+                  "--lg-blur": "10px",
+                  "--lg-glass-zoom": 1.04,
+                  "--lg-rim-shine": 0.68,
+                  "--lg-glass-dispersion": 1,
+                } as CSSProperties
+              }
               className="inline-block"
             >
               <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]">
