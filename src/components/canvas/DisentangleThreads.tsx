@@ -110,9 +110,10 @@ export default function DisentangleThreads() {
   }, []);
 
   useEffect(() => {
+    const meshes = meshRefs.current;
     return () => {
       materials.forEach((m) => m.dispose());
-      meshRefs.current.forEach((mesh) => {
+      meshes.forEach((mesh) => {
         if (mesh?.geometry) mesh.geometry.dispose();
       });
     };
