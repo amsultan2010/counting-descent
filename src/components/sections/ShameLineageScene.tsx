@@ -50,10 +50,14 @@ export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneP
       tl.to(".ch4-hook", { autoAlpha: 0, y: -18, duration: 0.14, ease: "power2.in" }, 0.2);
       tl.to(".ch4-analysis", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.36);
 
-      tl.to(".disentangle-word", { letterSpacing: "0.14em", duration: 0.45, ease: "none" }, 0.4);
       tl.to(
         ".disentangle-char",
-        { y: (i: number) => (i % 2 === 0 ? -5 : 5), duration: 0.45, ease: "none" },
+        {
+          x: (i: number) => (i - 5) * 2.4,
+          y: (i: number) => (i % 2 === 0 ? -5 : 5),
+          duration: 0.45,
+          ease: "none",
+        },
         0.4
       );
     },

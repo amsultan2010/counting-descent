@@ -43,7 +43,12 @@ export default function FormLineageScene() {
       tl.to(".ch8-hook", { autoAlpha: 0, y: -18, duration: 0.14, ease: "power2.in" }, 0.2);
       tl.to(".ch8-analysis", { autoAlpha: 1, y: 0, duration: 0.14, ease: "power2.out" }, 0.36);
 
-      tl.to(".ch8-caesura", { width: "3.2rem", duration: 0.4, ease: "none" }, 0.42);
+      tl.fromTo(
+        ".ch8-caesura-bar",
+        { scaleX: 0.25, opacity: 0.25 },
+        { scaleX: 1, opacity: 0.7, duration: 0.4, ease: "none" },
+        0.42
+      );
       tl.fromTo(
         ".ch8-anaphora-echo",
         { opacity: 0, y: 8 },
@@ -105,9 +110,13 @@ export default function FormLineageScene() {
 
               <blockquote className="relative z-10 text-balance font-serif font-normal tracking-[-0.015em] leading-[1.32] text-[clamp(1.9rem,3vw,3.1rem)] text-[#FFFFFF]">
                 &ldquo;<span className="font-medium text-[#FF8A38]">i am trying</span> to pick it up
-                <span className="ch8-caesura inline-block w-5 align-baseline">{" "}</span>
+                <span className="inline-flex w-10 items-center justify-center align-middle" aria-hidden="true">
+                  <span className="ch8-caesura-bar block h-[1px] w-7 origin-center bg-[#F3CE7A]/60" />
+                </span>
                 off the carpet and place it
-                <span className="ch8-caesura inline-block w-5 align-baseline">{" "}</span>
+                <span className="inline-flex w-10 items-center justify-center align-middle" aria-hidden="true">
+                  <span className="ch8-caesura-bar block h-[1px] w-7 origin-center bg-[#F3CE7A]/60" />
+                </span>
                 back where it belongs&rdquo;
               </blockquote>
             </div>

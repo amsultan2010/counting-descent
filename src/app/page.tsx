@@ -70,13 +70,17 @@ export default function HomePage() {
       scrollIdleTimer = window.setTimeout(() => {
         rootEl.classList.remove("is-scrolling");
         scrollIdleTimer = null;
-      }, 140);
+      }, 180);
     };
+
+    // Switch to GPU fast path synchronously before the first scroll paint
+    window.addEventListener("wheel", markScrolling, { passive: true });
+    window.addEventListener("touchmove", markScrolling, { passive: true });
 
     lenis.on("scroll", (e: Lenis) => {
       scrollStore.globalProgress = e.progress;
       scrollStore.scrollVelocity = e.velocity;
-      if (Math.abs(e.velocity) > 0.08) {
+      if (Math.abs(e.velocity) > 0.04) {
         markScrolling();
       }
       if (progressBarRef.current) {
@@ -98,6 +102,8 @@ export default function HomePage() {
     }
 
     return () => {
+      window.removeEventListener("wheel", markScrolling);
+      window.removeEventListener("touchmove", markScrolling);
       if (scrollIdleTimer !== null) {
         window.clearTimeout(scrollIdleTimer);
       }
