@@ -280,8 +280,10 @@ export default function AllegoryColonnade() {
 
     const mfMat = new THREE.MeshStandardMaterial({
       map: medalTex,
-      metalness: 0.86,
-      roughness: 0.24,
+      emissive: "#8A5E14",
+      emissiveIntensity: 0.28,
+      metalness: 0.82,
+      roughness: 0.22,
     });
 
     const rbMat = new THREE.MeshStandardMaterial({

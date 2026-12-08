@@ -92,9 +92,9 @@ function SceneChoreography() {
           // In Ch VI, rifle frames subtly behind the Allegory Colonnade & Medallion;
           // In Ch VII, locks vertically beside DNA Helix & Astrolabe on left;
           // In Ch VIII, rests horizontally on the Obsidian & Gold Pedestal beneath the Caesura Beams on right.
-          const x6 = THREE.MathUtils.lerp(3.8, 2.28, enter6);
-          const x7 = THREE.MathUtils.lerp(x6, -1.78, toHelix);
-          rx = THREE.MathUtils.lerp(x7, 1.62, settle8) + exit8 * 2.5;
+          const x6 = THREE.MathUtils.lerp(3.8, 2.04, enter6);
+          const x7 = THREE.MathUtils.lerp(x6, -1.56, toHelix);
+          rx = THREE.MathUtils.lerp(x7, 1.48, settle8) + exit8 * 2.5;
 
           const y6 = 0.08 + Math.sin(t * 0.4) * 0.025;
           const y7 = THREE.MathUtils.lerp(y6, 0.0, toHelix);
@@ -158,11 +158,11 @@ function SceneChoreography() {
     if (pedestal) {
       pedestal.visible = presence8 > 0.005;
       if (pedestal.visible) {
-        const px = 1.62 + exit8Local * 2.5;
+        const px = 1.48 + exit8Local * 2.5;
         const py = THREE.MathUtils.lerp(-1.9, -0.71, enter8);
         pedestal.position.set(px, py, 0.0);
         pedestal.rotation.set(0.14, -0.36, 0.0);
-        pedestal.scale.setScalar(0.62 * (1 - exit8Local * 0.35));
+        pedestal.scale.setScalar(0.6 * (1 - exit8Local * 0.35));
       }
     }
 
@@ -170,10 +170,10 @@ function SceneChoreography() {
     if (caesura) {
       caesura.visible = presence8 > 0.005;
       if (caesura.visible) {
-        const cx = THREE.MathUtils.lerp(3.4, 1.58, enter8) + exit8Local * 2.4;
+        const cx = THREE.MathUtils.lerp(3.4, 1.44, enter8) + exit8Local * 2.4;
         const cy = 0.44 + Math.sin(t * 0.36) * 0.02;
         caesura.position.set(cx, cy, -0.08);
-        caesura.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.74, enter8) * (1 - exit8Local * 0.35));
+        caesura.scale.setScalar(THREE.MathUtils.lerp(0.55, 0.68, enter8) * (1 - exit8Local * 0.35));
       }
     }
 
@@ -208,10 +208,10 @@ function SceneChoreography() {
 
       colonnade.visible = presence6 > 0.005;
       if (colonnade.visible) {
-        const cx = THREE.MathUtils.lerp(3.5, 1.54, enter6Local) + exit6Local * 2.4;
+        const cx = THREE.MathUtils.lerp(3.5, 1.4, enter6Local) + exit6Local * 2.4;
         const cy = 0.02 + Math.sin(t * 0.38) * 0.02;
         colonnade.position.set(cx, cy, 0.14);
-        colonnade.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.76, enter6Local) * (1 - exit6Local * 0.35));
+        colonnade.scale.setScalar(THREE.MathUtils.lerp(0.54, 0.7, enter6Local) * (1 - exit6Local * 0.35));
       }
     }
 
@@ -237,7 +237,7 @@ function SceneChoreography() {
         const enter = isCh9 ? enter9 : enter7;
         const exit = isCh9 ? exit9 : exit7;
 
-        const hx = THREE.MathUtils.lerp(-3.8, -1.78, enter) - exit * 2.4;
+        const hx = THREE.MathUtils.lerp(-3.8, -1.56, enter) - exit * 2.4;
         const hy = Math.sin(t * 0.35) * 0.03;
         const hz = -0.15;
 
@@ -247,7 +247,7 @@ function SceneChoreography() {
 
         helix.position.set(hx, hy, hz);
         helix.rotation.set(0.04, rotY, 0.0);
-        helix.scale.setScalar(THREE.MathUtils.lerp(0.54, 0.74, enter) * (1 - exit * 0.35));
+        helix.scale.setScalar(THREE.MathUtils.lerp(0.52, 0.68, enter) * (1 - exit * 0.35));
       }
     }
 
@@ -255,9 +255,9 @@ function SceneChoreography() {
     if (astrolabe) {
       astrolabe.visible = vis7 > 0.005;
       if (astrolabe.visible) {
-        const ax = THREE.MathUtils.lerp(-3.8, -1.78, enter7) - exit7 * 2.4;
+        const ax = THREE.MathUtils.lerp(-3.8, -1.56, enter7) - exit7 * 2.4;
         astrolabe.position.set(ax, Math.sin(t * 0.35) * 0.03, -0.12);
-        astrolabe.scale.setScalar(THREE.MathUtils.lerp(0.52, 0.72, enter7) * (1 - exit7 * 0.35));
+        astrolabe.scale.setScalar(THREE.MathUtils.lerp(0.5, 0.66, enter7) * (1 - exit7 * 0.35));
       }
     }
 
@@ -266,9 +266,9 @@ function SceneChoreography() {
       const hgPresence = vis9 * exit10;
       hourglass.visible = hgPresence > 0.005;
       if (hourglass.visible) {
-        const gx = THREE.MathUtils.lerp(-3.8, -1.78, enter9) - exit9 * 2.4;
+        const gx = THREE.MathUtils.lerp(-3.8, -1.56, enter9) - exit9 * 2.4;
         hourglass.position.set(gx, Math.sin(t * 0.35) * 0.03, -0.12);
-        hourglass.scale.setScalar(THREE.MathUtils.lerp(0.52, 0.74, enter9) * (1 - exit9 * 0.35));
+        hourglass.scale.setScalar(THREE.MathUtils.lerp(0.5, 0.68, enter9) * (1 - exit9 * 0.35));
       }
     }
   });

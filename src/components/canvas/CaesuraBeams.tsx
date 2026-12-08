@@ -155,11 +155,11 @@ export default function CaesuraBeams() {
 
     const bMat = new THREE.MeshStandardMaterial({
       map: bTex,
-      color: "#E8C06C",
-      emissive: "#5E3C0A",
-      emissiveIntensity: 0.16,
-      metalness: 0.94,
-      roughness: 0.18,
+      color: "#F3CE7A",
+      emissive: "#8E5E14",
+      emissiveIntensity: 0.28,
+      metalness: 0.92,
+      roughness: 0.16,
     });
 
     const obMat = new THREE.MeshStandardMaterial({
