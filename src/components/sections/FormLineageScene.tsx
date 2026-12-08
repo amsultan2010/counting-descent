@@ -70,7 +70,7 @@ export default function FormLineageScene() {
         <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center">
           <div className="ch8-hook absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
             <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,4vw,4.1rem)] text-[#FFFFFF]">
-              Poetic form itself determines which histories can be repositioned, and which permanently endure.
+              Poetic form decides which histories can be moved aside and which ones stay permanent.
             </h2>
           </div>
 
@@ -124,7 +124,7 @@ export default function FormLineageScene() {
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              Unpunctuated lowercase lines fractured by wide internal caesuras visually enact tangled generational memory, yet the resolute anaphora of &ldquo;i am trying&rdquo; asserts kinetic agency to confront and set the burden down.
+              &ldquo;a lineage&rdquo; runs in all lowercase with zero punctuation and wide internal caesuras breaking up every line. On the page, the orthography itself looks like a tangled, unfinished memory. At the end, the anaphora of &ldquo;i am trying&rdquo; (&ldquo;i am trying to pick it up off the carpet and place it back where it belongs&rdquo;) changes the energy. Repeating that phrase gives the speaker active agency, as if he can physically lift the family burden and put it where it belongs.
             </p>
           </div>
         </div>
