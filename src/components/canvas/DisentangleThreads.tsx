@@ -229,9 +229,9 @@ export default function DisentangleThreads() {
     const s4 = smoothScroll.s4;
     const s5 = smoothScroll.s5;
 
-    const fadeIn = THREE.MathUtils.smoothstep(s4, 0.04, 0.24);
+    const fadeIn = THREE.MathUtils.smoothstep(s4, 0.44, 0.54);
     const fadeOut =
-      1 - THREE.MathUtils.smoothstep(s4, 0.78, 0.98) - THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
+      1 - THREE.MathUtils.smoothstep(s4, 0.9, 0.99) - THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
     const opacity = THREE.MathUtils.clamp(fadeIn * fadeOut, 0, 1);
 
     const visible = opacity > 0.01;
@@ -253,7 +253,7 @@ export default function DisentangleThreads() {
     }
 
     // Update pre-allocated TubeGeometry buffers in-place (zero allocations or GC churn during scroll)
-    const unwindProgress = THREE.MathUtils.smoothstep(s4, 0.14, 0.82);
+    const unwindProgress = THREE.MathUtils.smoothstep(s4, 0.56, 0.88);
     const unwindStep = Math.round(unwindProgress * 80);
     if (unwindStep === lastUnwindStepRef.current) return;
     lastUnwindStepRef.current = unwindStep;
