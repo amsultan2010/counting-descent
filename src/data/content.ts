@@ -9,12 +9,12 @@ export const CHAPTERS: ChapterMeta[] = [
   { index: 1, roman: "I", id: "chapter-hero", label: "Counting Descent" },
   { index: 2, roman: "II", id: "chapter-thesis", label: "Comparative Thesis" },
   { index: 3, roman: "III", id: "chapter-poems", label: "Primary Texts" },
-  { index: 4, roman: "IV", id: "chapter-shame-lineage", label: "Symbolism & Diction" },
-  { index: 5, roman: "V", id: "chapter-shame-passed", label: "Situational Irony" },
-  { index: 6, roman: "VI", id: "chapter-allegory-lineage", label: "Political Allegory" },
-  { index: 7, roman: "VII", id: "chapter-allegory-passed", label: "Biological Metaphor" },
-  { index: 8, roman: "VIII", id: "chapter-form-lineage", label: "Caesura & Anaphora" },
-  { index: 9, roman: "IX", id: "chapter-form-passed", label: "Enjambment & Shift" },
+  { index: 4, roman: "IV", id: "chapter-shame-lineage", label: 'Core Idea I · "a lineage"' },
+  { index: 5, roman: "V", id: "chapter-shame-passed", label: 'Core Idea I · "Passed Down"' },
+  { index: 6, roman: "VI", id: "chapter-allegory-lineage", label: 'Core Idea II · "a lineage"' },
+  { index: 7, roman: "VII", id: "chapter-allegory-passed", label: 'Core Idea II · "Passed Down"' },
+  { index: 8, roman: "VIII", id: "chapter-form-lineage", label: 'Core Idea III · "a lineage"' },
+  { index: 9, roman: "IX", id: "chapter-form-passed", label: 'Core Idea III · "Passed Down"' },
   { index: 10, roman: "X", id: "chapter-synthesis", label: "Closing Synthesis" },
 ];
 
@@ -164,70 +164,88 @@ export interface AnalysisSection {
 export const EVIDENCE_SECTIONS: AnalysisSection[] = [
   {
     id: "thesis",
-    title: "Overarching Comparative Thesis",
+    title: "Overarching Intro Thesis",
     author: "Sultan",
-    body: 'Across "a lineage" and "Passed Down", Clint Smith examines how Black identity is shaped by histories the speaker never chose, showing that generational trauma lasts long after the original violence ends. Both poems sit in the tension between respect for family and resentment toward what ancestors leave behind, yet they place that inheritance in very different locations. In "a lineage", history shows up through external social markers: wartime service, segregated labor, and a shared patronymic. In "Passed Down", that same history becomes corporeal, written straight onto the speaker\'s skin and DNA. Taken together, the two poems argue that inherited oppression operates across both public institutions and human biology, forcing the speaker to decide how much of the past gets to define him now.',
+    body: 'Across "a lineage" and "Passed Down", Clint Smith explores how Black identity is shaped by histories the speaker never chose. Both poems focus on the tension between loving family and feeling weighed down by what past generations leave behind, yet they place that inheritance in two different spaces. In "a lineage", history shows up through outside markers like a shared name, war, a gun, and segregated labor. In "Passed Down", that same history is written directly into the speaker\'s skin, freckles, and DNA. Comparing both poems across every core idea shows that inherited trauma works both socially and physically, forcing the speaker to figure out what he can push back against and what stays with him permanently.',
   },
   {
     id: "shame",
-    title: "Core Idea 1: Inherited Shame and Familial Burden",
+    title: "Core Idea 1: Inherited Shame and Family Identity",
     author: "Mohammad",
-    body: 'Both poems deal with the quiet shame that comes from a painful family history, though "a lineage" treats that burden as an external weapon to push back against while "Passed Down" treats it as a physical inheritance from a parent that cannot be refused. In "a lineage", Smith builds recurring symbolism around the grandfather\'s gun, which "left his hand" yet never "left him", before closing on the line "i am trying to disentangle my name from my grandfather\'s gun". The physical verb "disentangle" matters because the speaker cannot simply walk away from this legacy; his patronymic literally knots his identity into his grandfather\'s trauma. "Passed Down" takes a sharper turn into situational irony when the speaker remembers being "ashamed of my mother for the heirloom of her cheeks". An heirloom usually carries pride and family wealth, so applying it to unwanted freckles turns an intimate gift from his mother into a source of childhood discomfort. Next to each other, the gun and the ironic heirloom show how generational shame traps the speaker between loving his family and recoiling from the history tied to them.',
+    body: 'Both "a lineage" and "Passed Down" show the shame and tension of inheriting a painful family history, though "a lineage" treats it as an external burden to untangle while "Passed Down" treats it as a physical trait from a parent that cannot be rejected. In "a lineage", Smith opens with chain repetition of naming ("named after my father / who was named after his father"), immediately tying the speaker\'s identity to his grandfather\'s life. He then builds repeated symbolism around "the gun", noting that it "left his hand" but "never left him", turning the weapon into lasting generational trauma. By the end, the loaded verb "disentangle" ("disentangle my name from my grandfather\'s gun") shows that his identity is tightly knotted into inherited violence. In "Passed Down", Smith uses sharp situational irony when the speaker admits being "ashamed of my mother for the heirloom of her cheeks", flipping a word usually tied to pride into childhood embarrassment. That feeling deepens through blunt, confessional diction ("not always proud of my skin", "ashamed") and a wistful indirect question ("always wondering why she couldn\'t just keep them to herself"), showing a child\'s wish to give back a trait he cannot remove.',
   },
   {
     id: "allegory",
-    title: "Core Idea 2: Political Allegory vs. Corporeal Colonialism",
+    title: "Core Idea 2: Systemic Racism and Colonialism in Society vs. Biology",
     author: "Joud",
-    body: 'Both poems use allegory to trace how systemic racism and empire survive across generations, except "a lineage" tracks that survival through civic betrayal and labor while "Passed Down" maps it onto the speaker\'s own body. In "a lineage", Smith puts two moments right next to each other through stark juxtaposition: the grandfather fights "a war for his country against a place he couldn\'t pronounce", then comes home and "cleaned carpets for white folks". That contrast works as a political allegory for a society that uses Black citizens in war while withholding basic dignity at home. Switching to the present tense when the speaker is "still told i am picking up after white folks" confirms that the same racial hierarchy is still intact. In "Passed Down", Smith turns anatomy itself into allegory through an extended colonial and biological metaphor, calling his freckles "A colony of inconsistent color" and "The remnants of colonialism in this double-helix of a body". Pairing civic betrayal in "a lineage" with genetic permanence in "Passed Down" shows that systemic oppression controls both how society treats an individual and how that individual confronts himself in the mirror.',
+    body: 'Both poems expose how systemic racism and colonialism survive across generations, but "a lineage" tracks that survival in public life and labor while "Passed Down" traces it inside the speaker\'s own body. In "a lineage", Smith uses sharp juxtaposition and political allegory, pairing the grandfather fighting "a war for his country" with coming home to "cleaned carpets for white folks", exposing a system that uses Black citizens abroad and denies them dignity at home. Smith then uses generational parallelism ("seeing no one who looked like him" echoed by "don\'t see anyone who looks like me") to prove that racial isolation never faded. Finally, the present-tense phrase "still told i am picking up after white folks" uses double meaning to shift from literal carpet cleaning to ongoing social labor today. In "Passed Down", Smith turns the body into evidence through an extended colonial metaphor ("A colony of inconsistent color", "The remnants of colonialism"), reinforced by biological imagery ("this double-helix of a body") that places history inside his genetics. He pairs this with light-and-dark visual contrast ("light enough to illuminate the patches of darkness that emerge from beneath it"), showing colorism and colonial history visibly rising through his skin.',
   },
   {
     id: "form",
-    title: "Core Idea 3: Active Agency vs. Inescapable Permanence Through Form",
+    title: "Core Idea 3: Poetic Form and Tone (Active Agency vs. Quiet Permanence)",
     author: "Elijah",
-    body: 'Even though both poems follow an ongoing struggle with ancestry, their formal choices produce opposite emotional endings. In "a lineage", Smith strips out capital letters and punctuation and splits every line with wide internal caesuras. That fractured orthography looks like a tangled memory that refuses to stay neatly contained. Yet the anaphora of "i am trying" in the final lines ("i am trying to pick it up off the carpet and place it back where it belongs") brings active agency back into the poem, suggesting the speaker can confront his family\'s history and set it back down. "Passed Down" moves in the opposite direction through tightly controlled enjambed couplets whose sentences spill across stanza breaks, like "patches / of darkness" and "double-helix / of a body". Just as the syntax refuses to stop at the line break, colonial history bleeds across generations. A subtle temporal shift from present detachment ("Sometimes I forget") back to childhood ("When I was younger") leaves the speaker with quiet self-awareness toward a corporeal inheritance he can reexamine even when he cannot erase it.',
+    body: 'Even though both poems deal with history that lingers, their poetic forms create opposite endings: active effort in "a lineage" versus quiet, lasting reflection in "Passed Down". In "a lineage", Smith writes entirely in lowercase with zero punctuation, removing sentence boundaries so three generations blur together without closure. Across every line, wide internal gaps (caesuras) such as "the gun left his hand but i don\'t think it ever left him" visually mimic hesitation and tangled memory. Yet the anaphora of "i am trying" in the closing lines ("i am trying to pick it up off the carpet and place it back where it belongs") introduces active agency, showing the speaker pushing to confront and reposition the burden. In "Passed Down", Smith uses enjambed couplets where sentences spill across stanza breaks ("patches / of darkness", "double-helix / of a body"), mirroring how history bleeds unavoidably across generations. A clear time and tone shift from present ("Sometimes I forget") to past ("When I was younger") creates calm self-awareness, while contrasting casual phrasing ("Sometimes I forget") against heavy formal diction ("countenance", "colonialism") proves that massive history sits quietly inside everyday life.',
   },
   {
     id: "synthesis",
     title: "Closing Synthesis",
     author: "Sultan",
-    body: 'Read together, "a lineage" and "Passed Down" prove that inheritance is never neutral in Counting Descent. Whether passed on through a grandfather\'s patronymic and firearm or written across a mother\'s cheeks and double-helix, the past keeps interrupting the present. Moving from the active effort to "disentangle" external history in "a lineage" to the quiet reckoning with "remnants of colonialism" in "Passed Down", Smith suggests that real self-knowledge means facing the histories embedded in both society and the self.',
+    body: 'Taken together, "a lineage" and "Passed Down" prove that inheritance is never neutral in Counting Descent. Comparing both poems across family shame, systemic oppression, and poetic form shows how history operates on two fronts at once: outside in society and inside the body. Moving from the active effort to "disentangle" a grandfather\'s gun to the quiet awareness of "remnants of colonialism" in his own DNA, Smith shows that owning your identity means confronting both the history around you and the history within you.',
   },
 ];
 
 export interface MatrixRow {
   coreIdea: string;
-  lineage: string;
-  passedDown: string;
+  lineage: string[];
+  passedDown: string[];
   comparison: string;
 }
 
 export const COMPARATIVE_MATRIX: MatrixRow[] = [
   {
-    coreIdea: "1. Inherited Shame & Familial Burden",
-    lineage:
-      'Repeated Symbolism & Diction: "disentangle my name from my grandfather\'s gun"',
-    passedDown:
-      'Situational Irony & Symbolism: "ashamed of my mother for the heirloom of her cheeks"',
+    coreIdea: "1. Inherited Shame & Family Identity",
+    lineage: [
+      '1. Chain repetition of naming: "named after my father / who was named after his father"',
+      '2. Repeated symbolism (gun): "the gun left his hand / but i don\'t think it ever left him"',
+      '3. Loaded verb diction: "disentangle my name from my grandfather\'s gun"',
+    ],
+    passedDown: [
+      '4. Situational irony: "ashamed of my mother for the heirloom of her cheeks"',
+      '5. Confessional diction: "not always proud of my skin" / "ashamed"',
+      '6. Wistful indirect question: "wondering why she couldn\'t just keep them to herself"',
+    ],
     comparison:
-      'The tactile verb "disentangle" frames identity as actively knotted in inherited violence, whereas ironic "heirloom" recasts an intimate physical trait as unwanted colonial legacy.',
+      "External weapon knotted into a family name vs. an intimate physical trait from a parent that cannot be refused.",
   },
   {
-    coreIdea: "2. Political vs. Corporeal Allegory",
-    lineage:
-      'Political Allegory & Juxtaposition: "fought a war for his country" vs. "cleaned carpets for white folks"',
-    passedDown:
-      'Extended Colonial & Biological Metaphor: "A colony of inconsistent color" / "remnants of colonialism in this double-helix"',
+    coreIdea: "2. Systemic Racism & Colonialism",
+    lineage: [
+      '7. Juxtaposition & political allegory: "fought a war for his country" vs. "cleaned carpets for white folks"',
+      '8. Generational parallelism: "no one who looked like him" \u2192 "anyone who looks like me"',
+      '9. Present-tense double meaning: "still told i am picking up after white folks"',
+    ],
+    passedDown: [
+      '10. Extended colonial metaphor: "A colony of inconsistent color" / "remnants of colonialism"',
+      '11. Biological / DNA imagery: "this double-helix of a body"',
+      '12. Light/dark visual contrast: "light enough to illuminate the patches of darkness"',
+    ],
     comparison:
-      '"a lineage" indicts external civic betrayal and enduring labor hierarchies, while "Passed Down" relocates imperial conquest inside DNA, proving oppression operates both socially and anatomically.',
+      "Public betrayal and ongoing social hierarchy vs. colonial history encoded visibly into genetics and skin.",
   },
   {
-    coreIdea: "3. Agency vs. Permanence Through Form",
-    lineage:
-      'Lowercase Orthography, Caesura & Anaphora: "i am trying... place it back where it belongs"',
-    passedDown:
-      'Enjambed Couplets & Temporal Shift: "patches / of darkness", "Sometimes I forget" to "When I was younger"',
+    coreIdea: "3. Poetic Form & Tone",
+    lineage: [
+      "13. Lowercase & zero punctuation: unbroken block blurs generations together",
+      "14. Wide internal gaps (caesuras): visual pauses mirror tangled, fractured memory",
+      '15. Anaphora & active ending: "i am trying... place it back where it belongs"',
+    ],
+    passedDown: [
+      '16. Enjambed couplets: "patches / of darkness", "double-helix / of a body"',
+      '17. Time & tone shift: "Sometimes I forget" (now) \u2192 "When I was younger" (past)',
+      '18. Casual vs. formal diction: "Sometimes I forget" vs. "countenance", "colonialism"',
+    ],
     comparison:
-      'Fractured spacing paired with insistent anaphora asserts active agency to reposition the past in "a lineage", whereas bleeding couplets in "Passed Down" resolve in quiet bodily permanence.',
+      "Fractured form fighting for active control vs. spilling couplets settling into quiet bodily permanence.",
   },
 ];
 

@@ -57,7 +57,7 @@ export default function EvidenceKeyDrawer({
         className="evidence-modal no-print"
         style={
           {
-            "--lg-modal-width": "840px",
+            "--lg-modal-width": "940px",
             "--lg-modal-height": "86vh",
           } as CSSProperties
         }
@@ -117,17 +117,17 @@ export default function EvidenceKeyDrawer({
           {(view === "all" || view === "matrix") && (
             <div className={view === "all" ? "pt-4" : ""}>
               <h3 className="mb-4 font-serif text-xl sm:text-2xl font-semibold text-[#F3CE7A]">
-                Comparative Reference Matrix
+                18-Technique Table
               </h3>
 
               <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-left font-serif text-[14.5px] leading-relaxed">
+                <table className="w-full border-collapse text-left font-serif text-[14px] leading-relaxed">
                   <thead>
                     <tr className="border-y border-[#F3CE7A]/35 text-sm font-semibold text-[#F3CE7A]">
-                      <th className="py-3 pr-4">Core Idea</th>
-                      <th className="py-3 pr-4">&ldquo;a lineage&rdquo; Technique &amp; Quote</th>
-                      <th className="py-3 pr-4">&ldquo;Passed Down&rdquo; Technique &amp; Quote</th>
-                      <th className="py-3">Why the Comparison Matters (The HOW)</th>
+                      <th className="w-[18%] py-3 pr-4">Core Idea</th>
+                      <th className="w-[30%] py-3 pr-4">&ldquo;a lineage&rdquo; (3 Techniques + Quotes)</th>
+                      <th className="w-[30%] py-3 pr-4">&ldquo;Passed Down&rdquo; (3 Techniques + Quotes)</th>
+                      <th className="w-[22%] py-3">Comparative Takeaway</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F3CE7A]/18 text-[#FAF6EE]">
@@ -136,9 +136,21 @@ export default function EvidenceKeyDrawer({
                         <td className="py-3.5 pr-4 font-semibold text-[#FFFFFF]">
                           {row.coreIdea}
                         </td>
-                        <td className="py-3.5 pr-4 font-normal">{row.lineage}</td>
-                        <td className="py-3.5 pr-4 font-normal">{row.passedDown}</td>
-                        <td className="py-3.5 font-normal">{row.comparison}</td>
+                        <td className="py-3.5 pr-4 font-normal">
+                          <ul className="space-y-2">
+                            {row.lineage.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </td>
+                        <td className="py-3.5 pr-4 font-normal">
+                          <ul className="space-y-2">
+                            {row.passedDown.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </td>
+                        <td className="py-3.5 font-normal text-[#F3CE7A]/95">{row.comparison}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -181,22 +193,34 @@ export default function EvidenceKeyDrawer({
           </div>
 
           <div className="evidence-matrix mt-8">
-            <h3 className="font-serif">Comparative Reference Matrix</h3>
+            <h3 className="font-serif">18-Technique Table</h3>
             <table className="w-full border-collapse text-left font-serif">
               <thead>
                 <tr className="border-y">
                   <th>Core Idea</th>
-                  <th>&ldquo;a lineage&rdquo; Technique &amp; Quote</th>
-                  <th>&ldquo;Passed Down&rdquo; Technique &amp; Quote</th>
-                  <th>Why the Comparison Matters (The HOW)</th>
+                  <th>&ldquo;a lineage&rdquo; (3 Techniques + Quotes)</th>
+                  <th>&ldquo;Passed Down&rdquo; (3 Techniques + Quotes)</th>
+                  <th>Comparative Takeaway</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {COMPARATIVE_MATRIX.map((row) => (
                   <tr key={row.coreIdea} className="align-top">
                     <td className="font-semibold">{row.coreIdea}</td>
-                    <td>{row.lineage}</td>
-                    <td>{row.passedDown}</td>
+                    <td>
+                      <ul className="space-y-1">
+                        {row.lineage.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </td>
+                    <td>
+                      <ul className="space-y-1">
+                        {row.passedDown.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </td>
                     <td>{row.comparison}</td>
                   </tr>
                 ))}
