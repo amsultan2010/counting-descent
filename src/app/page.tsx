@@ -41,9 +41,28 @@ export default function HomePage() {
     });
     lenisRef.current = lenis;
 
+    let scrollIdleTimer: number | null = null;
+    const rootEl = document.documentElement;
+
+    const markScrolling = () => {
+      if (!rootEl.classList.contains("is-scrolling")) {
+        rootEl.classList.add("is-scrolling");
+      }
+      if (scrollIdleTimer !== null) {
+        window.clearTimeout(scrollIdleTimer);
+      }
+      scrollIdleTimer = window.setTimeout(() => {
+        rootEl.classList.remove("is-scrolling");
+        scrollIdleTimer = null;
+      }, 140);
+    };
+
     lenis.on("scroll", (e: Lenis) => {
       scrollStore.globalProgress = e.progress;
       scrollStore.scrollVelocity = e.velocity;
+      if (Math.abs(e.velocity) > 0.08) {
+        markScrolling();
+      }
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${e.progress})`;
       }
@@ -63,6 +82,10 @@ export default function HomePage() {
     }
 
     return () => {
+      if (scrollIdleTimer !== null) {
+        window.clearTimeout(scrollIdleTimer);
+      }
+      rootEl.classList.remove("is-scrolling");
       gsap.ticker.remove(onTick);
       lenis.destroy();
       lenisRef.current = null;
@@ -147,7 +170,7 @@ export default function HomePage() {
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
-      <main data-glisse-refraction="off" className="no-print relative z-10">
+      <main className="no-print relative z-10">
         <HeroBookScene />
         <ThesisScene />
         <PoemsAnatomyScene />
