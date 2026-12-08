@@ -5,7 +5,7 @@ import { Button } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { scrollStore, setActiveChapter } from "@/lib/scrollStore";
+import { scrollStore, setActiveChapter, setActiveSculpture } from "@/lib/scrollStore";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -40,6 +40,14 @@ export default function SynthesisOutroScene({
     () => {
       const section = sectionRef.current;
       if (!section) return;
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top 62%",
+        end: "bottom bottom",
+        onEnter: () => setActiveSculpture("none"),
+        onEnterBack: () => setActiveSculpture("none"),
+      });
 
       ScrollTrigger.create({
         trigger: section,

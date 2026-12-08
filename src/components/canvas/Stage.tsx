@@ -4,7 +4,7 @@ import { Suspense, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
-import { dampSmoothScroll, smoothScroll } from "@/lib/scrollStore";
+import { dampSmoothScroll, sculptureWeights, smoothScroll } from "@/lib/scrollStore";
 import BookSculpture from "./BookSculpture";
 import RifleSculpture from "./RifleSculpture";
 import DisentangleThreads from "./DisentangleThreads";
@@ -20,6 +20,14 @@ import CaesuraBeams from "./CaesuraBeams";
 import EnjambedHourglass from "./EnjambedHourglass";
 import EmberField from "./EmberField";
 
+// Strictly non-overlapping ease: because sum(sculptureWeights) == 1, thresholding at 0.50
+// mathematically guarantees only ONE museum sculpture is ever visible on screen at any frame.
+function soloPresence(weight: number): number {
+  const t = THREE.MathUtils.smoothstep(weight, 0.5, 0.96);
+  // Smooth cubic ease-out for serene gallery glide-in
+  return 1 - Math.pow(1 - t, 3);
+}
+
 function SceneChoreography() {
   const signetsRigRef = useRef<THREE.Group>(null);
   const rifleRigRef = useRef<THREE.Group>(null);
@@ -30,262 +38,202 @@ function SceneChoreography() {
   const colonnadeRigRef = useRef<THREE.Group>(null);
   const astrolabeRigRef = useRef<THREE.Group>(null);
   const helixRigRef = useRef<THREE.Group>(null);
+  const helixContrastLightRef = useRef<THREE.PointLight>(null);
   const caesuraRigRef = useRef<THREE.Group>(null);
   const hourglassRigRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
-    dampSmoothScroll(delta, 9.0);
+    dampSmoothScroll(delta, 13.5);
 
     const t = state.clock.getElapsedTime();
-    const s4 = smoothScroll.s4;
-    const s5 = smoothScroll.s5;
-    const s6 = smoothScroll.s6;
-    const s7 = smoothScroll.s7;
-    const s8 = smoothScroll.s8;
-    const s9 = smoothScroll.s9;
-    const s10 = smoothScroll.s10;
+    const bp = smoothScroll.beatPhase;
 
-    // Calm gallery camera breathing
-    state.camera.position.x = Math.sin(t * 0.14) * 0.03;
-    state.camera.position.y = Math.cos(t * 0.12) * 0.02;
+    // Subtle gallery camera breathing
+    state.camera.position.x = Math.sin(t * 0.14) * 0.028;
+    state.camera.position.y = Math.cos(t * 0.12) * 0.018;
     state.camera.lookAt(0, 0, 0);
 
-    // =========================================================================
-    // CHAPTER IV (Right Stage):
-    //   Beats 1-2 (0.00..0.42): SOLO Three-Generation Gold Signet Rings
-    //   Beats 3-5 (0.43..1.00): SOLO Grandfather's Rifle + Disentangle Threads
-    // =========================================================================
-    const signetIn = THREE.MathUtils.smoothstep(s4, 0.0, 0.05);
-    const signetOut = THREE.MathUtils.smoothstep(s4, 0.36, 0.43);
-    const signetVis = signetIn * (1 - signetOut);
-
+    // 1. Chapter IV — Opener & Technique 1 (Chain Naming): SOLO Signet Rings (Right)
+    const pSignets = soloPresence(sculptureWeights["ch4-signets"]);
     if (signetsRigRef.current) {
-      signetsRigRef.current.visible = signetVis > 0.005;
+      signetsRigRef.current.visible = pSignets > 0.002;
       if (signetsRigRef.current.visible) {
-        const sx = THREE.MathUtils.lerp(3.2, 1.46, signetIn) + signetOut * 2.2;
-        const sy = Math.sin(t * 0.42) * 0.025 + signetOut * 0.6;
-        signetsRigRef.current.position.set(sx, sy, 0.0);
-        signetsRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.76, 1.0, signetIn) * (1 - signetOut * 0.35)
+        signetsRigRef.current.position.set(
+          THREE.MathUtils.lerp(2.7, 1.38, pSignets),
+          Math.sin(t * 0.45) * 0.025,
+          0.0
         );
+        signetsRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.62, 0.98, pSignets));
       }
     }
 
-    const rifle4In = THREE.MathUtils.smoothstep(s4, 0.43, 0.5);
-    const rifle4Out = THREE.MathUtils.smoothstep(s4, 0.92, 0.99);
-    const rifle4Vis = rifle4In * (1 - rifle4Out);
-
-    // =========================================================================
-    // CHAPTER VIII (Right Stage):
-    //   Beats 1-3 (0.00..0.56): SOLO Sculpted Brass Caesura Monolith Beams
-    //   Beats 4-5 (0.57..1.00): SOLO Resting Rifle seated on Obsidian Pedestal
-    // =========================================================================
-    const caesuraIn = THREE.MathUtils.smoothstep(s8, 0.0, 0.05);
-    const caesuraOut = THREE.MathUtils.smoothstep(s8, 0.47, 0.53);
-    const caesuraVis = caesuraIn * (1 - caesuraOut);
-
-    if (caesuraRigRef.current) {
-      caesuraRigRef.current.visible = caesuraVis > 0.005;
-      if (caesuraRigRef.current.visible) {
-        const cx = THREE.MathUtils.lerp(3.2, 1.32, caesuraIn) + caesuraOut * 2.2;
-        const cy = Math.sin(t * 0.36) * 0.02 + caesuraOut * 0.5;
-        caesuraRigRef.current.position.set(cx, cy, 0.0);
-        caesuraRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.64, 0.76, caesuraIn) * (1 - caesuraOut * 0.35)
-        );
-      }
-    }
-
-    const rifle8In = THREE.MathUtils.smoothstep(s8, 0.53, 0.6);
-    const rifle8Out = THREE.MathUtils.smoothstep(s8, 0.92, 0.99);
-    const rifle8Vis = rifle8In * (1 - rifle8Out);
-
+    // 2. Chapter IV — Technique 2 & 3 (Gun Symbolism & Disentangle) + Chapter VIII — Technique 15 (Resting Rifle)
+    const pRifle4 = soloPresence(sculptureWeights["ch4-rifle"]);
+    const pPedestal8 = soloPresence(sculptureWeights["ch8-pedestal"]);
     if (rifleRigRef.current) {
-      const showRifle = rifle4Vis > 0.005 || rifle8Vis > 0.005;
+      const showRifle = pRifle4 > 0.002 || pPedestal8 > 0.002;
       rifleRigRef.current.visible = showRifle;
       if (showRifle) {
-        if (rifle4Vis >= rifle8Vis) {
-          // Chapter IV Beats 3-5: Solo Rifle + Disentangle Silk Threads
-          const rx = THREE.MathUtils.lerp(3.4, 1.38, rifle4In) + rifle4Out * 2.4;
-          const ry = Math.sin(t * 0.45) * 0.025;
-          rifleRigRef.current.position.set(rx, ry, 0.0);
-          rifleRigRef.current.rotation.set(0.1, -0.44 + (s4 - 0.5) * 0.7, 0.24);
-          rifleRigRef.current.scale.setScalar(
-            THREE.MathUtils.lerp(0.52, 0.6, rifle4In) * (1 - rifle4Out * 0.35)
+        if (pRifle4 >= pPedestal8) {
+          rifleRigRef.current.position.set(
+            THREE.MathUtils.lerp(2.8, 1.36, pRifle4),
+            Math.sin(t * 0.45) * 0.025,
+            0.0
           );
+          rifleRigRef.current.rotation.set(0.1, -0.52 + bp * 0.24 + Math.sin(t * 0.24) * 0.04, 0.22);
+          rifleRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.42, 0.56, pRifle4));
         } else {
-          // Chapter VIII Beats 4-5: Solo Rifle resting calmly on its Obsidian Pedestal
-          const rx = THREE.MathUtils.lerp(3.2, 1.32, rifle8In) + rifle8Out * 2.4;
-          const ry = THREE.MathUtils.lerp(0.42, -0.05, rifle8In);
-          rifleRigRef.current.position.set(rx, ry, 0.0);
-          rifleRigRef.current.rotation.set(0.14, -0.62, 0.0);
-          rifleRigRef.current.scale.setScalar(
-            THREE.MathUtils.lerp(0.42, 0.48, rifle8In) * (1 - rifle8Out * 0.35)
+          rifleRigRef.current.position.set(
+            THREE.MathUtils.lerp(2.8, 1.32, pPedestal8),
+            THREE.MathUtils.lerp(0.35, -0.05, pPedestal8),
+            0.0
           );
+          rifleRigRef.current.rotation.set(0.14, -0.62, 0.0);
+          rifleRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.36, 0.48, pPedestal8));
         }
       }
     }
 
     if (pedestalRigRef.current) {
-      pedestalRigRef.current.visible = rifle8Vis > 0.005;
+      pedestalRigRef.current.visible = pPedestal8 > 0.002;
       if (pedestalRigRef.current.visible) {
-        const px = THREE.MathUtils.lerp(3.2, 1.32, rifle8In) + rifle8Out * 2.4;
-        const py = THREE.MathUtils.lerp(-1.4, -0.15, rifle8In);
-        pedestalRigRef.current.position.set(px, py, 0.0);
-        pedestalRigRef.current.rotation.set(0.14, -0.62, 0.0);
-        pedestalRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.42, 0.48, rifle8In) * (1 - rifle8Out * 0.35)
+        pedestalRigRef.current.position.set(
+          THREE.MathUtils.lerp(2.8, 1.32, pPedestal8),
+          THREE.MathUtils.lerp(-0.95, -0.15, pPedestal8),
+          0.0
         );
+        pedestalRigRef.current.rotation.set(0.14, -0.62, 0.0);
+        pedestalRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.36, 0.48, pPedestal8));
       }
     }
 
-    // =========================================================================
-    // CHAPTER V (Left Stage):
-    //   Beats 1-2 (0.00..0.44): SOLO Baroque Gold Hand-Mirror
-    //   Beats 3-5 (0.45..1.00): SOLO Opening Baroque Gold Keepsake Locket
-    // =========================================================================
-    const mirrorIn = THREE.MathUtils.smoothstep(s5, 0.0, 0.05);
-    const mirrorOut = THREE.MathUtils.smoothstep(s5, 0.38, 0.45);
-    const mirrorVis = mirrorIn * (1 - mirrorOut);
-
+    // 3. Chapter V — Opener & Technique 4 (Heirloom Irony): SOLO Baroque Hand-Mirror (Left)
+    const pMirror = soloPresence(sculptureWeights["ch5-mirror"]);
     if (heirloomMirrorRigRef.current) {
-      heirloomMirrorRigRef.current.visible = mirrorVis > 0.005;
+      heirloomMirrorRigRef.current.visible = pMirror > 0.002;
       if (heirloomMirrorRigRef.current.visible) {
-        const mx = THREE.MathUtils.lerp(-3.4, -1.46, mirrorIn) - mirrorOut * 2.2;
-        const my = -0.04 + Math.sin(t * 0.45) * 0.025;
-        heirloomMirrorRigRef.current.position.set(mx, my, 0.05);
+        heirloomMirrorRigRef.current.position.set(
+          THREE.MathUtils.lerp(-2.7, -1.4, pMirror),
+          -0.04 + Math.sin(t * 0.45) * 0.025,
+          0.05
+        );
         heirloomMirrorRigRef.current.rotation.set(
           0.04,
-          0.22 + Math.sin(t * 0.28) * 0.06 + s5 * 0.55,
+          0.22 + bp * 0.25 + Math.sin(t * 0.28) * 0.06,
           0.02
         );
-        heirloomMirrorRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.68, 0.84, mirrorIn) * (1 - mirrorOut * 0.35)
-        );
+        heirloomMirrorRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.56, 0.82, pMirror));
       }
     }
 
-    const locketIn = THREE.MathUtils.smoothstep(s5, 0.45, 0.52);
-    const locketOut = THREE.MathUtils.smoothstep(s5, 0.92, 0.99);
-    const locketVis = locketIn * (1 - locketOut);
-
+    // 4. Chapter V — Technique 5 & 6 (Confessional Skin & Keep Them): SOLO Opening Gold Locket (Left)
+    const pLocket = soloPresence(sculptureWeights["ch5-locket"]);
     if (heirloomLocketRigRef.current) {
-      heirloomLocketRigRef.current.visible = locketVis > 0.005;
+      heirloomLocketRigRef.current.visible = pLocket > 0.002;
       if (heirloomLocketRigRef.current.visible) {
-        const lx = THREE.MathUtils.lerp(-3.4, -1.44, locketIn) - locketOut * 2.2;
-        const ly = -0.08 + Math.sin(t * 0.42) * 0.025;
-        heirloomLocketRigRef.current.position.set(lx, ly, 0.05);
-        heirloomLocketRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.84, 1.06, locketIn) * (1 - locketOut * 0.35)
+        heirloomLocketRigRef.current.position.set(
+          THREE.MathUtils.lerp(-2.7, -1.38, pLocket),
+          -0.08 + Math.sin(t * 0.42) * 0.025,
+          0.05
         );
+        heirloomLocketRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.7, 1.04, pLocket));
       }
     }
 
-    // =========================================================================
-    // CHAPTER VI (Right Stage):
-    //   Beats 1-2 (0.00..0.44): SOLO 12-Point Military Campaign Medallion
-    //   Beats 3-5 (0.45..1.00): SOLO Fluted Classical Isolation Colonnade
-    // =========================================================================
-    const medalIn = THREE.MathUtils.smoothstep(s6, 0.0, 0.05);
-    const medalOut = THREE.MathUtils.smoothstep(s6, 0.38, 0.45);
-    const medalVis = medalIn * (1 - medalOut);
-
+    // 5. Chapter VI — Opener & Technique 7 (War vs. Carpets): SOLO Campaign Medallion (Right)
+    const pMedal = soloPresence(sculptureWeights["ch6-medallion"]);
     if (medallionRigRef.current) {
-      medallionRigRef.current.visible = medalVis > 0.005;
+      medallionRigRef.current.visible = pMedal > 0.002;
       if (medallionRigRef.current.visible) {
-        const mx = THREE.MathUtils.lerp(3.2, 1.32, medalIn) + medalOut * 2.2;
-        const my = -0.18 + medalOut * 0.55;
-        medallionRigRef.current.position.set(mx, my, 0.05);
-        medallionRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.7, 0.86, medalIn) * (1 - medalOut * 0.35)
+        medallionRigRef.current.position.set(
+          THREE.MathUtils.lerp(2.7, 1.32, pMedal),
+          -0.18 + Math.sin(t * 0.42) * 0.02,
+          0.05
         );
+        medallionRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.86, pMedal));
       }
     }
 
-    const colIn = THREE.MathUtils.smoothstep(s6, 0.45, 0.52);
-    const colOut = THREE.MathUtils.smoothstep(s6, 0.92, 0.99);
-    const colVis = colIn * (1 - colOut);
-
+    // 6. Chapter VI — Technique 8 & 9 (Racial Isolation & Ongoing Labor): SOLO Fluted Colonnade (Right)
+    const pColonnade = soloPresence(sculptureWeights["ch6-colonnade"]);
     if (colonnadeRigRef.current) {
-      colonnadeRigRef.current.visible = colVis > 0.005;
+      colonnadeRigRef.current.visible = pColonnade > 0.002;
       if (colonnadeRigRef.current.visible) {
-        const cx = THREE.MathUtils.lerp(3.2, 1.32, colIn) + colOut * 2.2;
-        const cy = THREE.MathUtils.lerp(-1.15, -0.62, colIn);
-        colonnadeRigRef.current.position.set(cx, cy, 0.05);
-        colonnadeRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.58, 0.72, colIn) * (1 - colOut * 0.35)
+        colonnadeRigRef.current.position.set(
+          THREE.MathUtils.lerp(2.7, 1.32, pColonnade),
+          THREE.MathUtils.lerp(-0.98, -0.62, pColonnade),
+          0.05
         );
+        colonnadeRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.48, 0.72, pColonnade));
       }
     }
 
-    // =========================================================================
-    // CHAPTER VII (Left Stage):
-    //   Beats 1-2 (0.00..0.44): SOLO Antique Brass Colonial Astrolabe & Globe
-    //   Beats 3-5 (0.45..1.00): SOLO Molecular-Jewelry DNA Double Helix
-    // =========================================================================
-    const astroIn = THREE.MathUtils.smoothstep(s7, 0.0, 0.05);
-    const astroOut = THREE.MathUtils.smoothstep(s7, 0.38, 0.45);
-    const astroVis = astroIn * (1 - astroOut);
-
+    // 7. Chapter VII — Opener & Technique 10 (Colonial Metaphor): SOLO Brass Astrolabe & Globe (Left)
+    const pAstro = soloPresence(sculptureWeights["ch7-astrolabe"]);
     if (astrolabeRigRef.current) {
-      astrolabeRigRef.current.visible = astroVis > 0.005;
+      astrolabeRigRef.current.visible = pAstro > 0.002;
       if (astrolabeRigRef.current.visible) {
-        const ax = THREE.MathUtils.lerp(-3.2, -1.36, astroIn) - astroOut * 2.2;
-        const ay = Math.sin(t * 0.38) * 0.025;
-        astrolabeRigRef.current.position.set(ax, ay, 0.0);
-        astrolabeRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.52, 0.64, astroIn) * (1 - astroOut * 0.35)
+        astrolabeRigRef.current.position.set(
+          THREE.MathUtils.lerp(-2.7, -1.36, pAstro),
+          Math.sin(t * 0.38) * 0.025,
+          0.0
         );
+        astrolabeRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.44, 0.64, pAstro));
       }
     }
 
-    const helix7In = THREE.MathUtils.smoothstep(s7, 0.45, 0.52);
-    const helix7Out = THREE.MathUtils.smoothstep(s7, 0.92, 0.99);
-    const helix7Vis = helix7In * (1 - helix7Out);
-
-    // =========================================================================
-    // CHAPTER IX (Left Stage):
-    //   Beats 1-2 (0.00..0.44): SOLO Molecular-Jewelry DNA Double Helix
-    //   Beats 3-5 (0.45..1.00): SOLO Turned Brass & Optical Crystal Hourglass
-    // =========================================================================
-    const helix9In = THREE.MathUtils.smoothstep(s9, 0.0, 0.05);
-    const helix9Out = THREE.MathUtils.smoothstep(s9, 0.38, 0.45);
-    const helix9Vis = helix9In * (1 - helix9Out);
-
-    const exit10 = 1 - THREE.MathUtils.smoothstep(s10, 0.0, 0.14);
-
+    // 8. Chapter VII — Techniques 11-12 (DNA & Light/Dark Contrast) & Chapter IX — Opener & Technique 16 (Enjambed Couplets): SOLO DNA Helix (Left)
+    const pHelix7 = soloPresence(sculptureWeights["ch7-helix"]);
+    const pHelix9 = soloPresence(sculptureWeights["ch9-helix"]);
     if (helixRigRef.current) {
-      const showHelix = helix7Vis > 0.005 || helix9Vis > 0.005;
-      helixRigRef.current.visible = showHelix;
-      if (showHelix) {
-        const isCh9 = helix9Vis >= helix7Vis;
-        const enter = isCh9 ? helix9In : helix7In;
-        const exit = isCh9 ? helix9Out : helix7Out;
-        const hx = THREE.MathUtils.lerp(-3.4, -1.48, enter) - exit * 2.2;
-        const rotY = isCh9
-          ? -0.3 + s9 * 1.6 + Math.sin(t * 0.22) * 0.04
-          : 0.25 + (s7 - 0.45) * 1.6 + Math.sin(t * 0.22) * 0.03;
-
-        helixRigRef.current.position.set(hx, Math.sin(t * 0.35) * 0.025, -0.1);
-        helixRigRef.current.rotation.set(0.04, rotY, 0.0);
-        helixRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.56, 0.72, enter) * (1 - exit * 0.35)
+      const pHelix = Math.max(pHelix7, pHelix9);
+      helixRigRef.current.visible = pHelix > 0.002;
+      if (helixRigRef.current.visible) {
+        helixRigRef.current.position.set(
+          THREE.MathUtils.lerp(-2.7, -1.42, pHelix),
+          Math.sin(t * 0.35) * 0.025,
+          -0.1
         );
+        helixRigRef.current.rotation.set(0.04, t * 0.24 + bp * 1.45, 0.0);
+        helixRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.48, 0.7, pHelix));
+      }
+    }
+    if (helixContrastLightRef.current) {
+      // Sweeping golden illumination rises during Technique 12 ("light enough to illuminate the patches of darkness")
+      const contrastBoost = pHelix7 * bp;
+      helixContrastLightRef.current.intensity = 1.2 + contrastBoost * 3.8;
+      helixContrastLightRef.current.position.set(
+        Math.cos(t * 0.9) * 1.4,
+        Math.sin(t * 0.7) * 1.2,
+        1.5
+      );
+    }
+
+    // 9. Chapter VIII — Opener, Technique 13 (Unbroken Block) & Technique 14 (Wide Caesuras): SOLO Caesura Monoliths (Right)
+    const pCaesura = soloPresence(sculptureWeights["ch8-caesura"]);
+    if (caesuraRigRef.current) {
+      caesuraRigRef.current.visible = pCaesura > 0.002;
+      if (caesuraRigRef.current.visible) {
+        caesuraRigRef.current.position.set(
+          THREE.MathUtils.lerp(2.7, 1.32, pCaesura),
+          Math.sin(t * 0.36) * 0.02,
+          0.0
+        );
+        caesuraRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.54, 0.76, pCaesura));
       }
     }
 
-    const hgIn = THREE.MathUtils.smoothstep(s9, 0.45, 0.52);
-    const hgOut = THREE.MathUtils.smoothstep(s9, 0.92, 0.99);
-    const hgVis = hgIn * (1 - hgOut) * exit10;
-
+    // 10. Chapter IX — Techniques 17-18 (Time Shift & Casual vs. Formal Diction): SOLO Brass & Crystal Hourglass (Left)
+    const pHourglass = soloPresence(sculptureWeights["ch9-hourglass"]);
     if (hourglassRigRef.current) {
-      hourglassRigRef.current.visible = hgVis > 0.005;
+      hourglassRigRef.current.visible = pHourglass > 0.002;
       if (hourglassRigRef.current.visible) {
-        const gx = THREE.MathUtils.lerp(-3.4, -1.48, hgIn) - hgOut * 2.2;
-        hourglassRigRef.current.position.set(gx, Math.sin(t * 0.38) * 0.025, 0.05);
-        hourglassRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.84, 1.04, hgIn) * (1 - hgOut * 0.35)
+        hourglassRigRef.current.position.set(
+          THREE.MathUtils.lerp(-2.7, -1.42, pHourglass),
+          Math.sin(t * 0.38) * 0.025,
+          0.05
         );
+        hourglassRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.7, 1.02, pHourglass));
       }
     }
   });
@@ -338,58 +286,48 @@ function SceneChoreography() {
         <BookSculpture />
       </Suspense>
 
-      {/* Chapter IV Beats 1-2: SOLO Three-Generation Gold Signet Rings */}
       <group ref={signetsRigRef} visible={false}>
         <LineageSignetRings />
       </group>
 
-      {/* Chapter IV Beats 3-5 & Chapter VIII Beats 4-5: SOLO Rifle (+ Disentangle Threads in Ch IV) */}
       <group ref={rifleRigRef} visible={false}>
         <RifleSculpture />
         <DisentangleThreads />
       </group>
 
-      {/* Chapter VIII Beats 4-5: Obsidian & Gold Relic Pedestal directly supporting the resting rifle */}
       <group ref={pedestalRigRef} visible={false}>
         <RelicPedestal />
       </group>
 
-      {/* Chapter V Beats 1-2: SOLO Baroque Gold Hand-Mirror */}
       <group ref={heirloomMirrorRigRef} visible={false}>
         <HeirloomSculpture />
       </group>
 
-      {/* Chapter V Beats 3-5: SOLO Opening Baroque Gold Keepsake Locket */}
       <group ref={heirloomLocketRigRef} visible={false}>
         <HeirloomConstellation />
       </group>
 
-      {/* Chapter VI Beats 1-2: SOLO 12-Point Military Campaign Medallion */}
       <group ref={medallionRigRef} visible={false}>
         <AllegoryMedallion />
       </group>
 
-      {/* Chapter VI Beats 3-5: SOLO Fluted Classical Isolation Colonnade on Woven Carpet Plinth */}
       <group ref={colonnadeRigRef} visible={false}>
         <AllegoryColonnade />
       </group>
 
-      {/* Chapter VII Beats 1-2: SOLO Antique Brass Colonial Astrolabe & Engraved Globe */}
       <group ref={astrolabeRigRef} visible={false}>
         <ColonialAstrolabe />
       </group>
 
-      {/* Chapter VII Beats 3-5 & Chapter IX Beats 1-2: SOLO Molecular-Jewelry DNA Double Helix */}
       <group ref={helixRigRef} visible={false}>
+        <pointLight ref={helixContrastLightRef} color="#FFAD4E" intensity={1.5} distance={6.0} />
         <HelixSculpture />
       </group>
 
-      {/* Chapter VIII Beats 1-3: SOLO Sculpted Brass Caesura Monolith Beams */}
       <group ref={caesuraRigRef} visible={false}>
         <CaesuraBeams />
       </group>
 
-      {/* Chapter IX Beats 3-5: SOLO Turned Brass & Optical Crystal Hourglass */}
       <group ref={hourglassRigRef} visible={false}>
         <EnjambedHourglass />
       </group>

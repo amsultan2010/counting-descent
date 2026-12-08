@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { smoothScroll } from "@/lib/scrollStore";
+import { sculptureWeights, smoothScroll } from "@/lib/scrollStore";
 
 const THREAD_COUNT = 10;
 const CURVE_POINTS = 14;
@@ -226,13 +226,8 @@ export default function DisentangleThreads() {
   }, [braidedBumpTex, materials, knotGeo, knotMat]);
 
   useFrame((state) => {
-    const s4 = smoothScroll.s4;
-    const s5 = smoothScroll.s5;
-
-    const fadeIn = THREE.MathUtils.smoothstep(s4, 0.44, 0.54);
-    const fadeOut =
-      1 - THREE.MathUtils.smoothstep(s4, 0.9, 0.99) - THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
-    const opacity = THREE.MathUtils.clamp(fadeIn * fadeOut, 0, 1);
+    const rifleWeight = sculptureWeights["ch4-rifle"];
+    const opacity = THREE.MathUtils.smoothstep(rifleWeight, 0.5, 0.92);
 
     const visible = opacity > 0.01;
     for (let i = 0; i < THREAD_COUNT; i++) {
@@ -252,8 +247,8 @@ export default function DisentangleThreads() {
       groupRef.current.rotation.x = Math.sin(t * 0.4) * 0.025;
     }
 
-    // Update pre-allocated TubeGeometry buffers in-place (zero allocations or GC churn during scroll)
-    const unwindProgress = THREE.MathUtils.smoothstep(s4, 0.56, 0.88);
+    // Tightly coiled on Technique 2 (beatPhase = 0), unwinding wide on Technique 3 ("disentangle", beatPhase = 1)
+    const unwindProgress = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1);
     const unwindStep = Math.round(unwindProgress * 80);
     if (unwindStep === lastUnwindStepRef.current) return;
     lastUnwindStepRef.current = unwindStep;

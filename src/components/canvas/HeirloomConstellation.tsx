@@ -299,10 +299,8 @@ export default function HeirloomConstellation() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const s5 = smoothScroll.s5;
-
-    // Smoothly swings open right as the solo Keepsake Locket arrives for Techniques 5 & 6
-    const openLid = THREE.MathUtils.smoothstep(s5, 0.46, 0.66);
+    // Smoothly swings open right as Techniques 5 & 6 arrive (driven directly by exact slide beatPhase)
+    const openLid = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1);
 
     if (locketGroupRef.current) {
       locketGroupRef.current.position.set(0.08, -0.04 + Math.sin(t * 0.52) * 0.035, 0);
@@ -318,7 +316,7 @@ export default function HeirloomConstellation() {
     }
 
     if (rakingLightRef.current) {
-      const sweep = Math.sin(t * 0.5 + s5 * Math.PI * 2);
+      const sweep = Math.sin(t * 0.55);
       rakingLightRef.current.position.set(sweep * 1.15, 0.45, 1.45);
     }
   });

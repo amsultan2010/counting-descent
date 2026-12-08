@@ -292,13 +292,12 @@ export default function AllegoryColonnade() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const s6 = smoothScroll.s6;
-    const stepForward = THREE.MathUtils.smoothstep(s6, 0.56, 0.85);
+    const stepForward = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1);
 
     if (colonnadeGroupRef.current) {
       colonnadeGroupRef.current.rotation.set(
-        0.16,
-        -0.32 + (s6 - 0.5) * 0.9 + Math.sin(t * 0.25) * 0.05,
+        0.16 + stepForward * 0.08,
+        -0.28 + stepForward * 0.36 + Math.sin(t * 0.25) * 0.05,
         0
       );
     }

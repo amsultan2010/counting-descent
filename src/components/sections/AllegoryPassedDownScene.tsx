@@ -65,6 +65,8 @@ export default function AllegoryPassedDownScene({ onOpenEvidence }: AllegoryPass
         stageClassName="ch7-stage"
         label='Core Idea II · "Passed Down" (3 Techniques)'
         heading="Where 'a lineage' tracks oppression in society and jobs, 'Passed Down' traces colonialism inside his own DNA."
+        openerSculpture="ch7-astrolabe"
+        openerPhase={0.15}
         techniques={[
           {
             number: 10,
@@ -76,6 +78,8 @@ export default function AllegoryPassedDownScene({ onOpenEvidence }: AllegoryPass
               </>
             ),
             takeaway: "Maps political history directly onto the speaker's own face.",
+            sculpture: "ch7-astrolabe",
+            beatPhase: 0.85,
           },
           {
             number: 11,
@@ -88,6 +92,8 @@ export default function AllegoryPassedDownScene({ onOpenEvidence }: AllegoryPass
               </>
             ),
             takeaway: "Uses genetics language to show colonial history is coded into who he is.",
+            sculpture: "ch7-helix",
+            beatPhase: 0.25,
           },
           {
             number: 12,
@@ -99,9 +105,13 @@ export default function AllegoryPassedDownScene({ onOpenEvidence }: AllegoryPass
               </>
             ),
             takeaway: "Contrasts skin tones so history appears visibly rising through his skin.",
+            sculpture: "ch7-helix",
+            beatPhase: 1.0,
           },
         ]}
         compareLine="Core Idea II takeaway: institutional betrayal in public life vs. colonial evidence staring back in the mirror."
+        compareSculpture="ch7-helix"
+        comparePhase={1.0}
         evidenceTopic="allegory"
         evidenceAriaLabel="Open Evidence Key: Core Idea 2, Systemic Racism and Colonialism in Society vs. Biology"
         onOpenEvidence={onOpenEvidence}

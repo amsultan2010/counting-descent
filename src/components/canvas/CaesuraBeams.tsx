@@ -239,10 +239,8 @@ export default function CaesuraBeams() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const s8 = smoothScroll.s8;
-
-    // Closed solid block on Opener + Technique 13 (s8 < 0.30); wide physical caesura voids open cleanly on Technique 14 (0.30..0.54)
-    const splitOpen = THREE.MathUtils.smoothstep(s8, 0.28, 0.52);
+    // Fused solid unbroken block on Opener + Technique 13 (beatPhase = 0); wide caesuras open smoothly on Technique 14 (beatPhase = 1)
+    const splitOpen = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1);
 
     if (rootGroupRef.current) {
       rootGroupRef.current.rotation.y = -0.28 + Math.sin(t * 0.3) * 0.05;

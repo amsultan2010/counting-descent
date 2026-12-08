@@ -328,25 +328,23 @@ export default function LineageSignetRings() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const s4 = smoothScroll.s4;
-    // Gently pull the third ring slightly higher as we approach the rifle handoff
-    const strain = THREE.MathUtils.smoothstep(s4, 0.28, 0.44);
+    const strain = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1) * 0.45;
 
     if (ring1Ref.current) {
       ring1Ref.current.position.set(-0.04, -0.58 + Math.sin(t * 0.55) * 0.025, 0);
-      ring1Ref.current.rotation.set(0.36, -0.25 + s4 * 1.4 + t * 0.14, 0.14);
+      ring1Ref.current.rotation.set(0.36, -0.25 + strain * 0.6 + t * 0.14, 0.14);
     }
     if (ring2Ref.current) {
       ring2Ref.current.position.set(0.05, 0.0 + Math.sin(t * 0.55 + 1.1) * 0.025, 0.04);
-      ring2Ref.current.rotation.set(0.26, 0.85 - s4 * 1.1 - t * 0.16, 0.82);
+      ring2Ref.current.rotation.set(0.26, 0.85 - strain * 0.5 - t * 0.16, 0.82);
     }
     if (ring3Ref.current) {
       ring3Ref.current.position.set(
-        -0.02 + strain * 0.16,
-        0.58 + strain * 0.24 + Math.sin(t * 0.55 + 2.2) * 0.025,
+        -0.02 + strain * 0.12,
+        0.58 + strain * 0.16 + Math.sin(t * 0.55 + 2.2) * 0.025,
         0.02
       );
-      ring3Ref.current.rotation.set(0.38 - strain * 0.14, -0.18 + s4 * 1.6 + t * 0.18, -0.14);
+      ring3Ref.current.rotation.set(0.38 - strain * 0.1, -0.18 + strain * 0.7 + t * 0.18, -0.14);
     }
   });
 
