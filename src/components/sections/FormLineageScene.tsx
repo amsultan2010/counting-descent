@@ -77,8 +77,11 @@ export default function FormLineageScene() {
                 {
                   borderRadius: 999,
                   padding: "6px 16px",
-                  "--lg-rim-shine": 0.72,
-                  "--lg-glass-dispersion": 1,
+                  "--lg-glass-bend": 1.5,
+                  "--lg-glass-depth": 0.5,
+                  "--lg-glass-zoom": 1.06,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-rim-shine": 1,
                 } as CSSProperties
               }
             >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { Button } from "glisse";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -74,7 +74,10 @@ export default function SynthesisOutroScene({
               Whether transmitted through a grandfather&apos;s patronymic and firearm or inscribed across a mother&apos;s cheeks and double-helix, Smith demonstrates that authentic selfhood requires interrogating the histories embedded within both society and the body.
             </p>
 
-            <div data-glisse-refraction="on" className="mt-12 flex flex-wrap items-center gap-4">
+            <div
+              className="mt-12 flex flex-wrap items-center gap-4"
+              style={{ "--lg-glass-dispersion": 0.45 } as CSSProperties}
+            >
               <Button variant="filled" size="lg" onClick={onOpenEvidenceKey}>
                 Open Evidence Key
               </Button>

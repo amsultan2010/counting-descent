@@ -6,12 +6,17 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { scrollStore, setActiveChapter } from "@/lib/scrollStore";
+import type { EvidenceTopicId } from "@/data/content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const DISENTANGLE_CHARS = "disentangle".split("");
 
-export default function ShameLineageScene() {
+interface ShameLineageSceneProps {
+  onOpenEvidence?: (topic: EvidenceTopicId) => void;
+}
+
+export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -78,8 +83,11 @@ export default function ShameLineageScene() {
                 {
                   borderRadius: 999,
                   padding: "6px 16px",
-                  "--lg-rim-shine": 0.72,
-                  "--lg-glass-dispersion": 1,
+                  "--lg-glass-bend": 1.5,
+                  "--lg-glass-depth": 0.5,
+                  "--lg-glass-zoom": 1.06,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-rim-shine": 1,
                 } as CSSProperties
               }
             >
@@ -102,21 +110,38 @@ export default function ShameLineageScene() {
 
             <Glass
               interactive
+              role="button"
+              tabIndex={0}
+              aria-label="Open Evidence Key: Inherited Shame and Familial Burden"
+              onClick={() => onOpenEvidence?.("shame")}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onOpenEvidence?.("shame");
+                }
+              }}
               style={
                 {
                   borderRadius: 20,
                   padding: "14px 22px",
-                  "--lg-glass": "rgb(255 244 226 / 0.085)",
-                  "--lg-blur": "10px",
-                  "--lg-glass-zoom": 1.04,
-                  "--lg-rim-shine": 0.68,
-                  "--lg-glass-dispersion": 1,
+                  "--lg-glass": "rgb(255 246 232 / 0.15)",
+                  "--lg-glass-bend": 1.55,
+                  "--lg-glass-depth": 0.42,
+                  "--lg-glass-zoom": 1.06,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-rim-shine": 1,
                 } as CSSProperties
               }
-              className="inline-block"
+              className="group inline-block cursor-pointer text-left"
             >
-              <p className="text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]">
-                &ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;
+              <p className="flex items-center gap-3 text-pretty font-serif font-normal text-lg sm:text-xl text-[#F3CE7A]">
+                <span>&ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;</span>
+                <span
+                  className="shrink-0 text-sm text-[#FF8A38]/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF8A38]"
+                  aria-hidden="true"
+                >
+                  ↗
+                </span>
               </p>
             </Glass>
 

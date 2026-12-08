@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { scrollStore } from "@/lib/scrollStore";
+import type { EvidenceTopicId } from "@/data/content";
 import HeroBookScene from "@/components/sections/HeroBookScene";
 import ThesisScene from "@/components/sections/ThesisScene";
 import PoemsAnatomyScene from "@/components/sections/PoemsAnatomyScene";
@@ -28,8 +29,23 @@ const Stage = dynamic(() => import("@/components/canvas/Stage"), {
 
 export default function HomePage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [evidenceTopic, setEvidenceTopic] = useState<EvidenceTopicId | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+
+  const openEvidenceTopic = useCallback((topic: EvidenceTopicId | null) => {
+    setEvidenceTopic(topic);
+    setDrawerOpen(true);
+  }, []);
+
+  const handleToggleEvidenceKey = useCallback(() => {
+    setDrawerOpen((prev) => {
+      if (!prev) {
+        setEvidenceTopic(null);
+      }
+      return !prev;
+    });
+  }, []);
 
   useEffect(() => {
     // Silky, responsive gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
@@ -158,7 +174,7 @@ export default function HomePage() {
 
       <TopGlassToolbar
         evidenceOpen={drawerOpen}
-        onToggleEvidenceKey={() => setDrawerOpen((prev) => !prev)}
+        onToggleEvidenceKey={handleToggleEvidenceKey}
         onSelectChapter={scrollToSection}
       />
 
@@ -166,7 +182,13 @@ export default function HomePage() {
 
       <EvidenceKeyDrawer
         open={drawerOpen}
-        onOpenChange={setDrawerOpen}
+        onOpenChange={(nextOpen) => {
+          setDrawerOpen(nextOpen);
+          if (!nextOpen) {
+            setEvidenceTopic(null);
+          }
+        }}
+        focusTopic={evidenceTopic}
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
@@ -174,14 +196,14 @@ export default function HomePage() {
         <HeroBookScene />
         <ThesisScene />
         <PoemsAnatomyScene />
-        <ShameLineageScene />
-        <ShamePassedDownScene />
-        <AllegoryLineageScene />
-        <AllegoryPassedDownScene />
+        <ShameLineageScene onOpenEvidence={openEvidenceTopic} />
+        <ShamePassedDownScene onOpenEvidence={openEvidenceTopic} />
+        <AllegoryLineageScene onOpenEvidence={openEvidenceTopic} />
+        <AllegoryPassedDownScene onOpenEvidence={openEvidenceTopic} />
         <FormLineageScene />
-        <FormPassedDownScene />
+        <FormPassedDownScene onOpenEvidence={openEvidenceTopic} />
         <SynthesisOutroScene
-          onOpenEvidenceKey={() => setDrawerOpen(true)}
+          onOpenEvidenceKey={() => openEvidenceTopic("synthesis")}
           onReturnToTop={scrollToTop}
         />
       </main>
