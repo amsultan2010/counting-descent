@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { scrollStore } from "@/lib/scrollStore";
+import type { EvidenceTopicId } from "@/data/content";
 import HeroBookScene from "@/components/sections/HeroBookScene";
 import ThesisScene from "@/components/sections/ThesisScene";
 import PoemsAnatomyScene from "@/components/sections/PoemsAnatomyScene";
@@ -28,8 +29,23 @@ const Stage = dynamic(() => import("@/components/canvas/Stage"), {
 
 export default function HomePage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [evidenceTopic, setEvidenceTopic] = useState<EvidenceTopicId | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+
+  const openEvidenceTopic = useCallback((topic: EvidenceTopicId | null) => {
+    setEvidenceTopic(topic);
+    setDrawerOpen(true);
+  }, []);
+
+  const handleToggleEvidenceKey = useCallback(() => {
+    setDrawerOpen((prev) => {
+      if (!prev) {
+        setEvidenceTopic(null);
+      }
+      return !prev;
+    });
+  }, []);
 
   useEffect(() => {
     // Silky, responsive gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
@@ -41,9 +57,32 @@ export default function HomePage() {
     });
     lenisRef.current = lenis;
 
+    let scrollIdleTimer: number | null = null;
+    const rootEl = document.documentElement;
+
+    const markScrolling = () => {
+      if (!rootEl.classList.contains("is-scrolling")) {
+        rootEl.classList.add("is-scrolling");
+      }
+      if (scrollIdleTimer !== null) {
+        window.clearTimeout(scrollIdleTimer);
+      }
+      scrollIdleTimer = window.setTimeout(() => {
+        rootEl.classList.remove("is-scrolling");
+        scrollIdleTimer = null;
+      }, 180);
+    };
+
+    // Switch to GPU fast path synchronously before the first scroll paint
+    window.addEventListener("wheel", markScrolling, { passive: true });
+    window.addEventListener("touchmove", markScrolling, { passive: true });
+
     lenis.on("scroll", (e: Lenis) => {
       scrollStore.globalProgress = e.progress;
       scrollStore.scrollVelocity = e.velocity;
+      if (Math.abs(e.velocity) > 0.04) {
+        markScrolling();
+      }
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${e.progress})`;
       }
@@ -63,6 +102,12 @@ export default function HomePage() {
     }
 
     return () => {
+      window.removeEventListener("wheel", markScrolling);
+      window.removeEventListener("touchmove", markScrolling);
+      if (scrollIdleTimer !== null) {
+        window.clearTimeout(scrollIdleTimer);
+      }
+      rootEl.classList.remove("is-scrolling");
       gsap.ticker.remove(onTick);
       lenis.destroy();
       lenisRef.current = null;
@@ -135,7 +180,7 @@ export default function HomePage() {
 
       <TopGlassToolbar
         evidenceOpen={drawerOpen}
-        onToggleEvidenceKey={() => setDrawerOpen((prev) => !prev)}
+        onToggleEvidenceKey={handleToggleEvidenceKey}
         onSelectChapter={scrollToSection}
       />
 
@@ -143,22 +188,28 @@ export default function HomePage() {
 
       <EvidenceKeyDrawer
         open={drawerOpen}
-        onOpenChange={setDrawerOpen}
+        onOpenChange={(nextOpen) => {
+          setDrawerOpen(nextOpen);
+          if (!nextOpen) {
+            setEvidenceTopic(null);
+          }
+        }}
+        focusTopic={evidenceTopic}
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
-      <main data-glisse-refraction="off" className="no-print relative z-10">
+      <main className="no-print relative z-10">
         <HeroBookScene />
         <ThesisScene />
         <PoemsAnatomyScene />
-        <ShameLineageScene />
-        <ShamePassedDownScene />
-        <AllegoryLineageScene />
-        <AllegoryPassedDownScene />
+        <ShameLineageScene onOpenEvidence={openEvidenceTopic} />
+        <ShamePassedDownScene onOpenEvidence={openEvidenceTopic} />
+        <AllegoryLineageScene onOpenEvidence={openEvidenceTopic} />
+        <AllegoryPassedDownScene onOpenEvidence={openEvidenceTopic} />
         <FormLineageScene />
-        <FormPassedDownScene />
+        <FormPassedDownScene onOpenEvidence={openEvidenceTopic} />
         <SynthesisOutroScene
-          onOpenEvidenceKey={() => setDrawerOpen(true)}
+          onOpenEvidenceKey={() => openEvidenceTopic("synthesis")}
           onReturnToTop={scrollToTop}
         />
       </main>

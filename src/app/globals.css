@@ -5,23 +5,56 @@
   --font-sans: var(--font-playfair), Georgia, serif;
 }
 
-:root {
+:root,
+[data-theme="dark"] {
   --lg-fill: #e06b20;
   --lg-foreground: #faf6ee;
-  --lg-glass: rgb(255 245 232 / 0.1);
-  --lg-blur: 8px;
-  --lg-glass-bend: 0.88;
-  --lg-glass-dispersion: 1;
-  --lg-rim-shine: 0.62;
-  --lg-corner-shape: squircle;
+  --lg-glass: rgb(255 248 238 / 0.18);
+  --lg-glass-clear: rgb(255 248 238 / 0.16);
+  --lg-field-glass: rgb(255 248 238 / 0.18);
+  --lg-glass-active: rgb(255 248 238 / 0.30);
+  --lg-blur: 5px;
+  --lg-glass-bend: 1.45;
+  --lg-glass-dispersion: 0;
+  --lg-rim-shine: 1;
+  --lg-corner-shape: superellipse(1.6);
 }
 
-/* Keep the Evidence Key Modal luminous and translucent over the 3D stage via documented --lg-* tokens */
+/* 60% corner smoothing across all rounded utility elements */
+[class*="rounded-"] {
+  corner-shape: superellipse(1.6);
+}
+
+/* Medium concentric corner radii matching Apple 60%-smoothed glass geometry */
+.lg-toolbar-group.lg-glass,
+.lg-button,
+.lg-segmented {
+  border-radius: 12px;
+}
+
+.lg-toolbar-item,
+.lg-segmented .lg-tab,
+.lg-segmented .lg-tab-bar-thumb {
+  border-radius: 9px;
+}
+
+.lg-menu-surface {
+  border-radius: 16px;
+}
+
+/* Scroll-active GPU fast path: skip Chromium's 17-primitive SVG displacement graph while moving,
+   then restore live optical refraction 140ms after scroll settles */
+html.is-scrolling .lg-glass {
+  -webkit-backdrop-filter: blur(var(--lg-blur, 5px)) var(--lg-finish, saturate(1.5)) !important;
+  backdrop-filter: blur(var(--lg-blur, 5px)) var(--lg-finish, saturate(1.5)) !important;
+}
+
+/* Keep the Evidence Key Modal luminous and legible over the 3D stage via documented --lg-* tokens */
 .evidence-modal .lg-modal-card {
-  --lg-glass: rgb(22 18 15 / 0.52);
-  --lg-blur: 18px;
-  --lg-rim-shine: 0.58;
-  --lg-glass-dispersion: 0.9;
+  border-radius: 20px;
+  --lg-glass: rgb(20 16 14 / 0.56);
+  --lg-blur: 14px;
+  --lg-rim-shine: 0.92;
 }
 
 html,
@@ -36,17 +69,6 @@ body {
 /* Ultra-subtle optical readability hint (never a heavy dark block halo) */
 .text-scrim {
   text-shadow: 0 1px 4px rgba(5, 5, 5, 0.28);
-}
-
-/* Tactile projected-cinema film grain overlay (2% opacity) */
-.film-grain-overlay {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  opacity: 0.02;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  background-repeat: repeat;
 }
 
 /* Hidden on screen, visible only in 1-page PDF print export */
@@ -70,7 +92,6 @@ body {
   }
 
   .no-print,
-  .film-grain-overlay,
   canvas {
     display: none !important;
   }

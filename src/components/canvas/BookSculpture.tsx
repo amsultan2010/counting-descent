@@ -810,6 +810,9 @@ export default function BookSculpture() {
   const sheet3Ref = useRef<THREE.Group>(null);
 
   const lastBendKeyRef = useRef<string>("");
+  const pointerRef = useRef({ x: 0, y: 0, active: false });
+  const hoverOffsetRef = useRef({ x: 0, y: 0, rx: 0, ry: 0, rz: 0, sc: 0 });
+  const projVec = useMemo(() => new THREE.Vector3(), []);
 
   const coverTex = useLoader(THREE.TextureLoader, "/images/counting-descent-cover.jpg");
 
@@ -1066,7 +1069,27 @@ export default function BookSculpture() {
     };
   }, [textures, geometries, materials]);
 
-  useFrame((state) => {
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      if (window.innerWidth === 0 || window.innerHeight === 0) return;
+      pointerRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
+      pointerRef.current.active = true;
+    };
+    const onPointerLeave = () => {
+      pointerRef.current.active = false;
+    };
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("blur", onPointerLeave);
+    return () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("blur", onPointerLeave);
+    };
+  }, []);
+
+  useFrame((state, delta) => {
     const group = rootRef.current;
     if (!group) return;
 
@@ -1100,6 +1123,9 @@ export default function BookSculpture() {
     let rz = 0.02;
     let sc = 0.94;
 
+    const dt = Math.min(delta, 0.05);
+    const hover = hoverOffsetRef.current;
+
     if (return10 > 0.01 && exited >= 0.98) {
       px = THREE.MathUtils.lerp(2.4, 0.22, return10);
       py = THREE.MathUtils.lerp(-1.5, -0.04, return10) + Math.sin(t * 0.45) * 0.03;
@@ -1108,7 +1134,58 @@ export default function BookSculpture() {
       ry = -0.44 + Math.sin(t * 0.22) * 0.06;
       rz = -0.02;
       sc = THREE.MathUtils.lerp(0.62, 0.84, return10);
+
+      // Subtle interactive mouse-hover tilt, rotation, and magnetic float on the closing book
+      let targetX = 0;
+      let targetY = 0;
+      let targetRx = 0;
+      let targetRy = 0;
+      let targetRz = 0;
+      let targetSc = 0;
+
+      if (return10 > 0.25 && pointerRef.current.active) {
+        const halfW = width * sc * 0.5;
+        projVec.set(px + Math.cos(ry) * halfW, py, pz - Math.sin(ry) * halfW);
+        projVec.project(state.camera);
+
+        const dx = pointerRef.current.x - projVec.x;
+        const dy = pointerRef.current.y - projVec.y;
+        const hitW = 0.34;
+        const hitH = 0.54;
+
+        if (Math.abs(dx) < hitW && Math.abs(dy) < hitH) {
+          const nx = THREE.MathUtils.clamp(dx / hitW, -1, 1);
+          const ny = THREE.MathUtils.clamp(dy / hitH, -1, 1);
+          const strength = THREE.MathUtils.smoothstep(return10, 0.25, 0.65);
+          targetX = nx * 0.16 * strength;
+          targetY = ny * 0.11 * strength;
+          targetRy = nx * 0.34 * strength;
+          targetRx = -ny * 0.2 * strength;
+          targetRz = -nx * 0.045 * strength;
+          targetSc = 0.028 * strength;
+        }
+      }
+
+      hover.x = THREE.MathUtils.damp(hover.x, targetX, 6.0, dt);
+      hover.y = THREE.MathUtils.damp(hover.y, targetY, 6.0, dt);
+      hover.rx = THREE.MathUtils.damp(hover.rx, targetRx, 6.0, dt);
+      hover.ry = THREE.MathUtils.damp(hover.ry, targetRy, 6.0, dt);
+      hover.rz = THREE.MathUtils.damp(hover.rz, targetRz, 6.0, dt);
+      hover.sc = THREE.MathUtils.damp(hover.sc, targetSc, 6.0, dt);
+
+      px += hover.x;
+      py += hover.y;
+      rx += hover.rx;
+      ry += hover.ry;
+      rz += hover.rz;
+      sc += hover.sc;
     } else {
+      hover.x = THREE.MathUtils.damp(hover.x, 0, 8.0, dt);
+      hover.y = THREE.MathUtils.damp(hover.y, 0, 8.0, dt);
+      hover.rx = THREE.MathUtils.damp(hover.rx, 0, 8.0, dt);
+      hover.ry = THREE.MathUtils.damp(hover.ry, 0, 8.0, dt);
+      hover.rz = THREE.MathUtils.damp(hover.rz, 0, 8.0, dt);
+      hover.sc = THREE.MathUtils.damp(hover.sc, 0, 8.0, dt);
       const spinPhase = THREE.MathUtils.smoothstep(uBook, 0.0, 0.68);
       const divePhase = THREE.MathUtils.smoothstep(uBook, 0.42, 0.94);
       const poemZoom = THREE.MathUtils.smoothstep(uBook, 2.02, 2.34) * (1 - closePhase);
@@ -1186,8 +1263,8 @@ export default function BookSculpture() {
     const flip2Raw = THREE.MathUtils.smoothstep(uBook, 1.42, 1.96) * (1 - closePhase);
     const flip2 = flip2Raw * flip2Raw * (3 - 2 * flip2Raw);
 
-    // Only recompute page vertex bending & normals when scroll state actually changes (eliminates 60fps stutter!)
-    const bendKey = `${Math.round(openAmount * 200)}_${Math.round(flip1 * 200)}_${Math.round(flip2 * 200)}`;
+    // Only recompute page vertex bending & normals when scroll state actually changes
+    const bendKey = `${Math.round(openAmount * 90)}_${Math.round(flip1 * 90)}_${Math.round(flip2 * 90)}`;
     const needsBend = bendKey !== lastBendKeyRef.current;
     if (needsBend) {
       lastBendKeyRef.current = bendKey;

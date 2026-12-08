@@ -268,10 +268,9 @@ export default function Stage() {
       className="fixed inset-0 z-0 pointer-events-none"
       style={{
         background: [
-          "radial-gradient(ellipse 42% 38% at 88% 12%, rgba(232, 106, 23, 0.16) 0%, rgba(232, 106, 23, 0) 70%)",
-          "radial-gradient(ellipse 46% 42% at 14% 78%, rgba(212, 168, 83, 0.14) 0%, rgba(212, 168, 83, 0) 72%)",
-          "radial-gradient(ellipse 38% 48% at 92% 62%, rgba(243, 206, 122, 0.12) 0%, rgba(243, 206, 122, 0) 68%)",
-          "radial-gradient(ellipse 68% 62% at 50% 48%, #120D0A 0%, #060504 74%)",
+          "radial-gradient(ellipse 26% 24% at 92% 8%, rgba(232, 106, 23, 0.08) 0%, rgba(232, 106, 23, 0) 68%)",
+          "radial-gradient(ellipse 28% 24% at 10% 88%, rgba(212, 168, 83, 0.06) 0%, rgba(212, 168, 83, 0) 66%)",
+          "#050505",
         ].join(", "),
       }}
       aria-hidden="true"

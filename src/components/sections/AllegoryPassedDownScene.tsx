@@ -6,10 +6,15 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { scrollStore, setActiveChapter } from "@/lib/scrollStore";
+import type { EvidenceTopicId } from "@/data/content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export default function AllegoryPassedDownScene() {
+interface AllegoryPassedDownSceneProps {
+  onOpenEvidence?: (topic: EvidenceTopicId) => void;
+}
+
+export default function AllegoryPassedDownScene({ onOpenEvidence }: AllegoryPassedDownSceneProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -69,10 +74,13 @@ export default function AllegoryPassedDownScene() {
               className="inline-block"
               style={
                 {
-                  borderRadius: 999,
+                  borderRadius: 14,
                   padding: "6px 16px",
-                  "--lg-rim-shine": 0.72,
-                  "--lg-glass-dispersion": 1,
+                  "--lg-glass-bend": 1.5,
+                  "--lg-glass-depth": 0.5,
+                  "--lg-glass-zoom": 1.06,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-rim-shine": 1,
                 } as CSSProperties
               }
             >
@@ -99,21 +107,40 @@ export default function AllegoryPassedDownScene() {
 
             <Glass
               interactive
+              role="button"
+              tabIndex={0}
+              aria-label="Open Evidence Key: Political Allegory vs. Corporeal Colonialism"
+              onClick={() => onOpenEvidence?.("allegory")}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onOpenEvidence?.("allegory");
+                }
+              }}
               style={
                 {
-                  borderRadius: 24,
+                  borderRadius: 20,
                   padding: "20px 24px",
-                  "--lg-glass": "rgb(255 244 226 / 0.085)",
-                  "--lg-blur": "10px",
-                  "--lg-glass-zoom": 1.04,
-                  "--lg-rim-shine": 0.68,
-                  "--lg-glass-dispersion": 1,
+                  "--lg-glass": "rgb(255 246 232 / 0.15)",
+                  "--lg-glass-bend": 1.55,
+                  "--lg-glass-depth": 0.42,
+                  "--lg-glass-zoom": 1.06,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-rim-shine": 1,
                 } as CSSProperties
               }
-              className="ch7-compare w-full"
+              className="ch7-compare group w-full cursor-pointer text-right"
             >
-              <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
-                Paired together, civic betrayal in public life and colonial history encoded in the mirror reveal how racism governs both social status and self-perception.
+              <p className="flex items-start justify-end gap-3 text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
+                <span
+                  className="mt-1 shrink-0 text-sm text-[#FF8A38]/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF8A38]"
+                  aria-hidden="true"
+                >
+                  ↗
+                </span>
+                <span>
+                  Paired together, civic betrayal in public life and colonial history encoded in the mirror reveal how racism governs both social status and self-perception.
+                </span>
               </p>
             </Glass>
           </div>

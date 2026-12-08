@@ -100,12 +100,55 @@ function buildThreadPoints(
   }
 }
 
+const RADIAL_COS = Array.from({ length: RADIAL_SEGMENTS + 1 }, (_, j) =>
+  -Math.cos((j / RADIAL_SEGMENTS) * Math.PI * 2)
+);
+const RADIAL_SIN = Array.from({ length: RADIAL_SEGMENTS + 1 }, (_, j) =>
+  Math.sin((j / RADIAL_SEGMENTS) * Math.PI * 2)
+);
+
+function updateTubeGeometryInPlace(
+  geometry: THREE.BufferGeometry,
+  curve: THREE.CatmullRomCurve3,
+  radius: number,
+  pointScratch: THREE.Vector3
+) {
+  const frames = curve.computeFrenetFrames(TUBULAR_SEGMENTS, false);
+  const posAttr = geometry.getAttribute("position") as THREE.BufferAttribute;
+  const normAttr = geometry.getAttribute("normal") as THREE.BufferAttribute;
+
+  let vIdx = 0;
+  for (let i = 0; i <= TUBULAR_SEGMENTS; i++) {
+    curve.getPointAt(i / TUBULAR_SEGMENTS, pointScratch);
+    const N = frames.normals[i];
+    const B = frames.binormals[i];
+    for (let j = 0; j <= RADIAL_SEGMENTS; j++) {
+      const cos = RADIAL_COS[j];
+      const sin = RADIAL_SIN[j];
+      const nx = cos * N.x + sin * B.x;
+      const ny = cos * N.y + sin * B.y;
+      const nz = cos * N.z + sin * B.z;
+      normAttr.setXYZ(vIdx, nx, ny, nz);
+      posAttr.setXYZ(
+        vIdx,
+        pointScratch.x + radius * nx,
+        pointScratch.y + radius * ny,
+        pointScratch.z + radius * nz
+      );
+      vIdx++;
+    }
+  }
+  posAttr.needsUpdate = true;
+  normAttr.needsUpdate = true;
+}
+
 export default function DisentangleThreads() {
   const groupRef = useRef<THREE.Group>(null);
   const meshRefs = useRef<(THREE.Mesh | null)[]>([]);
   const knotsRef = useRef<THREE.InstancedMesh>(null);
   const lastUnwindStepRef = useRef(-1);
   const dummy = useMemo(() => new THREE.Object3D(), []);
+  const pointScratch = useMemo(() => new THREE.Vector3(), []);
 
   const { braidedBumpTex, materials, knotGeo, knotMat, pointBuffers, curves, initialGeometries } =
     useMemo(() => {
@@ -209,7 +252,7 @@ export default function DisentangleThreads() {
       groupRef.current.rotation.x = Math.sin(t * 0.4) * 0.025;
     }
 
-    // Only rebuild TubeGeometry when scroll unwind actually changes (zero idle GC churn)
+    // Update pre-allocated TubeGeometry buffers in-place (zero allocations or GC churn during scroll)
     const unwindProgress = THREE.MathUtils.smoothstep(s4, 0.14, 0.82);
     const unwindStep = Math.round(unwindProgress * 80);
     if (unwindStep === lastUnwindStepRef.current) return;
@@ -220,21 +263,19 @@ export default function DisentangleThreads() {
       const mesh = meshRefs.current[i];
       if (!mesh) continue;
       buildThreadPoints(THREAD_CONFIGS[i], unwindProgress, 0, pointBuffers[i]);
-      const nextGeo = new THREE.TubeGeometry(
+      curves[i].updateArcLengths();
+      updateTubeGeometryInPlace(
+        mesh.geometry,
         curves[i],
-        TUBULAR_SEGMENTS,
         THREAD_CONFIGS[i].thickness,
-        RADIAL_SEGMENTS,
-        false
+        pointScratch
       );
-      mesh.geometry.dispose();
-      mesh.geometry = nextGeo;
 
       if (knotsRef.current) {
         for (let b = 0; b < BEAD_PER_THREAD; b++) {
           const u = THREE.MathUtils.clamp(0.2 + b * 0.3 + unwindProgress * 0.08, 0.08, 0.92);
-          const pos = curves[i].getPoint(u);
-          dummy.position.copy(pos);
+          curves[i].getPoint(u, pointScratch);
+          dummy.position.copy(pointScratch);
           dummy.rotation.set(b * 0.6 + unwindProgress * 1.4, i * 0.4 + unwindProgress, 0);
           dummy.scale.setScalar(0.85 + (b % 2) * 0.3);
           dummy.updateMatrix();

@@ -110,9 +110,10 @@ export default function TopGlassToolbar({
 
   return (
     <>
-      {/* Translucent crystal live-chapter pill in top-left */}
+      {/* Luminous warm-crystal live-chapter pill in top-left */}
       <div className="no-print fixed left-5 top-5 z-40 hidden sm:block sm:left-8 sm:top-6">
         <Glass
+          variant="clear"
           interactive
           role="button"
           tabIndex={0}
@@ -131,14 +132,13 @@ export default function TopGlassToolbar({
           className="cursor-pointer select-none"
           style={
             {
-              borderRadius: 999,
+              borderRadius: 12,
               padding: "7px 16px",
-              "--lg-glass": "rgb(20 16 13 / 0.28)",
-              "--lg-blur": "10px",
-              "--lg-glass-zoom": 1.05,
-              "--lg-glass-depth": 0.45,
-              "--lg-rim-shine": 0.72,
-              "--lg-glass-dispersion": 1,
+              "--lg-glass-bend": 1.55,
+              "--lg-glass-depth": 0.6,
+              "--lg-glass-zoom": 1.08,
+              "--lg-glass-dispersion": 0.45,
+              "--lg-rim-shine": 1,
             } as CSSProperties
           }
         >
@@ -153,6 +153,7 @@ export default function TopGlassToolbar({
       <div className="no-print fixed right-5 top-5 z-40 sm:right-8 sm:top-6">
         <Toolbar
           aria-label="Presentation controls"
+          style={{ "--lg-glass-dispersion": 0.4 } as CSSProperties}
           items={[
             [
               {

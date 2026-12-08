@@ -6,10 +6,15 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { scrollStore, setActiveChapter } from "@/lib/scrollStore";
+import type { EvidenceTopicId } from "@/data/content";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-export default function ShamePassedDownScene() {
+interface ShamePassedDownSceneProps {
+  onOpenEvidence?: (topic: EvidenceTopicId) => void;
+}
+
+export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDownSceneProps) {
   const sectionRef = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -75,10 +80,13 @@ export default function ShamePassedDownScene() {
               className="inline-block"
               style={
                 {
-                  borderRadius: 999,
+                  borderRadius: 14,
                   padding: "6px 16px",
-                  "--lg-rim-shine": 0.72,
-                  "--lg-glass-dispersion": 1,
+                  "--lg-glass-bend": 1.5,
+                  "--lg-glass-depth": 0.5,
+                  "--lg-glass-zoom": 1.06,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-rim-shine": 1,
                 } as CSSProperties
               }
             >
@@ -101,21 +109,40 @@ export default function ShamePassedDownScene() {
 
             <Glass
               interactive
+              role="button"
+              tabIndex={0}
+              aria-label="Open Evidence Key: Inherited Shame and Familial Burden"
+              onClick={() => onOpenEvidence?.("shame")}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onOpenEvidence?.("shame");
+                }
+              }}
               style={
                 {
-                  borderRadius: 24,
+                  borderRadius: 20,
                   padding: "20px 24px",
-                  "--lg-glass": "rgb(255 244 226 / 0.085)",
-                  "--lg-blur": "10px",
-                  "--lg-glass-zoom": 1.04,
-                  "--lg-rim-shine": 0.68,
-                  "--lg-glass-dispersion": 1,
+                  "--lg-glass": "rgb(255 246 232 / 0.15)",
+                  "--lg-glass-bend": 1.55,
+                  "--lg-glass-depth": 0.42,
+                  "--lg-glass-zoom": 1.06,
+                  "--lg-glass-dispersion": 0.45,
+                  "--lg-rim-shine": 1,
                 } as CSSProperties
               }
-              className="ch5-compare w-full"
+              className="ch5-compare group w-full cursor-pointer text-right"
             >
-              <p className="text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
-                Where &ldquo;a lineage&rdquo; externalizes family shame as a weapon to unknot, &ldquo;Passed Down&rdquo; renders it an intimate maternal bequest that cannot be refused.
+              <p className="flex items-start justify-end gap-3 text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
+                <span
+                  className="mt-1 shrink-0 text-sm text-[#FF8A38]/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF8A38]"
+                  aria-hidden="true"
+                >
+                  ↗
+                </span>
+                <span>
+                  Where &ldquo;a lineage&rdquo; externalizes family shame as a weapon to unknot, &ldquo;Passed Down&rdquo; renders it an intimate maternal bequest that cannot be refused.
+                </span>
               </p>
             </Glass>
           </div>
