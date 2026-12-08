@@ -115,12 +115,12 @@ function SceneChoreography() {
           );
         } else {
           // Chapter VIII Beats 4-5: Solo Rifle resting calmly on its Obsidian Pedestal
-          const rx = THREE.MathUtils.lerp(3.2, 1.34, rifle8In) + rifle8Out * 2.4;
+          const rx = THREE.MathUtils.lerp(3.2, 1.32, rifle8In) + rifle8Out * 2.4;
           const ry = THREE.MathUtils.lerp(0.42, -0.05, rifle8In);
           rifleRigRef.current.position.set(rx, ry, 0.0);
-          rifleRigRef.current.rotation.set(0.14, -0.36, 0.0);
+          rifleRigRef.current.rotation.set(0.14, -0.62, 0.0);
           rifleRigRef.current.scale.setScalar(
-            THREE.MathUtils.lerp(0.52, 0.6, rifle8In) * (1 - rifle8Out * 0.35)
+            THREE.MathUtils.lerp(0.42, 0.48, rifle8In) * (1 - rifle8Out * 0.35)
           );
         }
       }
@@ -129,12 +129,12 @@ function SceneChoreography() {
     if (pedestalRigRef.current) {
       pedestalRigRef.current.visible = rifle8Vis > 0.005;
       if (pedestalRigRef.current.visible) {
-        const px = THREE.MathUtils.lerp(3.2, 1.34, rifle8In) + rifle8Out * 2.4;
-        const py = THREE.MathUtils.lerp(-1.4, -0.18, rifle8In);
+        const px = THREE.MathUtils.lerp(3.2, 1.32, rifle8In) + rifle8Out * 2.4;
+        const py = THREE.MathUtils.lerp(-1.4, -0.15, rifle8In);
         pedestalRigRef.current.position.set(px, py, 0.0);
-        pedestalRigRef.current.rotation.set(0.14, -0.36, 0.0);
+        pedestalRigRef.current.rotation.set(0.14, -0.62, 0.0);
         pedestalRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.52, 0.6, rifle8In) * (1 - rifle8Out * 0.35)
+          THREE.MathUtils.lerp(0.42, 0.48, rifle8In) * (1 - rifle8Out * 0.35)
         );
       }
     }
