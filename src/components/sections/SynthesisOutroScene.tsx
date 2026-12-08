@@ -71,7 +71,7 @@ export default function SynthesisOutroScene({
             </h2>
 
             <p className="mt-8 max-w-2xl text-pretty font-serif font-normal text-[clamp(1.35rem,2vw,1.95rem)] leading-[1.54] text-[#FAF6EE]/92">
-              Whether it arrives through a grandfather&apos;s patronymic and rifle or across a mother&apos;s cheeks and double-helix, Smith shows that understanding who you are means confronting the history built into both society and your own body.
+              Comparing both poems across family shame, systemic oppression, and poetic form shows history working from two sides at once: outside through a grandfather&apos;s name and gun, and inside through a mother&apos;s freckles and DNA.
             </p>
 
             <div
