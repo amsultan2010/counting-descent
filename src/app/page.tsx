@@ -132,9 +132,9 @@ export default function HomePage() {
     const landingFractions: Record<string, number> = {
       "chapter-hero": 0,
       "chapter-thesis": 0.22,
-      "chapter-poems": 0.08,
-      "chapter-shame-lineage": 0.04,
-      "chapter-shame-passed": 0.04,
+      "chapter-poems": 0.14,
+      "chapter-shame-lineage": 0.06,
+      "chapter-shame-passed": 0.06,
       "chapter-allegory-lineage": 0.04,
       "chapter-allegory-passed": 0.05,
       "chapter-form-lineage": 0.05,

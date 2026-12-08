@@ -49,7 +49,7 @@ export default function PoemsAnatomyScene() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1620px] px-6 py-28 sm:px-12 sm:pr-20 lg:px-16 lg:py-36 lg:pr-24">
+      <div className="relative z-10 mx-auto w-full max-w-[1620px] px-6 py-20 sm:px-12 sm:pr-20 lg:px-16 lg:py-24 lg:pr-24">
         <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-[1.28fr_1fr] lg:gap-0">
           {/* Left column: "a lineage" (p. 24) */}
           <article className="lg:border-r lg:border-[#F3CE7A]/25 lg:pr-12">
@@ -59,9 +59,9 @@ export default function PoemsAnatomyScene() {
               </h2>
               <span className="font-serif text-base sm:text-lg text-[#F3CE7A]/85">p. 24</span>
             </header>
-            <div className="mb-9 h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
+            <div className="mb-7 h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 
-            <div className="space-y-4 sm:space-y-5 font-serif text-[clamp(1.12rem,1.38vw,1.56rem)] font-normal leading-[1.58] text-[#FAF6EE]">
+            <div className="space-y-3.5 sm:space-y-4 font-serif text-[clamp(1.12rem,1.38vw,1.56rem)] font-normal leading-[1.54] text-[#FAF6EE]">
               {A_LINEAGE_LINES.map((line, i) => (
                 <p key={i} className="xl:whitespace-nowrap">
                   {line.segments.map((seg, j) => (
@@ -96,9 +96,9 @@ export default function PoemsAnatomyScene() {
               </h2>
               <span className="font-serif text-base sm:text-lg text-[#F3CE7A]/85">p. 36</span>
             </header>
-            <div className="mb-9 h-[1px] w-16 bg-[#F3CE7A]" aria-hidden="true" />
+            <div className="mb-7 h-[1px] w-16 bg-[#F3CE7A]" aria-hidden="true" />
 
-            <div className="space-y-7 sm:space-y-8 font-serif text-[clamp(1.24rem,1.55vw,1.76rem)] font-normal leading-[1.48] text-[#FAF6EE]">
+            <div className="space-y-5 sm:space-y-6 font-serif text-[clamp(1.24rem,1.52vw,1.72rem)] font-normal leading-[1.44] text-[#FAF6EE]">
               {PASSED_DOWN_COUPLETS.map((couplet, i) => (
                 <div key={i} className="space-y-1">
                   {couplet.lines.map((line, j) => (
