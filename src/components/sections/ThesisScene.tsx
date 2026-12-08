@@ -43,12 +43,13 @@ export default function ThesisScene() {
       <div className="sr-only">
         <h2>Overarching Comparative Thesis</h2>
         <p>
-          Both poems confront histories the speaker never chose, with one carried through external
-          lineage (a name, a war, a gun) and the other written into biology itself (skin, freckles,
-          DNA).
+          Both poems confront histories the speaker never chose. In &ldquo;a lineage&rdquo;,
+          inheritance stays external and political through a family name, a war, and a gun. In
+          &ldquo;Passed Down&rdquo;, that same history becomes corporeal, written directly into
+          skin, freckles, and DNA.
         </p>
         <p>a lineage (p. 24): External, political, active struggle.</p>
-        <p>Passed Down (p. 36): Internal, bodily, quiet permanence.</p>
+        <p>Passed Down (p. 36): Internal, corporeal, quiet permanence.</p>
       </div>
     </section>
   );

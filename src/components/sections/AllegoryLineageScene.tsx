@@ -66,7 +66,7 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
         <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center">
           <div className="ch6-hook absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
             <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,4vw,4.1rem)] text-[#FFFFFF]">
-              Systemic racial oppression inscribes itself across both civic institutions and human biology.
+              Systemic racism leaves its mark on both public institutions and the human body.
             </h2>
           </div>
 
@@ -104,7 +104,7 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              By juxtaposing military sacrifice abroad with segregated domestic labor at home, Smith builds a political allegory exposing a nation that exploits Black citizens as instruments while withholding reciprocity.
+              Smith sets up a sharp juxtaposition between the grandfather fighting &ldquo;a war for his country against a place he couldn&apos;t pronounce&rdquo; and coming straight home to clean &ldquo;carpets for white folks&rdquo;. That contrast works as a political allegory for a nation that uses Black men to fight its wars abroad while denying them equal dignity at home.
             </p>
 
             <Glass
@@ -135,7 +135,7 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
             >
               <p className="flex items-start justify-between gap-3 text-pretty font-serif font-normal text-lg sm:text-xl leading-[1.52] text-[#F3CE7A]">
                 <span>
-                  That social hierarchy persists in the present tense, where the speaker is &ldquo;still told i am picking up after white folks&rdquo;.
+                  The present tense (&ldquo;still told i am picking up after white folks&rdquo;) proves that hierarchy never stayed in the past.
                 </span>
                 <span
                   className="mt-1 shrink-0 text-sm text-[#FF8A38]/70 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#FF8A38]"

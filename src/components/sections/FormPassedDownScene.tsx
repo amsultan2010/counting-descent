@@ -120,7 +120,7 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
             <div className="h-[1px] w-16 bg-[#F3CE7A]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              Tightly governed enjambment forces syntax to spill across couplet breaks just as colonial history bleeds across generations, while the temporal shift from present detachment to childhood memory settles into quiet self-reckoning.
+              &ldquo;Passed Down&rdquo; uses tight enjambed couplets where sentences spill straight across the stanza breaks (&ldquo;patches / of darkness&rdquo;, &ldquo;double-helix / of a body&rdquo;). The form mimics how colonial history bleeds across generations without pausing. A quiet temporal shift from present detachment (&ldquo;Sometimes I forget&rdquo;) back to childhood (&ldquo;When I was younger&rdquo;) leaves the speaker with calm self-awareness toward an inheritance he can rethink even if he can never erase it.
             </p>
 
             <Glass
@@ -157,7 +157,7 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
                   ↗
                 </span>
                 <span>
-                  Syntactic fracture in &ldquo;a lineage&rdquo; drives outward resistance, whereas bleeding couplets in &ldquo;Passed Down&rdquo; culminate in unerasable, reflective permanence.
+                  Broken spacing and anaphora in &ldquo;a lineage&rdquo; push toward outward resistance, while the spilling couplets of &ldquo;Passed Down&rdquo; end in corporeal permanence.
                 </span>
               </p>
             </Glass>

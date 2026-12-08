@@ -348,7 +348,7 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.font = `400 54px ${font}`;
   const afterMain = drawWrappedText(
     ctx,
-    "Across both poems, Clint Smith interrogates unchosen Black histories,",
+    "Both poems confront histories the speaker never chose.",
     x,
     265,
     W - 265,
@@ -359,7 +359,7 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.font = `500 52px ${font}`;
   const afterSecond = drawWrappedText(
     ctx,
-    "locating generational trauma in external political lineage (a name, a war, a gun)",
+    'In "a lineage", inheritance stays external and political through a family name, a war, and a gun.',
     x,
     afterMain + 36,
     W - 265,
@@ -370,7 +370,7 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.font = `400 52px ${font}`;
   drawWrappedText(
     ctx,
-    "and in biological permanence written onto the body (skin, freckles, DNA).",
+    'In "Passed Down", that same history becomes corporeal, written directly into skin, freckles, and DNA.',
     x,
     afterSecond + 36,
     W - 265,
@@ -403,52 +403,30 @@ function paintThesisRightPage(canvas: HTMLCanvasElement) {
 
   ctx.fillStyle = "#A93814";
   ctx.font = `500 66px ${font}`;
-  ctx.fillText("a lineage", x, 245);
+  ctx.fillText("a lineage", x, 300);
 
   ctx.fillStyle = "rgba(38, 28, 20, 0.65)";
   ctx.font = `400 34px ${font}`;
-  ctx.fillText("page 24", x + 300, 272);
+  ctx.fillText("p. 24", x + 300, 327);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `500 38px ${font}`;
-  drawWrappedText(ctx, "External, political, active resistance.", x, 355, maxW, 54);
-
-  ctx.fillStyle = "#3E2F24";
-  ctx.font = `400 35px ${font}`;
-  drawWrappedText(
-    ctx,
-    "Confronts generational violence through recurring symbolism, political allegory, fractured caesuras, and assertive anaphora.",
-    x,
-    430,
-    maxW,
-    52
-  );
+  ctx.font = `500 42px ${font}`;
+  drawWrappedText(ctx, "External, political, active struggle.", x, 410, maxW, 60);
 
   ctx.fillStyle = "rgba(160, 108, 36, 0.45)";
-  ctx.fillRect(x, 685, maxW, 2);
+  ctx.fillRect(x, 620, maxW, 2);
 
   ctx.fillStyle = "#A93814";
   ctx.font = `500 66px ${font}`;
-  ctx.fillText("Passed Down", x, 755);
+  ctx.fillText("Passed Down", x, 700);
 
   ctx.fillStyle = "rgba(38, 28, 20, 0.65)";
   ctx.font = `400 34px ${font}`;
-  ctx.fillText("page 36", x + 430, 782);
+  ctx.fillText("p. 36", x + 430, 727);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `500 38px ${font}`;
-  drawWrappedText(ctx, "Internal, corporeal, quiet reckoning.", x, 865, maxW, 54);
-
-  ctx.fillStyle = "#3E2F24";
-  ctx.font = `400 35px ${font}`;
-  drawWrappedText(
-    ctx,
-    "Maps colonial history onto anatomy through situational irony, extended biological metaphor, and enjambed couplets.",
-    x,
-    940,
-    maxW,
-    52
-  );
+  ctx.font = `500 42px ${font}`;
+  drawWrappedText(ctx, "Internal, corporeal, quiet permanence.", x, 810, maxW, 60);
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
   ctx.font = `400 30px ${font}`;

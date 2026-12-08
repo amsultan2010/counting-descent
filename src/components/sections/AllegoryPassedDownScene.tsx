@@ -102,7 +102,7 @@ export default function AllegoryPassedDownScene({ onOpenEvidence }: AllegoryPass
             <div className="h-[1px] w-16 bg-[#F3CE7A]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              Through an extended metaphor fusing imperial conquest with human genetics, Smith relocates systemic oppression from external institutions into living anatomical proof.
+              Through an extended colonial and biological metaphor, Smith calls his freckles &ldquo;A colony of inconsistent color&rdquo; and &ldquo;The remnants of colonialism in this double-helix of a body&rdquo;. Pulling imperial language into human genetics shifts racism out of history books and onto the speaker&apos;s own face.
             </p>
 
             <Glass
@@ -139,7 +139,7 @@ export default function AllegoryPassedDownScene({ onOpenEvidence }: AllegoryPass
                   ↗
                 </span>
                 <span>
-                  Paired together, civic betrayal in public life and colonial history encoded in the mirror reveal how racism governs both social status and self-perception.
+                  Put together, public betrayal in &ldquo;a lineage&rdquo; and colonial genetics in &ldquo;Passed Down&rdquo; show that systemic oppression shapes both social status and how the speaker sees himself in the mirror.
                 </span>
               </p>
             </Glass>

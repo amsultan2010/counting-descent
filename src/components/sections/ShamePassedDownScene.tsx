@@ -104,7 +104,7 @@ export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDown
             <div className="h-[1px] w-16 bg-[#F3CE7A]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              Smith deploys sharp situational irony by casting inherited freckles as an &ldquo;heirloom&rdquo;, subverting a noun traditionally tied to generational pride into an inescapable marker of colonial discomfort.
+              Smith turns to situational irony when the speaker admits he was &ldquo;ashamed of my mother for the heirloom of her cheeks&rdquo;. An heirloom is supposed to be something valuable a family passes down with pride. Calling inherited freckles an heirloom flips that expectation on its head and captures how a child can resent a physical trait from someone he loves.
             </p>
 
             <Glass
@@ -141,7 +141,7 @@ export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDown
                   ↗
                 </span>
                 <span>
-                  Where &ldquo;a lineage&rdquo; externalizes family shame as a weapon to unknot, &ldquo;Passed Down&rdquo; renders it an intimate maternal bequest that cannot be refused.
+                  &ldquo;a lineage&rdquo; externalizes family shame as a weapon the speaker wants to unknot. &ldquo;Passed Down&rdquo; turns it into a corporeal trait from his mother that he cannot give back.
                 </span>
               </p>
             </Glass>
