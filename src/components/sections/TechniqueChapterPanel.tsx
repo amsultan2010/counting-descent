@@ -1,13 +1,21 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import type { EvidenceTopicId } from "@/data/content";
+import { setActiveSculpture, type SculptureSlot } from "@/lib/scrollStore";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export interface TechniqueItem {
   number: number;
   name: string;
   quote: ReactNode;
   takeaway: string;
+  sculpture: SculptureSlot;
+  beatPhase?: number;
 }
 
 interface TechniqueChapterPanelProps {
@@ -15,8 +23,12 @@ interface TechniqueChapterPanelProps {
   stageClassName: string;
   label: string;
   heading: string;
+  openerSculpture: SculptureSlot;
+  openerPhase?: number;
   techniques: [TechniqueItem, TechniqueItem, TechniqueItem];
   compareLine: string;
+  compareSculpture: SculptureSlot;
+  comparePhase?: number;
   evidenceTopic: EvidenceTopicId;
   evidenceAriaLabel: string;
   onOpenEvidence?: (topic: EvidenceTopicId) => void;
@@ -27,16 +39,43 @@ export default function TechniqueChapterPanel({
   stageClassName,
   label,
   heading,
+  openerSculpture,
+  openerPhase = 0.1,
   techniques,
   compareLine,
+  compareSculpture,
+  comparePhase = 1.0,
   evidenceTopic,
   evidenceAriaLabel,
   onOpenEvidence,
 }: TechniqueChapterPanelProps) {
   const isRight = side === "right";
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = panelRef.current;
+      if (!root) return;
+
+      const slides = root.querySelectorAll<HTMLElement>("[data-sculpture]");
+      slides.forEach((el) => {
+        const slot = (el.dataset.sculpture ?? "none") as SculptureSlot;
+        const phase = Number(el.dataset.phase ?? "0");
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 58%",
+          end: "bottom 42%",
+          onEnter: () => setActiveSculpture(slot, phase),
+          onEnterBack: () => setActiveSculpture(slot, phase),
+        });
+      });
+    },
+    { scope: panelRef }
+  );
 
   return (
     <div
+      ref={panelRef}
       className={`w-full px-6 py-[14vh] sm:px-12 lg:px-16 ${
         isRight ? "sm:pr-20 lg:pr-24" : ""
       }`}
@@ -54,7 +93,11 @@ export default function TechniqueChapterPanel({
           }`}
         >
           {/* Slide 1: Dedicated full-screen chapter opener */}
-          <header className="flex min-h-screen w-full flex-col justify-center py-20">
+          <header
+            data-sculpture={openerSculpture}
+            data-phase={openerPhase}
+            className="flex min-h-screen w-full flex-col justify-center py-20"
+          >
             <p className="font-serif text-base sm:text-lg font-medium tracking-[0.02em] text-[#F3CE7A]">
               {label}
             </p>
@@ -69,6 +112,8 @@ export default function TechniqueChapterPanel({
             {techniques.map((tech) => (
               <li
                 key={tech.number}
+                data-sculpture={tech.sculpture}
+                data-phase={tech.beatPhase ?? 0.5}
                 className="flex min-h-screen flex-col justify-center py-24"
               >
                 <p className="font-serif text-base sm:text-lg font-medium tracking-[0.02em]">
@@ -93,7 +138,11 @@ export default function TechniqueChapterPanel({
           </ol>
 
           {/* Slide 5: Dedicated closing comparative takeaway slide */}
-          <div className="flex min-h-[90vh] w-full flex-col justify-center py-20">
+          <div
+            data-sculpture={compareSculpture}
+            data-phase={comparePhase}
+            className="flex min-h-[90vh] w-full flex-col justify-center py-20"
+          >
             <button
               type="button"
               onClick={() => onOpenEvidence?.(evidenceTopic)}

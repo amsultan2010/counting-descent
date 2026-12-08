@@ -65,6 +65,8 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
         stageClassName="ch9-stage"
         label='Core Idea III · "Passed Down" (3 Techniques)'
         heading="Instead of fighting to put history down, 'Passed Down' uses spilling couplets and time shifts to reach quiet awareness."
+        openerSculpture="ch9-helix"
+        openerPhase={0.15}
         techniques={[
           {
             number: 16,
@@ -78,6 +80,8 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
             ),
             takeaway:
               "Sentences spill right across stanza breaks, mirroring how history bleeds across generations.",
+            sculpture: "ch9-helix",
+            beatPhase: 0.85,
           },
           {
             number: 17,
@@ -89,6 +93,8 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
               </>
             ),
             takeaway: "Creates reflective distance, showing maturity rather than sudden escape.",
+            sculpture: "ch9-hourglass",
+            beatPhase: 0.55,
           },
           {
             number: 18,
@@ -101,9 +107,13 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
             ),
             takeaway:
               "Shows how massive historical weight lives quietly inside everyday self-reflection.",
+            sculpture: "ch9-hourglass",
+            beatPhase: 1.0,
           },
         ]}
         compareLine="Core Idea III takeaway: active effort to move history aside vs. quiet acceptance of a body that remembers."
+        compareSculpture="ch9-hourglass"
+        comparePhase={1.0}
         evidenceTopic="form"
         evidenceAriaLabel="Open Evidence Key: Core Idea 3, Poetic Form and Tone"
         onOpenEvidence={onOpenEvidence}
