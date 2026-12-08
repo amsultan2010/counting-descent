@@ -206,7 +206,7 @@ export default function HomePage() {
         <ShamePassedDownScene onOpenEvidence={openEvidenceTopic} />
         <AllegoryLineageScene onOpenEvidence={openEvidenceTopic} />
         <AllegoryPassedDownScene onOpenEvidence={openEvidenceTopic} />
-        <FormLineageScene />
+        <FormLineageScene onOpenEvidence={openEvidenceTopic} />
         <FormPassedDownScene onOpenEvidence={openEvidenceTopic} />
         <SynthesisOutroScene
           onOpenEvidenceKey={() => openEvidenceTopic("synthesis")}
