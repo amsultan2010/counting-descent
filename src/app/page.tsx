@@ -132,13 +132,13 @@ export default function HomePage() {
     const landingFractions: Record<string, number> = {
       "chapter-hero": 0,
       "chapter-thesis": 0.22,
-      "chapter-poems": 0.22,
-      "chapter-shame-lineage": 0.14,
-      "chapter-shame-passed": 0.24,
-      "chapter-allegory-lineage": 0.14,
-      "chapter-allegory-passed": 0.24,
-      "chapter-form-lineage": 0.14,
-      "chapter-form-passed": 0.24,
+      "chapter-poems": 0.34,
+      "chapter-shame-lineage": 0.03,
+      "chapter-shame-passed": 0.03,
+      "chapter-allegory-lineage": 0.03,
+      "chapter-allegory-passed": 0.03,
+      "chapter-form-lineage": 0.03,
+      "chapter-form-passed": 0.03,
       "chapter-synthesis": 0.45,
     };
     const frac = landingFractions[id] ?? 0.15;
@@ -206,7 +206,7 @@ export default function HomePage() {
         <ShamePassedDownScene onOpenEvidence={openEvidenceTopic} />
         <AllegoryLineageScene onOpenEvidence={openEvidenceTopic} />
         <AllegoryPassedDownScene onOpenEvidence={openEvidenceTopic} />
-        <FormLineageScene />
+        <FormLineageScene onOpenEvidence={openEvidenceTopic} />
         <FormPassedDownScene onOpenEvidence={openEvidenceTopic} />
         <SynthesisOutroScene
           onOpenEvidenceKey={() => openEvidenceTopic("synthesis")}

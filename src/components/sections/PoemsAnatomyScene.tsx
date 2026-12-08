@@ -37,10 +37,10 @@ export default function PoemsAnatomyScene() {
       id="chapter-poems"
       ref={sectionRef}
       className="relative z-10 min-h-[260vh]"
-      aria-label="Chapter III: Living Poetic Anatomy"
+      aria-label="Chapter III: Primary Texts"
     >
-      {/* Both full poems are printed directly onto the physical 3D open pages of Counting Descent
-          (zero floating cards). Semantic text below preserves full screen-reader accessibility. */}
+      {/* Both full poems are printed directly onto the physical 3D open pages of Counting Descent.
+          Semantic text below preserves full screen-reader accessibility. */}
       <div className="sr-only">
         <h2>a lineage (p. 24)</h2>
         {A_LINEAGE_LINES.map((line, i) => (
