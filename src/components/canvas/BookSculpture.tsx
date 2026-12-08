@@ -348,7 +348,7 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.font = `400 54px ${font}`;
   const afterMain = drawWrappedText(
     ctx,
-    "Both poems confront histories the speaker never chose.",
+    "Both poems confront histories the speaker never chose:",
     x,
     265,
     W - 265,
@@ -359,7 +359,7 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.font = `500 52px ${font}`;
   const afterSecond = drawWrappedText(
     ctx,
-    'In "a lineage", inheritance stays external and political through a family name, a war, and a gun.',
+    "one carried through external lineage (a name, a war, a gun)",
     x,
     afterMain + 36,
     W - 265,
@@ -370,7 +370,7 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.font = `400 52px ${font}`;
   drawWrappedText(
     ctx,
-    'In "Passed Down", that same history becomes corporeal, written directly into skin, freckles, and DNA.',
+    "and the other written into biology itself (skin, freckles, DNA).",
     x,
     afterSecond + 36,
     W - 265,
@@ -427,6 +427,20 @@ function paintThesisRightPage(canvas: HTMLCanvasElement) {
   ctx.fillStyle = "#1E1712";
   ctx.font = `500 42px ${font}`;
   drawWrappedText(ctx, "Internal, corporeal, quiet permanence.", x, 810, maxW, 60);
+
+  ctx.fillStyle = "rgba(160, 108, 36, 0.35)";
+  ctx.fillRect(x, 1030, maxW, 1.5);
+
+  ctx.fillStyle = "rgba(48, 32, 18, 0.78)";
+  ctx.font = `italic 400 36px ${font}`;
+  drawWrappedText(
+    ctx,
+    "Three comparative ideas · Eighteen techniques across both poems",
+    x,
+    1080,
+    maxW,
+    54
+  );
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
   ctx.font = `400 30px ${font}`;
