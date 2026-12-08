@@ -345,36 +345,36 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.fillRect(x, 215, 84, 3);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `400 54px ${font}`;
+  ctx.font = `400 58px ${font}`;
   const afterMain = drawWrappedText(
     ctx,
     "Both poems confront histories the speaker never chose:",
     x,
-    265,
-    W - 265,
-    78
+    255,
+    W - 255,
+    84
   );
 
   ctx.fillStyle = "#9C3714";
-  ctx.font = `500 52px ${font}`;
+  ctx.font = `500 56px ${font}`;
   const afterSecond = drawWrappedText(
     ctx,
     "one carried through external lineage (a name, a war, a gun)",
     x,
-    afterMain + 36,
-    W - 265,
-    76
+    afterMain + 40,
+    W - 255,
+    82
   );
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `400 52px ${font}`;
+  ctx.font = `400 56px ${font}`;
   drawWrappedText(
     ctx,
     "and the other written into biology itself (skin, freckles, DNA).",
     x,
-    afterSecond + 36,
-    W - 265,
-    76
+    afterSecond + 40,
+    W - 255,
+    82
   );
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
@@ -410,11 +410,11 @@ function paintThesisRightPage(canvas: HTMLCanvasElement) {
   ctx.fillText("p. 24", x + 300, 327);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `500 42px ${font}`;
-  drawWrappedText(ctx, "External, political, active struggle.", x, 410, maxW, 60);
+  ctx.font = `500 46px ${font}`;
+  drawWrappedText(ctx, "External, political, active struggle.", x, 410, maxW - 40, 64);
 
   ctx.fillStyle = "rgba(160, 108, 36, 0.45)";
-  ctx.fillRect(x, 620, maxW, 2);
+  ctx.fillRect(x, 620, maxW - 80, 2);
 
   ctx.fillStyle = "#A93814";
   ctx.font = `500 66px ${font}`;
@@ -425,21 +425,21 @@ function paintThesisRightPage(canvas: HTMLCanvasElement) {
   ctx.fillText("p. 36", x + 430, 727);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `500 42px ${font}`;
-  drawWrappedText(ctx, "Internal, corporeal, quiet permanence.", x, 810, maxW, 60);
+  ctx.font = `500 46px ${font}`;
+  drawWrappedText(ctx, "Internal, corporeal, quiet permanence.", x, 810, maxW - 40, 64);
 
   ctx.fillStyle = "rgba(160, 108, 36, 0.35)";
   ctx.fillRect(x, 1030, maxW - 80, 1.5);
 
-  ctx.fillStyle = "rgba(48, 32, 18, 0.78)";
-  ctx.font = `italic 400 34px ${font}`;
+  ctx.fillStyle = "rgba(48, 32, 18, 0.82)";
+  ctx.font = `400 36px ${font}`;
   drawWrappedText(
     ctx,
     "Three comparative ideas · Eighteen techniques across both poems",
     x,
     1080,
     maxW - 80,
-    52
+    54
   );
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
