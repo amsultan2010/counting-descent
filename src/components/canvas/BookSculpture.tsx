@@ -462,16 +462,16 @@ function paintLineagePage(canvas: HTMLCanvasElement) {
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
 
-  const x = 94;
+  const x = 76;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
 
-  ctx.fillStyle = "#1E1712";
-  ctx.font = `500 66px ${font}`;
-  ctx.fillText("a lineage", x, 178);
+  ctx.fillStyle = "#16100B";
+  ctx.font = `500 70px ${font}`;
+  ctx.fillText("a lineage", x, 166);
 
   ctx.fillStyle = "#A93814";
-  ctx.fillRect(x, 266, 88, 3);
+  ctx.fillRect(x, 256, 94, 3.5);
 
   const lines: { parts: { t: string; hl?: boolean; gap?: boolean }[] }[] = [
     { parts: [{ t: "i was named after my father", gap: true }, { t: "who was named after his father" }] },
@@ -535,23 +535,23 @@ function paintLineagePage(canvas: HTMLCanvasElement) {
     },
   ];
 
-  let y = 322;
-  const rowGap = 90;
+  let y = 310;
+  const rowGap = 114;
   for (const line of lines) {
     let curX = x;
     for (const part of line.parts) {
-      ctx.font = part.hl ? `600 30px ${font}` : `400 30px ${font}`;
-      ctx.fillStyle = part.hl ? "#A8340E" : "#221A14";
+      ctx.font = part.hl ? `600 32.5px ${font}` : `500 32.5px ${font}`;
+      ctx.fillStyle = part.hl ? "#A42E0A" : "#18110C";
       ctx.fillText(part.t, curX, y);
       curX += ctx.measureText(part.t).width;
-      if (part.gap) curX += 32;
+      if (part.gap) curX += 24;
     }
     y += rowGap;
   }
 
-  ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
-  ctx.font = `400 30px ${font}`;
-  ctx.fillText("24", x, H - 108);
+  ctx.fillStyle = "rgba(48, 32, 18, 0.65)";
+  ctx.font = `400 32px ${font}`;
+  ctx.fillText("24", x, H - 102);
   ctx.restore();
 }
 
@@ -568,16 +568,16 @@ function paintPassedDownPage(canvas: HTMLCanvasElement) {
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
 
-  const x = 160;
+  const x = 148;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
 
-  ctx.fillStyle = "#1E1712";
-  ctx.font = `500 66px ${font}`;
-  ctx.fillText("Passed Down", x, 178);
+  ctx.fillStyle = "#16100B";
+  ctx.font = `500 70px ${font}`;
+  ctx.fillText("Passed Down", x, 166);
 
   ctx.fillStyle = "#A93814";
-  ctx.fillRect(x, 266, 88, 3);
+  ctx.fillRect(x, 256, 94, 3.5);
 
   const couplets: { lines: { t: string; hl?: boolean }[][] }[] = [
     {
@@ -618,25 +618,25 @@ function paintPassedDownPage(canvas: HTMLCanvasElement) {
     },
   ];
 
-  let y = 322;
+  let y = 310;
   for (const couplet of couplets) {
     for (const line of couplet.lines) {
       let curX = x;
       for (const seg of line) {
-        ctx.font = seg.hl ? `600 35px ${font}` : `400 35px ${font}`;
-        ctx.fillStyle = seg.hl ? "#A8340E" : "#221A14";
+        ctx.font = seg.hl ? `600 40px ${font}` : `500 40px ${font}`;
+        ctx.fillStyle = seg.hl ? "#A42E0A" : "#18110C";
         ctx.fillText(seg.t, curX, y);
         curX += ctx.measureText(seg.t).width;
       }
-      y += 52;
+      y += 58;
     }
-    y += 48;
+    y += 56;
   }
 
-  ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
-  ctx.font = `400 30px ${font}`;
+  ctx.fillStyle = "rgba(48, 32, 18, 0.65)";
+  ctx.font = `400 32px ${font}`;
   ctx.textAlign = "right";
-  ctx.fillText("36", W - 110, H - 108);
+  ctx.fillText("36", W - 104, H - 102);
   ctx.restore();
 }
 
@@ -1183,10 +1183,11 @@ export default function BookSculpture() {
       const poemZoom = THREE.MathUtils.smoothstep(uBook, 2.02, 2.34) * (1 - closePhase);
 
       const basePx = THREE.MathUtils.lerp(0.25, 0.0, divePhase);
-      const basePy = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.45) * 0.03, -0.04, divePhase);
-      const basePz = THREE.MathUtils.lerp(-0.15, 0.46, divePhase) + poemZoom * 0.12;
+      const basePy = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.45) * 0.03, -0.02, divePhase);
+      const basePz = THREE.MathUtils.lerp(-0.15, 0.58, divePhase) + poemZoom * 0.46;
       const baseRx =
-        THREE.MathUtils.lerp(0.08, 0.12, divePhase) + Math.cos(t * 0.2) * 0.008 * divePhase;
+        THREE.MathUtils.lerp(0.08, 0.09, divePhase) * (1 - poemZoom * 0.55) +
+        Math.cos(t * 0.2) * 0.006 * divePhase;
       const baseRy =
         -0.38 + spinPhase * (Math.PI * 2 + 0.38) + Math.sin(t * 0.2) * 0.015 * divePhase;
       const baseRz = THREE.MathUtils.lerp(0.02, 0.0, divePhase);
