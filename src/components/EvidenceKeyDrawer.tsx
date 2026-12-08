@@ -1,12 +1,17 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Button, Modal, SegmentedControl } from "glisse";
-import { COMPARATIVE_MATRIX, EVIDENCE_SECTIONS } from "@/data/content";
+import {
+  COMPARATIVE_MATRIX,
+  EVIDENCE_SECTIONS,
+  type EvidenceTopicId,
+} from "@/data/content";
 
 interface EvidenceKeyDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  focusTopic?: EvidenceTopicId | null;
 }
 
 const FILTER_ITEMS = [
@@ -18,8 +23,25 @@ const FILTER_ITEMS = [
 export default function EvidenceKeyDrawer({
   open,
   onOpenChange,
+  focusTopic = null,
 }: EvidenceKeyDrawerProps) {
   const [view, setView] = useState("all");
+
+  useEffect(() => {
+    if (!open || !focusTopic) return;
+    setView("all");
+    let innerFrame = 0;
+    const outerFrame = window.requestAnimationFrame(() => {
+      innerFrame = window.requestAnimationFrame(() => {
+        const target = document.getElementById(`evidence-topic-${focusTopic}`);
+        target?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(outerFrame);
+      window.cancelAnimationFrame(innerFrame);
+    };
+  }, [open, focusTopic]);
 
   const handlePrint = () => {
     window.print();
@@ -49,13 +71,15 @@ export default function EvidenceKeyDrawer({
 
         <Modal.Body data-lenis-prevent className="space-y-8 font-serif">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <SegmentedControl
-              aria-label="Evidence Key view"
-              items={FILTER_ITEMS}
-              value={view}
-              onValueChange={setView}
-              size="sm"
-            />
+            <div data-glisse-refraction="on">
+              <SegmentedControl
+                aria-label="Evidence Key view"
+                items={FILTER_ITEMS}
+                value={view}
+                onValueChange={setView}
+                size="sm"
+              />
+            </div>
             <span className="text-sm text-[#FAF6EE]/65">
               Clint Smith · Counting Descent (pp. 24, 36)
             </span>
@@ -63,21 +87,30 @@ export default function EvidenceKeyDrawer({
 
           {(view === "all" || view === "essays") && (
             <div className="space-y-7">
-              {EVIDENCE_SECTIONS.map((section) => (
-                <article key={section.title} className="space-y-2.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#F3CE7A]/22 pb-2">
-                    <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#F3CE7A]">
-                      {section.title}
-                    </h3>
-                    <span className="font-serif italic text-sm sm:text-base text-[#FAF6EE]/75">
-                      {section.author}
-                    </span>
-                  </div>
-                  <p className="font-serif text-[16px] sm:text-[17px] font-normal leading-[1.72] text-[#FAF6EE]">
-                    {section.body}
-                  </p>
-                </article>
-              ))}
+              {EVIDENCE_SECTIONS.map((section) => {
+                const isFocused = focusTopic === section.id;
+                return (
+                  <article
+                    key={section.id}
+                    id={`evidence-topic-${section.id}`}
+                    className={`scroll-mt-4 space-y-2.5 rounded-2xl transition-colors ${
+                      isFocused ? "bg-[#F3CE7A]/[0.06] p-4 -mx-4 ring-1 ring-[#F3CE7A]/25" : ""
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#F3CE7A]/22 pb-2">
+                      <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#F3CE7A]">
+                        {section.title}
+                      </h3>
+                      <span className="font-serif italic text-sm sm:text-base text-[#FAF6EE]/75">
+                        {section.author}
+                      </span>
+                    </div>
+                    <p className="font-serif text-[16px] sm:text-[17px] font-normal leading-[1.72] text-[#FAF6EE]">
+                      {section.body}
+                    </p>
+                  </article>
+                );
+              })}
             </div>
           )}
 
@@ -115,7 +148,7 @@ export default function EvidenceKeyDrawer({
           )}
         </Modal.Body>
 
-        <Modal.Footer>
+        <Modal.Footer data-glisse-refraction="on">
           <Modal.Close>Close</Modal.Close>
           <Button variant="filled" onClick={handlePrint}>
             Print / Save 1-Page PDF
