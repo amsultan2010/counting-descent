@@ -132,7 +132,7 @@ export default function TopGlassToolbar({
           className="cursor-pointer select-none"
           style={
             {
-              borderRadius: 999,
+              borderRadius: 12,
               padding: "7px 16px",
               "--lg-glass-bend": 1.55,
               "--lg-glass-depth": 0.6,

@@ -17,7 +17,29 @@
   --lg-glass-bend: 1.45;
   --lg-glass-dispersion: 0;
   --lg-rim-shine: 1;
-  --lg-corner-shape: round;
+  --lg-corner-shape: superellipse(1.6);
+}
+
+/* 60% corner smoothing across all rounded utility elements */
+[class*="rounded-"] {
+  corner-shape: superellipse(1.6);
+}
+
+/* Medium concentric corner radii matching Apple 60%-smoothed glass geometry */
+.lg-toolbar-group.lg-glass,
+.lg-button,
+.lg-segmented {
+  border-radius: 12px;
+}
+
+.lg-toolbar-item,
+.lg-segmented .lg-tab,
+.lg-segmented .lg-tab-bar-thumb {
+  border-radius: 9px;
+}
+
+.lg-menu-surface {
+  border-radius: 16px;
 }
 
 /* Scroll-active GPU fast path: skip Chromium's 17-primitive SVG displacement graph while moving,
@@ -29,6 +51,7 @@ html.is-scrolling .lg-glass {
 
 /* Keep the Evidence Key Modal luminous and legible over the 3D stage via documented --lg-* tokens */
 .evidence-modal .lg-modal-card {
+  border-radius: 20px;
   --lg-glass: rgb(20 16 14 / 0.56);
   --lg-blur: 14px;
   --lg-rim-shine: 0.92;

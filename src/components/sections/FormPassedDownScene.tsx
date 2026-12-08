@@ -82,7 +82,7 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
               className="inline-block"
               style={
                 {
-                  borderRadius: 999,
+                  borderRadius: 14,
                   padding: "6px 16px",
                   "--lg-glass-bend": 1.5,
                   "--lg-glass-depth": 0.5,
@@ -137,7 +137,7 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
               }}
               style={
                 {
-                  borderRadius: 24,
+                  borderRadius: 20,
                   padding: "20px 24px",
                   "--lg-glass": "rgb(255 246 232 / 0.15)",
                   "--lg-glass-bend": 1.55,

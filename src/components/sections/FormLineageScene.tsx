@@ -75,7 +75,7 @@ export default function FormLineageScene() {
               className="inline-block"
               style={
                 {
-                  borderRadius: 999,
+                  borderRadius: 14,
                   padding: "6px 16px",
                   "--lg-glass-bend": 1.5,
                   "--lg-glass-depth": 0.5,

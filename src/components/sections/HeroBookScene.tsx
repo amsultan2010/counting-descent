@@ -125,7 +125,7 @@ export default function HeroBookScene() {
               className="hero-credits inline-block"
               style={
                 {
-                  borderRadius: 999,
+                  borderRadius: 14,
                   padding: "7px 18px",
                   "--lg-glass-bend": 1.55,
                   "--lg-glass-depth": 0.55,

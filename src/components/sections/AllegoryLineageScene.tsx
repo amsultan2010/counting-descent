@@ -76,7 +76,7 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
               className="inline-block"
               style={
                 {
-                  borderRadius: 999,
+                  borderRadius: 14,
                   padding: "6px 16px",
                   "--lg-glass-bend": 1.5,
                   "--lg-glass-depth": 0.5,
@@ -121,7 +121,7 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
               }}
               style={
                 {
-                  borderRadius: 22,
+                  borderRadius: 20,
                   padding: "16px 22px",
                   "--lg-glass": "rgb(255 246 232 / 0.15)",
                   "--lg-glass-bend": 1.55,
