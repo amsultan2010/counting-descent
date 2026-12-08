@@ -48,12 +48,12 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    // Silky, responsive gallery-paced Lenis scroll synced 1:1 to GSAP ScrollTrigger
+    // Silky, responsive gallery-paced Lenis scroll synced tightly to GSAP ScrollTrigger
     const lenis = new Lenis({
-      lerp: 0.085,
-      wheelMultiplier: 0.78,
+      lerp: 0.115,
+      wheelMultiplier: 0.94,
       smoothWheel: true,
-      touchMultiplier: 1.0,
+      touchMultiplier: 1.05,
     });
     lenisRef.current = lenis;
 
@@ -146,7 +146,10 @@ export default function HomePage() {
     const scrollTarget = Math.max(0, top + target.offsetHeight * frac);
 
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(scrollTarget, { duration: 2.2 });
+      lenisRef.current.scrollTo(scrollTarget, {
+        duration: 1.55,
+        easing: (t: number) => 1 - Math.pow(1 - t, 3),
+      });
     } else {
       window.scrollTo({ top: scrollTarget, behavior: "smooth" });
     }
@@ -154,7 +157,10 @@ export default function HomePage() {
 
   const scrollToTop = useCallback(() => {
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 2.4 });
+      lenisRef.current.scrollTo(0, {
+        duration: 1.8,
+        easing: (t: number) => 1 - Math.pow(1 - t, 3),
+      });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }

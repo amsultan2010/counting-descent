@@ -247,9 +247,7 @@ export default function EnjambedHourglass() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const s9 = smoothScroll.s9;
-
-    const timeShift = THREE.MathUtils.smoothstep(s9, 0.5, 0.92);
+    const timeShift = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1);
     if (glowLightRef.current) {
       colorScratch.copy(colorPresent).lerp(colorPast, timeShift);
       glowLightRef.current.color.copy(colorScratch);
@@ -259,12 +257,12 @@ export default function EnjambedHourglass() {
       hourglassGroupRef.current.position.set(0, Math.sin(t * 0.52) * 0.035, 0);
       hourglassGroupRef.current.rotation.set(
         0.1,
-        0.28 + (s9 - 0.5) * 1.15 + Math.sin(t * 0.3) * 0.08,
-        -0.08 + timeShift * 0.14
+        0.24 + timeShift * 0.55 + Math.sin(t * 0.3) * 0.08,
+        -0.06 + timeShift * 0.12
       );
     }
 
-    const drain = THREE.MathUtils.clamp(0.18 + timeShift * 0.72, 0.14, 0.92);
+    const drain = THREE.MathUtils.clamp(0.24 + timeShift * 0.68, 0.14, 0.92);
     if (upperSandRef.current) {
       const rem = 1 - drain * 0.78;
       upperSandRef.current.scale.set(rem, rem, rem);
