@@ -133,12 +133,12 @@ export default function HomePage() {
       "chapter-hero": 0,
       "chapter-thesis": 0.22,
       "chapter-poems": 0.22,
-      "chapter-shame-lineage": 0.14,
+      "chapter-shame-lineage": 0.28,
       "chapter-shame-passed": 0.24,
-      "chapter-allegory-lineage": 0.14,
-      "chapter-allegory-passed": 0.24,
-      "chapter-form-lineage": 0.14,
-      "chapter-form-passed": 0.24,
+      "chapter-allegory-lineage": 0.34,
+      "chapter-allegory-passed": 0.48,
+      "chapter-form-lineage": 0.56,
+      "chapter-form-passed": 0.34,
       "chapter-synthesis": 0.45,
     };
     const frac = landingFractions[id] ?? 0.15;

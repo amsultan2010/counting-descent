@@ -429,17 +429,17 @@ function paintThesisRightPage(canvas: HTMLCanvasElement) {
   drawWrappedText(ctx, "Internal, corporeal, quiet permanence.", x, 810, maxW, 60);
 
   ctx.fillStyle = "rgba(160, 108, 36, 0.35)";
-  ctx.fillRect(x, 1030, maxW, 1.5);
+  ctx.fillRect(x, 1030, maxW - 80, 1.5);
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.78)";
-  ctx.font = `italic 400 36px ${font}`;
+  ctx.font = `italic 400 34px ${font}`;
   drawWrappedText(
     ctx,
     "Three comparative ideas · Eighteen techniques across both poems",
     x,
     1080,
-    maxW,
-    54
+    maxW - 80,
+    52
   );
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";

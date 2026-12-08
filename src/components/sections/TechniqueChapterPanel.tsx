@@ -48,7 +48,7 @@ export default function TechniqueChapterPanel({
         }`}
       >
         <div
-          className={`${stageClassName} flex w-full max-w-[46rem] flex-col items-start text-left lg:w-[51%] ${
+          className={`${stageClassName} flex w-full max-w-[44rem] flex-col items-start text-left lg:w-[48%] ${
             isRight
               ? "lg:border-l lg:border-[#F3CE7A]/25 lg:pl-10"
               : "lg:border-r lg:border-[#F3CE7A]/25 lg:pr-10"
