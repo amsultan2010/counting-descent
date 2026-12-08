@@ -268,10 +268,13 @@ export default function Stage() {
       className="fixed inset-0 z-0 pointer-events-none"
       style={{
         background: [
-          "radial-gradient(ellipse 42% 38% at 88% 12%, rgba(232, 106, 23, 0.16) 0%, rgba(232, 106, 23, 0) 70%)",
-          "radial-gradient(ellipse 46% 42% at 14% 78%, rgba(212, 168, 83, 0.14) 0%, rgba(212, 168, 83, 0) 72%)",
-          "radial-gradient(ellipse 38% 48% at 92% 62%, rgba(243, 206, 122, 0.12) 0%, rgba(243, 206, 122, 0) 68%)",
-          "radial-gradient(ellipse 68% 62% at 50% 48%, #120D0A 0%, #060504 74%)",
+          "radial-gradient(ellipse 36% 30% at 14% 12%, rgba(243, 206, 122, 0.22) 0%, rgba(243, 206, 122, 0) 68%)",
+          "radial-gradient(ellipse 42% 36% at 88% 12%, rgba(232, 106, 23, 0.26) 0%, rgba(232, 106, 23, 0) 70%)",
+          "radial-gradient(ellipse 34% 48% at 94% 52%, rgba(243, 206, 122, 0.22) 0%, rgba(243, 206, 122, 0) 66%)",
+          "radial-gradient(ellipse 44% 40% at 20% 68%, rgba(212, 168, 83, 0.2) 0%, rgba(212, 168, 83, 0) 70%)",
+          "radial-gradient(ellipse 44% 38% at 78% 72%, rgba(232, 106, 23, 0.18) 0%, rgba(232, 106, 23, 0) 70%)",
+          "linear-gradient(128deg, rgba(243, 206, 122, 0.05) 0%, rgba(232, 106, 23, 0.02) 48%, rgba(243, 206, 122, 0.06) 100%)",
+          "radial-gradient(ellipse 70% 64% at 50% 48%, #16100C 0%, #070504 76%)",
         ].join(", "),
       }}
       aria-hidden="true"
