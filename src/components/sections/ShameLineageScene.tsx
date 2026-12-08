@@ -75,7 +75,7 @@ export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneP
         <div className="relative mx-auto flex h-full w-full max-w-[1520px] items-center">
           <div className="ch4-hook absolute left-0 top-1/2 w-full max-w-[44rem] -translate-y-1/2 text-left lg:w-[49%] lg:border-r lg:border-[#F3CE7A]/22 lg:pr-12">
             <h2 className="text-balance font-serif font-normal tracking-[-0.02em] leading-[1.08] text-[clamp(2.4rem,4vw,4.1rem)] text-[#FFFFFF]">
-              Both speakers inhabit the tension between familial reverence and inherited historical shame.
+              Both speakers are caught between love for their family and shame over the history attached to them.
             </h2>
           </div>
 
@@ -152,7 +152,7 @@ export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneP
             <div className="h-[1px] w-16 bg-[#FF8A38]" aria-hidden="true" />
 
             <p className="text-pretty font-serif text-xl sm:text-2xl font-normal leading-[1.58] text-[#FAF6EE]/92">
-              Through recurring firearm symbolism and the tactile verb &ldquo;disentangle&rdquo;, Smith conveys that the speaker cannot merely discard his grandfather&apos;s trauma, as his own patronymic remains knotted within inherited racial violence.
+              Smith repeats the grandfather&apos;s gun until it stops feeling like a physical object and starts acting like trauma itself. Even after it &ldquo;left his hand&rdquo;, it never &ldquo;left him&rdquo;. When the speaker says he is &ldquo;trying to disentangle my name from my grandfather&apos;s gun&rdquo;, that verb &ldquo;disentangle&rdquo; does the heavy lifting. You cannot just drop a knotted rope. Because his patronymic ties him directly to his father and grandfather, his own identity is bound up in that violence.
             </p>
           </div>
         </div>
