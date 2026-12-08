@@ -39,9 +39,10 @@ export default function ChapterRail({ onSelectChapter }: ChapterRailProps) {
                 borderRadius: 999,
                 padding: "5px 14px",
                 whiteSpace: "nowrap",
-                "--lg-glass-zoom": 1.05,
-                "--lg-rim-shine": 0.72,
-                "--lg-glass-dispersion": 1,
+                "--lg-glass-bend": 1.5,
+                "--lg-glass-zoom": 1.06,
+                "--lg-glass-dispersion": 0.45,
+                "--lg-rim-shine": 1,
               } as CSSProperties
             }
           >
@@ -58,10 +59,11 @@ export default function ChapterRail({ onSelectChapter }: ChapterRailProps) {
           {
             borderRadius: 999,
             padding: "10px 6px",
-            "--lg-glass-zoom": 1.06,
-            "--lg-glass-depth": 0.5,
-            "--lg-rim-shine": 0.76,
-            "--lg-glass-dispersion": 1,
+            "--lg-glass-bend": 1.55,
+            "--lg-glass-depth": 0.65,
+            "--lg-glass-zoom": 1.1,
+            "--lg-glass-dispersion": 0.45,
+            "--lg-rim-shine": 1,
           } as CSSProperties
         }
       >
