@@ -301,8 +301,8 @@ export default function HeirloomConstellation() {
     const t = state.clock.getElapsedTime();
     const s5 = smoothScroll.s5;
 
-    // Smoothly swings open once solo-framed in Chapter V Beats 3-5 (s5 in 0.46..1.0)
-    const openLid = THREE.MathUtils.smoothstep(s5, 0.5, 0.78);
+    // Smoothly swings open right as the solo Keepsake Locket arrives for Techniques 5 & 6
+    const openLid = THREE.MathUtils.smoothstep(s5, 0.46, 0.66);
 
     if (locketGroupRef.current) {
       locketGroupRef.current.position.set(0.08, -0.04 + Math.sin(t * 0.52) * 0.035, 0);

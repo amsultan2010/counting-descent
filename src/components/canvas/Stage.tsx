@@ -81,22 +81,22 @@ function SceneChoreography() {
     //   Beats 4-5 (0.57..1.00): SOLO Resting Rifle seated on Obsidian Pedestal
     // =========================================================================
     const caesuraIn = THREE.MathUtils.smoothstep(s8, 0.0, 0.05);
-    const caesuraOut = THREE.MathUtils.smoothstep(s8, 0.5, 0.57);
+    const caesuraOut = THREE.MathUtils.smoothstep(s8, 0.47, 0.53);
     const caesuraVis = caesuraIn * (1 - caesuraOut);
 
     if (caesuraRigRef.current) {
       caesuraRigRef.current.visible = caesuraVis > 0.005;
       if (caesuraRigRef.current.visible) {
-        const cx = THREE.MathUtils.lerp(3.2, 1.44, caesuraIn) + caesuraOut * 2.2;
+        const cx = THREE.MathUtils.lerp(3.2, 1.32, caesuraIn) + caesuraOut * 2.2;
         const cy = Math.sin(t * 0.36) * 0.02 + caesuraOut * 0.5;
         caesuraRigRef.current.position.set(cx, cy, 0.0);
         caesuraRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.68, 0.84, caesuraIn) * (1 - caesuraOut * 0.35)
+          THREE.MathUtils.lerp(0.64, 0.76, caesuraIn) * (1 - caesuraOut * 0.35)
         );
       }
     }
 
-    const rifle8In = THREE.MathUtils.smoothstep(s8, 0.57, 0.65);
+    const rifle8In = THREE.MathUtils.smoothstep(s8, 0.53, 0.6);
     const rifle8Out = THREE.MathUtils.smoothstep(s8, 0.92, 0.99);
     const rifle8Vis = rifle8In * (1 - rifle8Out);
 
@@ -106,21 +106,21 @@ function SceneChoreography() {
       if (showRifle) {
         if (rifle4Vis >= rifle8Vis) {
           // Chapter IV Beats 3-5: Solo Rifle + Disentangle Silk Threads
-          const rx = THREE.MathUtils.lerp(3.4, 1.48, rifle4In) + rifle4Out * 2.4;
+          const rx = THREE.MathUtils.lerp(3.4, 1.38, rifle4In) + rifle4Out * 2.4;
           const ry = Math.sin(t * 0.45) * 0.025;
           rifleRigRef.current.position.set(rx, ry, 0.0);
           rifleRigRef.current.rotation.set(0.1, -0.44 + (s4 - 0.5) * 0.7, 0.24);
           rifleRigRef.current.scale.setScalar(
-            THREE.MathUtils.lerp(0.54, 0.64, rifle4In) * (1 - rifle4Out * 0.35)
+            THREE.MathUtils.lerp(0.52, 0.6, rifle4In) * (1 - rifle4Out * 0.35)
           );
         } else {
           // Chapter VIII Beats 4-5: Solo Rifle resting calmly on its Obsidian Pedestal
-          const rx = THREE.MathUtils.lerp(3.4, 1.46, rifle8In) + rifle8Out * 2.4;
-          const ry = THREE.MathUtils.lerp(0.45, -0.05, rifle8In);
+          const rx = THREE.MathUtils.lerp(3.2, 1.34, rifle8In) + rifle8Out * 2.4;
+          const ry = THREE.MathUtils.lerp(0.42, -0.05, rifle8In);
           rifleRigRef.current.position.set(rx, ry, 0.0);
           rifleRigRef.current.rotation.set(0.14, -0.36, 0.0);
           rifleRigRef.current.scale.setScalar(
-            THREE.MathUtils.lerp(0.56, 0.64, rifle8In) * (1 - rifle8Out * 0.35)
+            THREE.MathUtils.lerp(0.52, 0.6, rifle8In) * (1 - rifle8Out * 0.35)
           );
         }
       }
@@ -129,12 +129,12 @@ function SceneChoreography() {
     if (pedestalRigRef.current) {
       pedestalRigRef.current.visible = rifle8Vis > 0.005;
       if (pedestalRigRef.current.visible) {
-        const px = THREE.MathUtils.lerp(3.4, 1.46, rifle8In) + rifle8Out * 2.4;
+        const px = THREE.MathUtils.lerp(3.2, 1.34, rifle8In) + rifle8Out * 2.4;
         const py = THREE.MathUtils.lerp(-1.4, -0.18, rifle8In);
         pedestalRigRef.current.position.set(px, py, 0.0);
         pedestalRigRef.current.rotation.set(0.14, -0.36, 0.0);
         pedestalRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.56, 0.64, rifle8In) * (1 - rifle8Out * 0.35)
+          THREE.MathUtils.lerp(0.52, 0.6, rifle8In) * (1 - rifle8Out * 0.35)
         );
       }
     }
@@ -193,11 +193,11 @@ function SceneChoreography() {
     if (medallionRigRef.current) {
       medallionRigRef.current.visible = medalVis > 0.005;
       if (medallionRigRef.current.visible) {
-        const mx = THREE.MathUtils.lerp(3.4, 1.46, medalIn) + medalOut * 2.2;
+        const mx = THREE.MathUtils.lerp(3.2, 1.32, medalIn) + medalOut * 2.2;
         const my = -0.18 + medalOut * 0.55;
         medallionRigRef.current.position.set(mx, my, 0.05);
         medallionRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.74, 0.92, medalIn) * (1 - medalOut * 0.35)
+          THREE.MathUtils.lerp(0.7, 0.86, medalIn) * (1 - medalOut * 0.35)
         );
       }
     }
@@ -209,11 +209,11 @@ function SceneChoreography() {
     if (colonnadeRigRef.current) {
       colonnadeRigRef.current.visible = colVis > 0.005;
       if (colonnadeRigRef.current.visible) {
-        const cx = THREE.MathUtils.lerp(3.4, 1.46, colIn) + colOut * 2.2;
+        const cx = THREE.MathUtils.lerp(3.2, 1.32, colIn) + colOut * 2.2;
         const cy = THREE.MathUtils.lerp(-1.15, -0.62, colIn);
         colonnadeRigRef.current.position.set(cx, cy, 0.05);
         colonnadeRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.62, 0.78, colIn) * (1 - colOut * 0.35)
+          THREE.MathUtils.lerp(0.58, 0.72, colIn) * (1 - colOut * 0.35)
         );
       }
     }
@@ -230,11 +230,11 @@ function SceneChoreography() {
     if (astrolabeRigRef.current) {
       astrolabeRigRef.current.visible = astroVis > 0.005;
       if (astrolabeRigRef.current.visible) {
-        const ax = THREE.MathUtils.lerp(-3.4, -1.48, astroIn) - astroOut * 2.2;
+        const ax = THREE.MathUtils.lerp(-3.2, -1.36, astroIn) - astroOut * 2.2;
         const ay = Math.sin(t * 0.38) * 0.025;
         astrolabeRigRef.current.position.set(ax, ay, 0.0);
         astrolabeRigRef.current.scale.setScalar(
-          THREE.MathUtils.lerp(0.56, 0.7, astroIn) * (1 - astroOut * 0.35)
+          THREE.MathUtils.lerp(0.52, 0.64, astroIn) * (1 - astroOut * 0.35)
         );
       }
     }
