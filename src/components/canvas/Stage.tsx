@@ -8,16 +8,27 @@ import { dampSmoothScroll, smoothScroll } from "@/lib/scrollStore";
 import BookSculpture from "./BookSculpture";
 import RifleSculpture from "./RifleSculpture";
 import DisentangleThreads from "./DisentangleThreads";
+import LineageSignetRings from "./LineageSignetRings";
 import HeirloomSculpture from "./HeirloomSculpture";
+import HeirloomConstellation from "./HeirloomConstellation";
+import AllegoryColonnade from "./AllegoryColonnade";
 import HelixSculpture from "./HelixSculpture";
+import ColonialAstrolabe from "./ColonialAstrolabe";
 import RelicPedestal from "./RelicPedestal";
+import CaesuraBeams from "./CaesuraBeams";
+import EnjambedHourglass from "./EnjambedHourglass";
 import EmberField from "./EmberField";
 
 function SceneChoreography() {
   const rifleRigRef = useRef<THREE.Group>(null);
+  const signetsRigRef = useRef<THREE.Group>(null);
   const pedestalRigRef = useRef<THREE.Group>(null);
+  const caesuraRigRef = useRef<THREE.Group>(null);
   const heirloomRigRef = useRef<THREE.Group>(null);
+  const colonnadeRigRef = useRef<THREE.Group>(null);
   const helixRigRef = useRef<THREE.Group>(null);
+  const astrolabeRigRef = useRef<THREE.Group>(null);
+  const hourglassRigRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     // Advance frame-rate independent damped scroll state once per frame before reading transforms
@@ -40,50 +51,58 @@ function SceneChoreography() {
     // =========================================================================
     // 1. RIFLE RIG CHOREOGRAPHY (C1-continuous, purely scroll-synced, zero snaps)
     // =========================================================================
+    const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.05);
+    const exit4 = THREE.MathUtils.smoothstep(s4, 0.92, 0.99);
+    const vis4 = enter4 * (1 - exit4);
+
+    const u678 = s6 + s7 + s8;
+    const enter6 = THREE.MathUtils.smoothstep(u678, 0.0, 0.05);
+    const exit8 = THREE.MathUtils.smoothstep(u678, 2.92, 2.99);
+    const vis678 = enter6 * (1 - exit8);
+
     const rifle = rifleRigRef.current;
     if (rifle) {
-      const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.08);
-      const exit4 = THREE.MathUtils.smoothstep(s4, 0.86, 0.99);
-      const vis4 = enter4 * (1 - exit4);
-
-      const u678 = s6 + s7 + s8;
-      const enter6 = THREE.MathUtils.smoothstep(u678, 0.0, 0.08);
-      const exit8 = THREE.MathUtils.smoothstep(u678, 2.86, 2.99);
-      const vis678 = enter6 * (1 - exit8);
-
       const active = vis4 > 0.005 || vis678 > 0.005;
       rifle.visible = active;
 
       if (active) {
-        let rx = 1.68;
-        let ry = 0.0;
+        let rx = 1.64;
+        let ry = -0.34;
         let rz = 0.0;
         let rotX = 0.1;
         let rotY = -0.42;
-        let rotZ = 0.34;
-        let scale = 0.68;
+        let rotZ = 0.24;
+        let scale = 0.62;
 
         if (vis4 >= vis678) {
-          // Chapter IV: Rifle + braided silk threads strictly inside the right half
-          rx = THREE.MathUtils.lerp(3.6, 1.68, enter4) + exit4 * 2.4;
-          ry = 0.04 + Math.sin(t * 0.45) * 0.025;
+          // Chapter IV: Rifle + braided silk threads seated below the interlocking signet rings on the right
+          rx = THREE.MathUtils.lerp(3.5, 1.62, enter4) + exit4 * 2.4;
+          ry = -0.42 + Math.sin(t * 0.45) * 0.025;
           rz = -0.1;
           rotX = 0.1 + Math.sin(t * 0.32) * 0.015;
-          rotY = -0.48 + s4 * 0.55;
-          rotZ = 0.34;
-          scale = THREE.MathUtils.lerp(0.56, 0.68, enter4) * (1 - exit4 * 0.35);
+          rotY = -0.46 + s4 * 0.52;
+          rotZ = 0.22;
+          scale = THREE.MathUtils.lerp(0.52, 0.62, enter4) * (1 - exit4 * 0.35);
         } else {
           // Chapters VI -> VII -> VIII: single unbroken parametric arc u678 in [0, 3]
-          const standVertical = THREE.MathUtils.smoothstep(u678, 0.2, 0.78);
-          const toHelix = THREE.MathUtils.smoothstep(u678, 0.92, 1.06);
-          const settle8 = THREE.MathUtils.smoothstep(u678, 1.92, 2.06);
+          const standVertical = THREE.MathUtils.smoothstep(u678, 0.18, 0.72);
+          const toHelix = THREE.MathUtils.smoothstep(u678, 0.94, 1.04);
+          const settle8 = THREE.MathUtils.smoothstep(u678, 1.94, 2.04);
 
-          const x6 = THREE.MathUtils.lerp(3.8, 1.86, enter6);
-          const x7 = THREE.MathUtils.lerp(x6, -1.86, toHelix);
-          rx = THREE.MathUtils.lerp(x7, 1.64, settle8) + exit8 * 2.5;
+          // In Ch VI, rifle frames subtly behind the Allegory Colonnade & Medallion;
+          // In Ch VII, locks vertically beside DNA Helix & Astrolabe on left;
+          // In Ch VIII, rests horizontally on the Obsidian & Gold Pedestal beneath the Caesura Beams on right.
+          const x6 = THREE.MathUtils.lerp(3.8, 2.28, enter6);
+          const x7 = THREE.MathUtils.lerp(x6, -1.78, toHelix);
+          rx = THREE.MathUtils.lerp(x7, 1.62, settle8) + exit8 * 2.5;
 
-          ry = THREE.MathUtils.lerp(Math.sin(t * 0.4) * 0.025, -0.05, settle8);
-          rz = 0.0;
+          const y6 = 0.08 + Math.sin(t * 0.4) * 0.025;
+          const y7 = THREE.MathUtils.lerp(y6, 0.0, toHelix);
+          ry = THREE.MathUtils.lerp(y7, -0.58, settle8);
+
+          const z6 = -0.78;
+          const z7 = THREE.MathUtils.lerp(z6, -0.35, toHelix);
+          rz = THREE.MathUtils.lerp(z7, 0.0, settle8);
 
           rotX = THREE.MathUtils.lerp(
             THREE.MathUtils.lerp(0.08, 0.04, toHelix),
@@ -91,22 +110,21 @@ function SceneChoreography() {
             settle8
           );
 
-          // Continuous yaw across Ch VI -> Ch VII (locked to Helix) -> Ch VIII (resting on Pedestal)
-          const yaw6 = -0.42 + THREE.MathUtils.clamp(u678, 0, 1) * 0.67;
-          const yaw7 = yaw6 + THREE.MathUtils.clamp(u678 - 1.0, 0, 1) * 1.15;
+          const yaw6 = -0.48 + THREE.MathUtils.clamp(u678, 0, 1) * 0.62;
+          const yaw7 = yaw6 + THREE.MathUtils.clamp(u678 - 1.0, 0, 1) * 1.1;
           rotY =
-            THREE.MathUtils.lerp(yaw7, -0.4, settle8) +
+            THREE.MathUtils.lerp(yaw7, -0.36, settle8) +
             Math.sin(t * 0.22) * 0.03 * (1 - settle8);
 
           rotZ = THREE.MathUtils.lerp(
-            THREE.MathUtils.lerp(0.32, Math.PI / 2, standVertical),
+            THREE.MathUtils.lerp(0.28, Math.PI / 2, standVertical),
             0.0,
             settle8
           );
 
-          const sc6 = THREE.MathUtils.lerp(0.62, 0.76, enter6);
-          const sc7 = THREE.MathUtils.lerp(sc6, 0.7, toHelix);
-          scale = THREE.MathUtils.lerp(sc7, 0.66, settle8) * (1 - exit8 * 0.35);
+          const sc6 = THREE.MathUtils.lerp(0.48, 0.54, enter6);
+          const sc7 = THREE.MathUtils.lerp(sc6, 0.64, toHelix);
+          scale = THREE.MathUtils.lerp(sc7, 0.62, settle8) * (1 - exit8 * 0.35);
         }
 
         rifle.position.set(rx, ry, rz);
@@ -116,78 +134,141 @@ function SceneChoreography() {
     }
 
     // =========================================================================
-    // 2. OBSIDIAN & GOLD RELIC PEDESTAL (Rises smoothly beneath resting rifle in Ch VIII)
+    // 1B. THREE-GENERATION SIGNET RINGS (Chapter IV, suspended above the rifle)
     // =========================================================================
-    const pedestal = pedestalRigRef.current;
-    if (pedestal) {
-      const enter8 = THREE.MathUtils.smoothstep(s8, 0.0, 0.1);
-      const exit8 = THREE.MathUtils.smoothstep(s8, 0.86, 0.99);
-      const presence = enter8 * (1 - exit8);
-      pedestal.visible = presence > 0.005;
-
-      if (pedestal.visible) {
-        const px = 1.64 + exit8 * 2.5;
-        const py = THREE.MathUtils.lerp(-1.8, -0.18, enter8);
-        pedestal.position.set(px, py, 0.0);
-        pedestal.rotation.set(0.14, -0.4, 0.0);
-        pedestal.scale.setScalar(0.66 * (1 - exit8 * 0.35));
+    const signets = signetsRigRef.current;
+    if (signets) {
+      signets.visible = vis4 > 0.005;
+      if (signets.visible) {
+        const sx = THREE.MathUtils.lerp(3.4, 1.56, enter4) + exit4 * 2.4;
+        const sy = 0.66 + Math.sin(t * 0.42) * 0.025;
+        signets.position.set(sx, sy, 0.14);
+        signets.scale.setScalar(THREE.MathUtils.lerp(0.55, 0.72, enter4) * (1 - exit4 * 0.35));
       }
     }
 
     // =========================================================================
-    // 3. BAROQUE GOLD HEIRLOOM MIRROR (Chapter V)
+    // 2. OBSIDIAN & GOLD RELIC PEDESTAL + CAESURA BEAMS (Chapter VIII, right half)
+    // =========================================================================
+    const enter8 = THREE.MathUtils.smoothstep(s8, 0.0, 0.06);
+    const exit8Local = THREE.MathUtils.smoothstep(s8, 0.92, 0.99);
+    const presence8 = enter8 * (1 - exit8Local);
+
+    const pedestal = pedestalRigRef.current;
+    if (pedestal) {
+      pedestal.visible = presence8 > 0.005;
+      if (pedestal.visible) {
+        const px = 1.62 + exit8Local * 2.5;
+        const py = THREE.MathUtils.lerp(-1.9, -0.71, enter8);
+        pedestal.position.set(px, py, 0.0);
+        pedestal.rotation.set(0.14, -0.36, 0.0);
+        pedestal.scale.setScalar(0.62 * (1 - exit8Local * 0.35));
+      }
+    }
+
+    const caesura = caesuraRigRef.current;
+    if (caesura) {
+      caesura.visible = presence8 > 0.005;
+      if (caesura.visible) {
+        const cx = THREE.MathUtils.lerp(3.4, 1.58, enter8) + exit8Local * 2.4;
+        const cy = 0.44 + Math.sin(t * 0.36) * 0.02;
+        caesura.position.set(cx, cy, -0.08);
+        caesura.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.74, enter8) * (1 - exit8Local * 0.35));
+      }
+    }
+
+    // =========================================================================
+    // 3. BAROQUE GOLD HEIRLOOM MIRROR + FRECKLE CONSTELLATION & LOCKET (Chapter V)
     // =========================================================================
     const heirloom = heirloomRigRef.current;
     if (heirloom) {
-      const enter5 = THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
-      const exit5 = THREE.MathUtils.smoothstep(s5, 0.86, 0.99);
+      const enter5 = THREE.MathUtils.smoothstep(s5, 0.0, 0.05);
+      const exit5 = THREE.MathUtils.smoothstep(s5, 0.92, 0.99);
       const presence = enter5 * (1 - exit5);
 
       heirloom.visible = presence > 0.005;
       if (heirloom.visible) {
-        const hx = THREE.MathUtils.lerp(-3.5, -1.36, enter5) - exit5 * 2.2;
-        const hy = -0.06 + Math.sin(t * 0.45) * 0.03;
-        const hz = 0.1;
+        const hx = THREE.MathUtils.lerp(-3.5, -1.62, enter5) - exit5 * 2.2;
+        const hy = -0.02 + Math.sin(t * 0.45) * 0.03;
+        const hz = 0.08;
         heirloom.position.set(hx, hy, hz);
-        heirloom.rotation.set(0.04, 0.18 + Math.sin(t * 0.28) * 0.08 + (s5 - 0.5) * 0.7, 0.02);
-        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.62, 0.86, enter5) * (1 - exit5 * 0.35));
+        heirloom.rotation.set(0.04, 0.22 + Math.sin(t * 0.28) * 0.06 + (s5 - 0.5) * 0.55, 0.02);
+        heirloom.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.76, enter5) * (1 - exit5 * 0.35));
       }
     }
 
     // =========================================================================
-    // 4. MOLECULAR-JEWELRY DNA DOUBLE HELIX (Chapters VII & IX, purely scroll-driven twist)
+    // 3B. ALLEGORY COLONNADE & CAMPAIGN MEDALLION (Chapter VI, right half)
     // =========================================================================
+    const colonnade = colonnadeRigRef.current;
+    if (colonnade) {
+      const enter6Local = THREE.MathUtils.smoothstep(s6, 0.0, 0.05);
+      const exit6Local = THREE.MathUtils.smoothstep(s6, 0.92, 0.99);
+      const presence6 = enter6Local * (1 - exit6Local);
+
+      colonnade.visible = presence6 > 0.005;
+      if (colonnade.visible) {
+        const cx = THREE.MathUtils.lerp(3.5, 1.54, enter6Local) + exit6Local * 2.4;
+        const cy = 0.02 + Math.sin(t * 0.38) * 0.02;
+        colonnade.position.set(cx, cy, 0.14);
+        colonnade.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.76, enter6Local) * (1 - exit6Local * 0.35));
+      }
+    }
+
+    // =========================================================================
+    // 4. MOLECULAR-JEWELRY DNA DOUBLE HELIX + ASTROLABE (Ch VII) + HOURGLASS (Ch IX)
+    // =========================================================================
+    const enter7 = THREE.MathUtils.smoothstep(s7, 0.0, 0.05);
+    const exit7 = THREE.MathUtils.smoothstep(s7, 0.92, 0.99);
+    const vis7 = enter7 * (1 - exit7);
+
+    const enter9 = THREE.MathUtils.smoothstep(s9, 0.0, 0.05);
+    const exit9 = THREE.MathUtils.smoothstep(s9, 0.92, 0.99);
+    const vis9 = enter9 * (1 - exit9);
+
+    const exit10 = 1 - THREE.MathUtils.smoothstep(s10, 0.0, 0.16);
+    const helixPresence = Math.max(vis7, vis9) * exit10;
+
     const helix = helixRigRef.current;
     if (helix) {
-      const enter7 = THREE.MathUtils.smoothstep(s7, 0.0, 0.08);
-      const exit7 = THREE.MathUtils.smoothstep(s7, 0.86, 0.99);
-      const vis7 = enter7 * (1 - exit7);
-
-      const enter9 = THREE.MathUtils.smoothstep(s9, 0.0, 0.08);
-      const exit9 = THREE.MathUtils.smoothstep(s9, 0.86, 0.98);
-      const vis9 = enter9 * (1 - exit9);
-
-      const exit10 = 1 - THREE.MathUtils.smoothstep(s10, 0.0, 0.2);
-      const presence = Math.max(vis7, vis9) * exit10;
-      helix.visible = presence > 0.005;
-
+      helix.visible = helixPresence > 0.005;
       if (helix.visible) {
         const isCh9 = vis9 > vis7;
         const enter = isCh9 ? enter9 : enter7;
         const exit = isCh9 ? exit9 : exit7;
 
-        const hx = THREE.MathUtils.lerp(-3.8, -1.86, enter) - exit * 2.4;
+        const hx = THREE.MathUtils.lerp(-3.8, -1.78, enter) - exit * 2.4;
         const hy = Math.sin(t * 0.35) * 0.03;
         const hz = -0.15;
 
-        // Ch VII locks rotation to vertical rifle; Ch IX rotates slowly with scroll progress
         const rotY = isCh9
-          ? -0.35 + s9 * 1.35 + Math.sin(t * 0.22) * 0.04
-          : 0.25 + s7 * 1.15 + Math.sin(t * 0.22) * 0.03;
+          ? -0.35 + s9 * 1.45 + Math.sin(t * 0.22) * 0.04
+          : 0.25 + s7 * 1.25 + Math.sin(t * 0.22) * 0.03;
 
         helix.position.set(hx, hy, hz);
         helix.rotation.set(0.04, rotY, 0.0);
-        helix.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.8, enter) * (1 - exit * 0.35));
+        helix.scale.setScalar(THREE.MathUtils.lerp(0.54, 0.74, enter) * (1 - exit * 0.35));
+      }
+    }
+
+    const astrolabe = astrolabeRigRef.current;
+    if (astrolabe) {
+      astrolabe.visible = vis7 > 0.005;
+      if (astrolabe.visible) {
+        const ax = THREE.MathUtils.lerp(-3.8, -1.78, enter7) - exit7 * 2.4;
+        astrolabe.position.set(ax, Math.sin(t * 0.35) * 0.03, -0.12);
+        astrolabe.scale.setScalar(THREE.MathUtils.lerp(0.52, 0.72, enter7) * (1 - exit7 * 0.35));
+      }
+    }
+
+    const hourglass = hourglassRigRef.current;
+    if (hourglass) {
+      const hgPresence = vis9 * exit10;
+      hourglass.visible = hgPresence > 0.005;
+      if (hourglass.visible) {
+        const gx = THREE.MathUtils.lerp(-3.8, -1.78, enter9) - exit9 * 2.4;
+        hourglass.position.set(gx, Math.sin(t * 0.35) * 0.03, -0.12);
+        hourglass.scale.setScalar(THREE.MathUtils.lerp(0.52, 0.74, enter9) * (1 - exit9 * 0.35));
       }
     }
   });
@@ -240,21 +321,49 @@ function SceneChoreography() {
         <BookSculpture />
       </Suspense>
 
+      {/* Chapter IV, VI, VII, VIII: Grandfather's Rifle + Braided Silk Threads */}
       <group ref={rifleRigRef} visible={false}>
         <RifleSculpture />
         <DisentangleThreads />
       </group>
 
+      {/* Chapter IV: Three Interlocking Generational Gold Signet Rings */}
+      <group ref={signetsRigRef} visible={false}>
+        <LineageSignetRings />
+      </group>
+
+      {/* Chapter V: Baroque Gold Mirror + Freckle Constellation & Opening Keepsake Locket */}
+      <group ref={heirloomRigRef} visible={false}>
+        <HeirloomSculpture />
+        <HeirloomConstellation />
+      </group>
+
+      {/* Chapter VI: Military Campaign Medallion + Woven Carpet Plinth & Classical Isolation Colonnade */}
+      <group ref={colonnadeRigRef} visible={false}>
+        <AllegoryColonnade />
+      </group>
+
+      {/* Chapter VII & IX: Molecular-Jewelry DNA Double Helix */}
+      <group ref={helixRigRef} visible={false}>
+        <HelixSculpture />
+      </group>
+
+      {/* Chapter VII: Antique Brass Colonial Astrolabe & Armillary Sphere */}
+      <group ref={astrolabeRigRef} visible={false}>
+        <ColonialAstrolabe />
+      </group>
+
+      {/* Chapter VIII: Obsidian & Gold Relic Pedestal + Floating Machined-Brass Caesura Beams */}
       <group ref={pedestalRigRef} visible={false}>
         <RelicPedestal />
       </group>
-
-      <group ref={heirloomRigRef} visible={false}>
-        <HeirloomSculpture />
+      <group ref={caesuraRigRef} visible={false}>
+        <CaesuraBeams />
       </group>
 
-      <group ref={helixRigRef} visible={false}>
-        <HelixSculpture />
+      {/* Chapter IX: Enjambed Golden Couplet Ribbons & Turned Brass Hourglass */}
+      <group ref={hourglassRigRef} visible={false}>
+        <EnjambedHourglass />
       </group>
 
       <EmberField />
