@@ -42,13 +42,13 @@ function SceneChoreography() {
     // =========================================================================
     const rifle = rifleRigRef.current;
     if (rifle) {
-      const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.28);
-      const exit4 = THREE.MathUtils.smoothstep(s4, 0.78, 0.99);
+      const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.08);
+      const exit4 = THREE.MathUtils.smoothstep(s4, 0.86, 0.99);
       const vis4 = enter4 * (1 - exit4);
 
       const u678 = s6 + s7 + s8;
-      const enter6 = THREE.MathUtils.smoothstep(u678, 0.0, 0.32);
-      const exit8 = THREE.MathUtils.smoothstep(u678, 2.76, 2.99);
+      const enter6 = THREE.MathUtils.smoothstep(u678, 0.0, 0.08);
+      const exit8 = THREE.MathUtils.smoothstep(u678, 2.86, 2.99);
       const vis678 = enter6 * (1 - exit8);
 
       const active = vis4 > 0.005 || vis678 > 0.005;
@@ -74,9 +74,9 @@ function SceneChoreography() {
           scale = THREE.MathUtils.lerp(0.56, 0.68, enter4) * (1 - exit4 * 0.35);
         } else {
           // Chapters VI -> VII -> VIII: single unbroken parametric arc u678 in [0, 3]
-          const standVertical = THREE.MathUtils.smoothstep(u678, 0.22, 0.86);
-          const toHelix = THREE.MathUtils.smoothstep(u678, 1.0, 1.45);
-          const settle8 = THREE.MathUtils.smoothstep(u678, 2.0, 2.55);
+          const standVertical = THREE.MathUtils.smoothstep(u678, 0.2, 0.78);
+          const toHelix = THREE.MathUtils.smoothstep(u678, 0.92, 1.06);
+          const settle8 = THREE.MathUtils.smoothstep(u678, 1.92, 2.06);
 
           const x6 = THREE.MathUtils.lerp(3.8, 1.86, enter6);
           const x7 = THREE.MathUtils.lerp(x6, -1.86, toHelix);
@@ -120,8 +120,8 @@ function SceneChoreography() {
     // =========================================================================
     const pedestal = pedestalRigRef.current;
     if (pedestal) {
-      const enter8 = THREE.MathUtils.smoothstep(s8, 0.14, 0.56);
-      const exit8 = THREE.MathUtils.smoothstep(s8, 0.76, 0.99);
+      const enter8 = THREE.MathUtils.smoothstep(s8, 0.0, 0.1);
+      const exit8 = THREE.MathUtils.smoothstep(s8, 0.86, 0.99);
       const presence = enter8 * (1 - exit8);
       pedestal.visible = presence > 0.005;
 
@@ -139,8 +139,8 @@ function SceneChoreography() {
     // =========================================================================
     const heirloom = heirloomRigRef.current;
     if (heirloom) {
-      const enter5 = THREE.MathUtils.smoothstep(s5, 0.0, 0.22);
-      const exit5 = THREE.MathUtils.smoothstep(s5, 0.76, 0.99);
+      const enter5 = THREE.MathUtils.smoothstep(s5, 0.0, 0.08);
+      const exit5 = THREE.MathUtils.smoothstep(s5, 0.86, 0.99);
       const presence = enter5 * (1 - exit5);
 
       heirloom.visible = presence > 0.005;
@@ -159,12 +159,12 @@ function SceneChoreography() {
     // =========================================================================
     const helix = helixRigRef.current;
     if (helix) {
-      const enter7 = THREE.MathUtils.smoothstep(s7, 0.05, 0.36);
-      const exit7 = THREE.MathUtils.smoothstep(s7, 0.76, 0.99);
+      const enter7 = THREE.MathUtils.smoothstep(s7, 0.0, 0.08);
+      const exit7 = THREE.MathUtils.smoothstep(s7, 0.86, 0.99);
       const vis7 = enter7 * (1 - exit7);
 
-      const enter9 = THREE.MathUtils.smoothstep(s9, 0.0, 0.32);
-      const exit9 = THREE.MathUtils.smoothstep(s9, 0.74, 0.98);
+      const enter9 = THREE.MathUtils.smoothstep(s9, 0.0, 0.08);
+      const exit9 = THREE.MathUtils.smoothstep(s9, 0.86, 0.98);
       const vis9 = enter9 * (1 - exit9);
 
       const exit10 = 1 - THREE.MathUtils.smoothstep(s10, 0.0, 0.2);

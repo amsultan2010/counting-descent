@@ -44,16 +44,10 @@ export default function FormLineageScene({ onOpenEvidence }: FormLineageScenePro
       });
 
       tl.fromTo(
-        ".ch8-stage",
-        { autoAlpha: 0.35, y: 12 },
-        { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" },
-        0
-      );
-      tl.fromTo(
         ".ch8-caesura-bar",
         { scaleX: 0.35, opacity: 0.35 },
         { scaleX: 1, opacity: 0.8, duration: 0.4, ease: "none" },
-        0.24
+        0.28
       );
     },
     { scope: sectionRef }
@@ -63,7 +57,7 @@ export default function FormLineageScene({ onOpenEvidence }: FormLineageScenePro
     <section
       id="chapter-form-lineage"
       ref={sectionRef}
-      className="relative z-10 min-h-[260vh]"
+      className="relative z-10 min-h-screen"
       aria-label='Chapter VIII: Core Idea III in "a lineage"'
     >
       <TechniqueChapterPanel

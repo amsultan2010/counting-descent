@@ -44,16 +44,10 @@ export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDown
       });
 
       tl.fromTo(
-        ".ch5-stage",
-        { autoAlpha: 0.35, y: 12 },
-        { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" },
-        0
-      );
-      tl.fromTo(
         ".heirloom-word",
         { color: "#F3CE7A" },
         { color: "#FF8A38", duration: 0.42, ease: "none" },
-        0.22
+        0.18
       );
     },
     { scope: sectionRef }
@@ -63,7 +57,7 @@ export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDown
     <section
       id="chapter-shame-passed"
       ref={sectionRef}
-      className="relative z-10 min-h-[250vh]"
+      className="relative z-10 min-h-screen"
       aria-label='Chapter V: Core Idea I in "Passed Down"'
     >
       <TechniqueChapterPanel

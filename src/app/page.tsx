@@ -132,13 +132,13 @@ export default function HomePage() {
     const landingFractions: Record<string, number> = {
       "chapter-hero": 0,
       "chapter-thesis": 0.22,
-      "chapter-poems": 0.22,
-      "chapter-shame-lineage": 0.28,
-      "chapter-shame-passed": 0.24,
-      "chapter-allegory-lineage": 0.34,
-      "chapter-allegory-passed": 0.48,
-      "chapter-form-lineage": 0.56,
-      "chapter-form-passed": 0.34,
+      "chapter-poems": 0.08,
+      "chapter-shame-lineage": 0.04,
+      "chapter-shame-passed": 0.04,
+      "chapter-allegory-lineage": 0.04,
+      "chapter-allegory-passed": 0.05,
+      "chapter-form-lineage": 0.05,
+      "chapter-form-passed": 0.04,
       "chapter-synthesis": 0.45,
     };
     const frac = landingFractions[id] ?? 0.15;

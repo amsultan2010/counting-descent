@@ -44,16 +44,10 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
       });
 
       tl.fromTo(
-        ".ch9-stage",
-        { autoAlpha: 0.35, y: 12 },
-        { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" },
-        0
-      );
-      tl.fromTo(
         ".ch9-darkness",
         { color: "#F3CE7A" },
         { color: "#FF8A38", duration: 0.4, ease: "none" },
-        0.24
+        0.18
       );
     },
     { scope: sectionRef }
@@ -63,7 +57,7 @@ export default function FormPassedDownScene({ onOpenEvidence }: FormPassedDownSc
     <section
       id="chapter-form-passed"
       ref={sectionRef}
-      className="relative z-10 min-h-[250vh]"
+      className="relative z-10 min-h-screen"
       aria-label='Chapter IX: Core Idea III in "Passed Down"'
     >
       <TechniqueChapterPanel

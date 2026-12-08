@@ -45,22 +45,15 @@ export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneP
         },
       });
 
-      tl.fromTo(
-        ".ch4-stage",
-        { autoAlpha: 0.35, y: 12 },
-        { autoAlpha: 1, y: 0, duration: 0.1, ease: "power2.out" },
-        0
-      );
-
       tl.to(
         ".disentangle-char",
         {
-          x: (i: number) => (i - 5) * 1.4,
-          y: (i: number) => (i % 2 === 0 ? -2.5 : 2.5),
+          x: (i: number) => (i - 5) * 1.6,
+          y: (i: number) => (i % 2 === 0 ? -3 : 3),
           duration: 0.45,
           ease: "none",
         },
-        0.25
+        0.35
       );
     },
     { scope: sectionRef }
@@ -70,7 +63,7 @@ export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneP
     <section
       id="chapter-shame-lineage"
       ref={sectionRef}
-      className="relative z-10 min-h-[260vh]"
+      className="relative z-10 min-h-screen"
       aria-label='Chapter IV: Core Idea I in "a lineage"'
     >
       <TechniqueChapterPanel
