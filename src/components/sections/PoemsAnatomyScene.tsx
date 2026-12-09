@@ -27,6 +27,12 @@ export default function PoemsAnatomyScene() {
             setActiveChapter(3);
           }
         },
+        onLeave: () => {
+          scrollStore.s3 = 1;
+        },
+        onLeaveBack: () => {
+          scrollStore.s3 = 0;
+        },
       });
     },
     { scope: sectionRef }

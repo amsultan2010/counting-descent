@@ -26,6 +26,12 @@ export default function ThesisScene() {
             setActiveChapter(2);
           }
         },
+        onLeave: () => {
+          scrollStore.s2 = 1;
+        },
+        onLeaveBack: () => {
+          scrollStore.s2 = 0;
+        },
       });
     },
     { scope: sectionRef }
