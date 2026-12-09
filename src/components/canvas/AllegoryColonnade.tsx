@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { smoothScroll } from "@/lib/scrollStore";
+import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const IVORY_COLUMN_COUNT = 8;
 
@@ -292,18 +292,19 @@ export default function AllegoryColonnade() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const stepForward = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1);
+    const u = smoothSlotProgress["ch6-colonnade"];
+    const stepForward = THREE.MathUtils.smoothstep(u, 0.2, 0.65);
 
     if (colonnadeGroupRef.current) {
       colonnadeGroupRef.current.rotation.set(
-        0.16 + stepForward * 0.08,
-        -0.28 + stepForward * 0.36 + Math.sin(t * 0.25) * 0.05,
+        0.15 + stepForward * 0.09,
+        -0.38 + u * 0.72 + Math.sin(t * 0.14) * 0.02,
         0
       );
     }
 
     if (goldPillarRef.current) {
-      goldPillarRef.current.position.set(0, 0.14, 0.72 + stepForward * 0.22);
+      goldPillarRef.current.position.set(0, 0.14, 0.68 + stepForward * 0.26);
     }
   });
 

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { smoothScroll } from "@/lib/scrollStore";
+import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const SAND_GRAIN_COUNT = 54;
 const FINIAL_COUNT = 16;
@@ -247,22 +247,24 @@ export default function EnjambedHourglass() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const timeShift = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1);
+    const u = smoothSlotProgress["ch9-hourglass"];
+    // Smoothly drains sand and warms from bright present gold to nostalgic amber across Tech 17 (u ~ 0.17) -> Tech 18 (u ~ 0.52) -> Compare (u ~ 0.84)
+    const timeShift = THREE.MathUtils.smoothstep(u, 0.14, 0.78);
     if (glowLightRef.current) {
       colorScratch.copy(colorPresent).lerp(colorPast, timeShift);
       glowLightRef.current.color.copy(colorScratch);
     }
 
     if (hourglassGroupRef.current) {
-      hourglassGroupRef.current.position.set(0, Math.sin(t * 0.52) * 0.035, 0);
+      hourglassGroupRef.current.position.set(0, Math.sin(t * 0.24) * 0.02, 0);
       hourglassGroupRef.current.rotation.set(
         0.1,
-        0.24 + timeShift * 0.55 + Math.sin(t * 0.3) * 0.08,
+        0.2 + u * 0.72 + Math.sin(t * 0.16) * 0.03,
         -0.06 + timeShift * 0.12
       );
     }
 
-    const drain = THREE.MathUtils.clamp(0.24 + timeShift * 0.68, 0.14, 0.92);
+    const drain = THREE.MathUtils.clamp(0.18 + timeShift * 0.74, 0.14, 0.92);
     if (upperSandRef.current) {
       const rem = 1 - drain * 0.78;
       upperSandRef.current.scale.set(rem, rem, rem);
@@ -276,10 +278,10 @@ export default function EnjambedHourglass() {
     if (gMesh) {
       for (let i = 0; i < SAND_GRAIN_COUNT; i++) {
         const s = grainSeeds[i];
-        const fall = (t * 0.44 + s.offset) % 1;
+        const fall = (t * 0.18 + s.offset) % 1;
         const y = THREE.MathUtils.lerp(0.06, -0.78, fall);
         dummy.position.set(s.xJitter * (0.35 + fall), y, s.zJitter * (0.35 + fall));
-        dummy.rotation.set(t + i, t * 1.4, 0);
+        dummy.rotation.set(t * 0.4 + i, t * 0.5, 0);
         dummy.scale.setScalar(s.scale * (1 - fall * 0.2));
         dummy.updateMatrix();
         gMesh.setMatrixAt(i, dummy.matrix);

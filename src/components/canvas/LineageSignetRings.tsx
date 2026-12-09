@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { smoothScroll } from "@/lib/scrollStore";
+import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const MILGRAIN_PER_RING = 36;
 
@@ -328,23 +328,25 @@ export default function LineageSignetRings() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const strain = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1) * 0.45;
+    const u = smoothSlotProgress["ch4-signets"];
+    // Slowly turns 1:1 with scroll across Opener & Tech 1; Ring III gently strains upward near the handoff
+    const strain = THREE.MathUtils.smoothstep(u, 0.45, 0.82);
 
     if (ring1Ref.current) {
-      ring1Ref.current.position.set(-0.04, -0.58 + Math.sin(t * 0.55) * 0.025, 0);
-      ring1Ref.current.rotation.set(0.36, -0.25 + strain * 0.6 + t * 0.14, 0.14);
+      ring1Ref.current.position.set(-0.04, -0.58 + Math.sin(t * 0.26) * 0.015, 0);
+      ring1Ref.current.rotation.set(0.36, -0.3 + u * 0.95 + t * 0.03, 0.14);
     }
     if (ring2Ref.current) {
-      ring2Ref.current.position.set(0.05, 0.0 + Math.sin(t * 0.55 + 1.1) * 0.025, 0.04);
-      ring2Ref.current.rotation.set(0.26, 0.85 - strain * 0.5 - t * 0.16, 0.82);
+      ring2Ref.current.position.set(0.05, 0.0 + Math.sin(t * 0.26 + 1.1) * 0.015, 0.04);
+      ring2Ref.current.rotation.set(0.26, 0.85 - u * 0.8 - t * 0.03, 0.82);
     }
     if (ring3Ref.current) {
       ring3Ref.current.position.set(
-        -0.02 + strain * 0.12,
-        0.58 + strain * 0.16 + Math.sin(t * 0.55 + 2.2) * 0.025,
+        -0.02 + strain * 0.14,
+        0.58 + strain * 0.22 + Math.sin(t * 0.26 + 2.2) * 0.015,
         0.02
       );
-      ring3Ref.current.rotation.set(0.38 - strain * 0.1, -0.18 + strain * 0.7 + t * 0.18, -0.14);
+      ring3Ref.current.rotation.set(0.38 - strain * 0.12, -0.22 + u * 1.05 + t * 0.035, -0.14);
     }
   });
 

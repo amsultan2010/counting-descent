@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { smoothScroll } from "@/lib/scrollStore";
+import { smoothSlotProgress } from "@/lib/scrollStore";
 
 interface MonolithSegDef {
   width: number;
@@ -239,18 +239,19 @@ export default function CaesuraBeams() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    // Fused solid unbroken block on Opener + Technique 13 (beatPhase = 0); wide caesuras open smoothly on Technique 14 (beatPhase = 1)
-    const splitOpen = THREE.MathUtils.clamp(smoothScroll.beatPhase, 0, 1);
+    const u = smoothSlotProgress["ch8-caesura"];
+    // Fused unbroken block through Opener (u ~ 0.17) & Tech 13 (u ~ 0.50); slowly fractures wide open across 90vh of scroll into Tech 14 (u ~ 0.83)
+    const splitOpen = THREE.MathUtils.smoothstep(u, 0.52, 0.82);
 
     if (rootGroupRef.current) {
-      rootGroupRef.current.rotation.y = -0.28 + Math.sin(t * 0.3) * 0.05;
+      rootGroupRef.current.rotation.y = -0.28 + Math.sin(t * 0.16) * 0.025;
       rootGroupRef.current.rotation.x = 0.08;
     }
 
     trackMat.opacity = THREE.MathUtils.lerp(0.12, 0.72, splitOpen);
 
     MONOLITH_ROWS.forEach((row, rIdx) => {
-      const floatY = Math.sin(t * 0.65 + rIdx * 0.6) * 0.018 * splitOpen;
+      const floatY = Math.sin(t * 0.3 + rIdx * 0.6) * 0.012 * splitOpen;
       row.segments.forEach((seg, sIdx) => {
         const grp = segRefs.current[rIdx]?.[sIdx];
         if (!grp) return;

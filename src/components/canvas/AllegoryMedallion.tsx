@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { smoothScroll } from "@/lib/scrollStore";
+import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const STUD_COUNT = 24;
 
@@ -308,13 +308,13 @@ export default function AllegoryMedallion() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const s6 = smoothScroll.s6;
+    const u = smoothSlotProgress["ch6-medallion"];
     if (groupRef.current) {
-      groupRef.current.position.set(0, -0.32 + Math.sin(t * 0.52) * 0.03, 0);
+      groupRef.current.position.set(0, -0.32 + Math.sin(t * 0.25) * 0.018, 0);
       groupRef.current.rotation.set(
         0.06,
-        -0.28 + s6 * 0.9 + Math.sin(t * 0.34) * 0.08,
-        Math.sin(t * 0.42) * 0.025
+        -0.32 + u * 0.68 + Math.sin(t * 0.16) * 0.03,
+        Math.sin(t * 0.2) * 0.012
       );
     }
   });

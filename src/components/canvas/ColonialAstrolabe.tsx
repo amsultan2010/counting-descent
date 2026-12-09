@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { smoothScroll } from "@/lib/scrollStore";
+import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const RIVET_COUNT = 36;
 
@@ -296,23 +296,23 @@ export default function ColonialAstrolabe() {
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
-    const s7 = smoothScroll.s7;
+    const u = smoothSlotProgress["ch7-astrolabe"];
 
     if (outerMeridianRef.current) {
-      outerMeridianRef.current.rotation.set(0.2, 0.25 + s7 * 1.1 + t * 0.08, 0.14);
+      outerMeridianRef.current.rotation.set(0.2, 0.2 + u * 0.9 + t * 0.022, 0.14);
     }
     if (eclipticRef.current) {
-      eclipticRef.current.rotation.set(0.42, -s7 * 1.5 - t * 0.12, 0.36);
+      eclipticRef.current.rotation.set(0.42, -u * 1.25 - t * 0.028, 0.36);
     }
     if (innerRingRef.current) {
-      innerRingRef.current.rotation.set(0.18 + s7 * 0.8, s7 * 1.9 + t * 0.14, -0.26);
+      innerRingRef.current.rotation.set(0.18 + u * 0.65, u * 1.55 + t * 0.032, -0.26);
     }
     if (globeRef.current) {
-      globeRef.current.rotation.y = t * 0.18 + s7 * 2.2;
+      globeRef.current.rotation.y = u * 1.85 + t * 0.04;
       globeRef.current.rotation.x = 0.22;
     }
     if (alidadeRef.current) {
-      alidadeRef.current.rotation.z = 0.3 + s7 * Math.PI * 1.2;
+      alidadeRef.current.rotation.z = 0.25 + u * Math.PI * 0.95;
     }
   });
 
