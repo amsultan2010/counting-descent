@@ -65,8 +65,9 @@ export default function FormLineageScene({ onOpenEvidence }: FormLineageScenePro
         stageClassName="ch8-stage"
         label='Core Idea III · "a lineage" (3 Techniques)'
         heading="Poetic form decides which histories can be pushed back against, and which ones stay permanent."
-        openerSculpture="ch8-caesura"
-        openerPhase={0.0}
+        groupASlot="ch8-caesura"
+        groupBSlot="ch8-pedestal"
+        groupATechniqueCount={2}
         techniques={[
           {
             number: 13,
@@ -74,8 +75,6 @@ export default function FormLineageScene({ onOpenEvidence }: FormLineageScenePro
             quote: <>&ldquo;i was named... back where it belongs&rdquo;</>,
             takeaway:
               "Removes sentence stops so three generations blur together in one unbroken block.",
-            sculpture: "ch8-caesura",
-            beatPhase: 0.0,
           },
           {
             number: 14,
@@ -94,8 +93,6 @@ export default function FormLineageScene({ onOpenEvidence }: FormLineageScenePro
             ),
             takeaway:
               "Visual spaces across every line mimic hesitation and tangled, broken memory.",
-            sculpture: "ch8-caesura",
-            beatPhase: 1.0,
           },
           {
             number: 15,
@@ -110,13 +107,9 @@ export default function FormLineageScene({ onOpenEvidence }: FormLineageScenePro
             ),
             takeaway:
               'Repeating "i am trying" claims active agency to confront and set the burden down.',
-            sculpture: "ch8-pedestal",
-            beatPhase: 1.0,
           },
         ]}
         compareLine="Compare with 'Passed Down': fractured form fighting for active control vs. spilling couplets that settle into quiet permanence."
-        compareSculpture="ch8-pedestal"
-        comparePhase={1.0}
         evidenceTopic="form"
         evidenceAriaLabel="Open Evidence Key: Core Idea 3, Poetic Form and Tone"
         onOpenEvidence={onOpenEvidence}

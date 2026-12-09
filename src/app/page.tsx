@@ -48,12 +48,12 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    // Silky, responsive gallery-paced Lenis scroll synced tightly to GSAP ScrollTrigger
+    // Slow, weighted, ultra-smooth museum gallery scroll synced 1:1 to every 3D sculpture
     const lenis = new Lenis({
-      lerp: 0.115,
-      wheelMultiplier: 0.94,
+      lerp: 0.052,
+      wheelMultiplier: 0.52,
       smoothWheel: true,
-      touchMultiplier: 1.05,
+      touchMultiplier: 0.82,
     });
     lenisRef.current = lenis;
 
@@ -145,10 +145,13 @@ export default function HomePage() {
     const top = target.getBoundingClientRect().top + window.scrollY;
     const scrollTarget = Math.max(0, top + target.offsetHeight * frac);
 
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
     if (lenisRef.current) {
       lenisRef.current.scrollTo(scrollTarget, {
-        duration: 1.55,
-        easing: (t: number) => 1 - Math.pow(1 - t, 3),
+        duration: 2.3,
+        easing: easeInOutCubic,
       });
     } else {
       window.scrollTo({ top: scrollTarget, behavior: "smooth" });
@@ -156,10 +159,12 @@ export default function HomePage() {
   }, []);
 
   const scrollToTop = useCallback(() => {
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, {
-        duration: 1.8,
-        easing: (t: number) => 1 - Math.pow(1 - t, 3),
+        duration: 2.6,
+        easing: easeInOutCubic,
       });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });

@@ -65,8 +65,8 @@ export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDown
         stageClassName="ch5-stage"
         label='Core Idea I · "Passed Down" (3 Techniques)'
         heading="While 'a lineage' frames shame as an outside weapon, 'Passed Down' turns it into an inescapable gift from a parent."
-        openerSculpture="ch5-mirror"
-        openerPhase={0.1}
+        groupASlot="ch5-mirror"
+        groupBSlot="ch5-locket"
         techniques={[
           {
             number: 4,
@@ -79,8 +79,6 @@ export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDown
               </>
             ),
             takeaway: "Flips a word meant for pride and value into childhood embarrassment.",
-            sculpture: "ch5-mirror",
-            beatPhase: 0.7,
           },
           {
             number: 5,
@@ -92,8 +90,6 @@ export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDown
               </>
             ),
             takeaway: "Blunt, honest wording exposes how deeply that shame sat inside him.",
-            sculpture: "ch5-locket",
-            beatPhase: 0.75,
           },
           {
             number: 6,
@@ -101,13 +97,9 @@ export default function ShamePassedDownScene({ onOpenEvidence }: ShamePassedDown
             quote: <>&ldquo;always wondering why she couldn&apos;t just keep them to herself&rdquo;</>,
             takeaway:
               "Captures a child's quiet wish that an inherited trait could be handed back.",
-            sculpture: "ch5-locket",
-            beatPhase: 1.0,
           },
         ]}
         compareLine="Core Idea I takeaway: external violence knotted into a name vs. inherited skin that cannot be returned."
-        compareSculpture="ch5-locket"
-        comparePhase={1.0}
         evidenceTopic="shame"
         evidenceAriaLabel="Open Evidence Key: Core Idea 1, Inherited Shame and Family Identity"
         onOpenEvidence={onOpenEvidence}
