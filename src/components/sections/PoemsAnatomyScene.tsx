@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { A_LINEAGE_LINES, PASSED_DOWN_COUPLETS } from "@/data/content";
-import { scrollStore, setActiveChapter, setActiveSculpture } from "@/lib/scrollStore";
+import { scrollStore, setActiveChapter } from "@/lib/scrollStore";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -16,14 +16,6 @@ export default function PoemsAnatomyScene() {
     () => {
       const section = sectionRef.current;
       if (!section) return;
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: "bottom 42%",
-        onEnter: () => setActiveSculpture("none"),
-        onEnterBack: () => setActiveSculpture("none"),
-      });
 
       ScrollTrigger.create({
         trigger: section,

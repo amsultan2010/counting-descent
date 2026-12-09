@@ -71,8 +71,8 @@ export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneP
         stageClassName="ch4-stage"
         label='Core Idea I · "a lineage" (3 Techniques)'
         heading="Both speakers are caught between loving their family and resenting the history attached to them."
-        openerSculpture="ch4-signets"
-        openerPhase={0.1}
+        groupASlot="ch4-signets"
+        groupBSlot="ch4-rifle"
         techniques={[
           {
             number: 1,
@@ -80,16 +80,12 @@ export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneP
             quote: <>&ldquo;named after my father / who was named after his father&rdquo;</>,
             takeaway:
               "Links three generations immediately so his identity begins inside his grandfather's story.",
-            sculpture: "ch4-signets",
-            beatPhase: 0.65,
           },
           {
             number: 2,
             name: "Repeated Gun Symbolism",
             quote: <>&ldquo;the gun left his hand / but i don&apos;t think it ever left him&rdquo;</>,
             takeaway: "Turns a physical weapon into lasting trauma that stays in the family.",
-            sculpture: "ch4-rifle",
-            beatPhase: 0.0,
           },
           {
             number: 3,
@@ -108,13 +104,9 @@ export default function ShameLineageScene({ onOpenEvidence }: ShameLineageSceneP
               </>
             ),
             takeaway: "You cannot simply drop a legacy; you have to untangle yourself from it.",
-            sculpture: "ch4-rifle",
-            beatPhase: 1.0,
           },
         ]}
         compareLine="Compare with 'Passed Down': an external weapon he tries to pull apart vs. an intimate physical trait he cannot refuse."
-        compareSculpture="ch4-rifle"
-        comparePhase={1.0}
         evidenceTopic="shame"
         evidenceAriaLabel="Open Evidence Key: Core Idea 1, Inherited Shame and Family Identity"
         onOpenEvidence={onOpenEvidence}

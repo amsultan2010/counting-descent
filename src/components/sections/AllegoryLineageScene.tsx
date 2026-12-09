@@ -65,8 +65,8 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
         stageClassName="ch6-stage"
         label='Core Idea II · "a lineage" (3 Techniques)'
         heading="Systemic racism and colonialism survive across generations, in public institutions and inside the body."
-        openerSculpture="ch6-medallion"
-        openerPhase={0.1}
+        groupASlot="ch6-medallion"
+        groupBSlot="ch6-colonnade"
         techniques={[
           {
             number: 7,
@@ -81,8 +81,6 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
             ),
             takeaway:
               "Exposes a country that uses Black soldiers abroad and denies them dignity at home.",
-            sculpture: "ch6-medallion",
-            beatPhase: 0.75,
           },
           {
             number: 8,
@@ -95,8 +93,6 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
             ),
             takeaway:
               "Proves his grandfather's racial isolation never faded; it repeats in the speaker's own life.",
-            sculpture: "ch6-colonnade",
-            beatPhase: 0.35,
           },
           {
             number: 9,
@@ -104,13 +100,9 @@ export default function AllegoryLineageScene({ onOpenEvidence }: AllegoryLineage
             quote: <>&ldquo;most days i am still told i am picking up after white folks&rdquo;</>,
             takeaway:
               "Shifts from literal carpet cleaning to ongoing social labor expected today.",
-            sculpture: "ch6-colonnade",
-            beatPhase: 1.0,
           },
         ]}
         compareLine="Compare with 'Passed Down': public betrayal and labor hierarchies vs. colonial history written onto skin."
-        compareSculpture="ch6-colonnade"
-        comparePhase={1.0}
         evidenceTopic="allegory"
         evidenceAriaLabel="Open Evidence Key: Core Idea 2, Systemic Racism and Colonialism in Society vs. Biology"
         onOpenEvidence={onOpenEvidence}
