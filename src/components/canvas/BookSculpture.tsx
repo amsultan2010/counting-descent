@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
-import { smoothScroll } from "@/lib/scrollStore";
+import { scrollStore, smoothScroll } from "@/lib/scrollStore";
 
 const PAGE_SEGMENTS_X = 28;
 const PAGE_SEGMENTS_Y = 6;
@@ -802,6 +802,8 @@ export default function BookSculpture() {
   const sheet3Ref = useRef<THREE.Group>(null);
 
   const lastBendKeyRef = useRef<string>("");
+  const lastBookFadeRef = useRef<number>(1);
+  const jumpFadeRef = useRef<number>(1);
   const pointerRef = useRef({ x: 0, y: 0, active: false });
   const hoverOffsetRef = useRef({ x: 0, y: 0, rx: 0, ry: 0, rz: 0, sc: 0 });
   const projVec = useMemo(() => new THREE.Vector3(), []);
@@ -1086,23 +1088,52 @@ export default function BookSculpture() {
     if (!group) return;
 
     const t = state.clock.getElapsedTime();
+    const dt = Math.min(delta, 0.05);
     const s1 = smoothScroll.s1;
     const s2 = smoothScroll.s2;
     const s3 = smoothScroll.s3;
     const s4 = smoothScroll.s4;
     const s10 = smoothScroll.s10;
 
+    // Suppress book immediately while jumping directly to any middle chapter (IV-IX)
+    const jt = scrollStore.jumpTargetChapter;
+    const jumpTargetAlpha = jt !== null && jt >= 4 && jt <= 9 ? 0 : 1;
+    jumpFadeRef.current = THREE.MathUtils.damp(jumpFadeRef.current, jumpTargetAlpha, 22.0, dt);
+
     // Single unbroken parametric timeline uBook in [0, 3] across Chapters I -> II -> III
     const uBook = s1 + s2 + s3;
 
-    const closePhase = THREE.MathUtils.smoothstep(uBook, 2.66, 2.98);
-    const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.14);
+    // Close and clear cleanly BEFORE Chapter IV's left-side white heading enters the viewport
+    const closePhase = THREE.MathUtils.smoothstep(uBook, 2.46, 2.74);
+    const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.04);
     const exited = Math.max(closePhase, enter4);
     const return10 = THREE.MathUtils.smoothstep(s10, 0.06, 0.72);
 
-    const visible = exited < 0.99 || return10 > 0.01;
+    const isReturning = return10 > 0.01 && exited >= 0.98;
+    const bookFade =
+      (isReturning ? Math.pow(return10, 0.85) : Math.pow(1 - exited, 1.4)) * jumpFadeRef.current;
+
+    const visible = bookFade > 0.015;
     group.visible = visible;
     if (!visible) return;
+
+    const clampedFade = THREE.MathUtils.clamp(bookFade, 0, 1);
+    const fullyOpaque = clampedFade >= 0.995;
+    const targetFade = fullyOpaque ? 1 : clampedFade;
+    if (Math.abs(lastBookFadeRef.current - targetFade) >= 0.004 || (fullyOpaque && lastBookFadeRef.current !== 1)) {
+      lastBookFadeRef.current = targetFade;
+      const mats = Object.values(materials);
+      for (let i = 0; i < mats.length; i++) {
+        const m = mats[i];
+        m.opacity = targetFade;
+        const needTransparent = !fullyOpaque;
+        if (m.transparent !== needTransparent) {
+          m.transparent = needTransparent;
+          m.needsUpdate = true;
+        }
+        m.depthWrite = fullyOpaque || targetFade > 0.65;
+      }
+    }
 
     const openIn = THREE.MathUtils.smoothstep(uBook, 0.44, 0.88);
     const openAmount = openIn * (1 - closePhase) * (1 - return10);
@@ -1115,10 +1146,9 @@ export default function BookSculpture() {
     let rz = 0.02;
     let sc = 0.94;
 
-    const dt = Math.min(delta, 0.05);
     const hover = hoverOffsetRef.current;
 
-    if (return10 > 0.01 && exited >= 0.98) {
+    if (isReturning) {
       px = THREE.MathUtils.lerp(2.4, 0.22, return10);
       py = THREE.MathUtils.lerp(-1.5, -0.04, return10) + Math.sin(t * 0.45) * 0.03;
       pz = THREE.MathUtils.lerp(-2.2, -0.2, return10);
@@ -1193,14 +1223,14 @@ export default function BookSculpture() {
       const baseRz = THREE.MathUtils.lerp(0.02, 0.0, divePhase);
       const baseSc = THREE.MathUtils.lerp(0.94, 0.96, divePhase);
 
-      // Continuous blend into exit glide (zero discontinuities at closePhase boundary)
-      px = THREE.MathUtils.lerp(basePx, -2.5, closePhase);
-      py = THREE.MathUtils.lerp(basePy, 1.4, closePhase);
-      pz = THREE.MathUtils.lerp(basePz, -3.2, closePhase);
-      rx = THREE.MathUtils.lerp(baseRx, 0.4, closePhase);
+      // Continuous blend into exit glide — clears upward & right (away from Chapter IV's left-aligned text)
+      px = THREE.MathUtils.lerp(basePx, 2.2, closePhase);
+      py = THREE.MathUtils.lerp(basePy, 1.35, closePhase);
+      pz = THREE.MathUtils.lerp(basePz, -3.6, closePhase);
+      rx = THREE.MathUtils.lerp(baseRx, 0.38, closePhase);
       ry = baseRy + closePhase * Math.PI * 0.95;
-      rz = THREE.MathUtils.lerp(baseRz, -0.18, closePhase);
-      sc = THREE.MathUtils.lerp(baseSc, 0.46, closePhase);
+      rz = THREE.MathUtils.lerp(baseRz, 0.14, closePhase);
+      sc = THREE.MathUtils.lerp(baseSc, 0.34, closePhase);
     }
 
     group.position.set(px, py, pz);
