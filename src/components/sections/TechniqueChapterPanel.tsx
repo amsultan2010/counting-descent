@@ -160,7 +160,7 @@ export default function TechniqueChapterPanel({
         ScrollTrigger.create({
           trigger: groupBRef.current,
           start: "top 50%",
-          end: "bottom 50%",
+          end: "bottom 72%",
           onUpdate: (self) => setSlotProgress(groupBSlot, self.progress),
           onLeave: () => setSlotProgress(groupBSlot, 1),
           onLeaveBack: () => setSlotProgress(groupBSlot, 0),
@@ -176,17 +176,26 @@ export default function TechniqueChapterPanel({
   return (
     <div
       ref={panelRef}
-      className={`w-full px-6 py-[14vh] sm:px-12 lg:px-16 ${
+      className={`relative w-full px-6 py-[14vh] sm:px-12 lg:px-16 ${
         isRight ? "sm:pr-20 lg:pr-24" : ""
       }`}
     >
+      {/* Feathered obsidian readability veil behind the active text side (invisible over #050505, keeps copy crisp) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-y-0 w-full lg:w-[56%] ${
+          isRight
+            ? "right-0 bg-gradient-to-l from-[#050505]/82 via-[#050505]/62 to-transparent"
+            : "left-0 bg-gradient-to-r from-[#050505]/82 via-[#050505]/62 to-transparent"
+        }`}
+      />
       <div
         className={`relative mx-auto flex w-full max-w-[1520px] ${
           isRight ? "justify-end" : "justify-start"
         }`}
       >
         <div
-          className={`${stageClassName} flex w-full max-w-[43rem] flex-col items-start text-left lg:w-[46%] ${
+          className={`${stageClassName} text-scrim flex w-full max-w-[43rem] flex-col items-start text-left lg:w-[46%] ${
             isRight
               ? "lg:border-l lg:border-[#F3CE7A]/20 lg:pl-12"
               : "lg:border-r lg:border-[#F3CE7A]/20 lg:pr-12"
