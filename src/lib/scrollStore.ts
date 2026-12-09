@@ -30,6 +30,21 @@ export const ACTIVE_SLOTS = [
 
 export type ActiveSculptureSlot = (typeof ACTIVE_SLOTS)[number];
 
+export const SLOT_CHAPTER: Record<ActiveSculptureSlot, number> = {
+  "ch4-signets": 4,
+  "ch4-rifle": 4,
+  "ch5-mirror": 5,
+  "ch5-locket": 5,
+  "ch6-medallion": 6,
+  "ch6-colonnade": 6,
+  "ch7-astrolabe": 7,
+  "ch7-helix": 7,
+  "ch8-caesura": 8,
+  "ch8-pedestal": 8,
+  "ch9-helix": 9,
+  "ch9-hourglass": 9,
+};
+
 export interface ScrollState {
   globalProgress: number;
   scrollVelocity: number;
@@ -44,6 +59,7 @@ export interface ScrollState {
   s9: number; // Chapter IX: Core Idea III - "Passed Down"
   s10: number; // Chapter X: Closing Synthesis (Returning Book)
   activeChapter: number;
+  jumpTargetChapter: number | null;
 }
 
 export const scrollStore: ScrollState = {
@@ -60,6 +76,7 @@ export const scrollStore: ScrollState = {
   s9: 0,
   s10: 0,
   activeChapter: 1,
+  jumpTargetChapter: null,
 };
 
 // Continuous 0..1 scrubbed progress for each sculpture's exact DOM slide group
@@ -111,20 +128,45 @@ const SMOOTH_KEYS = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10"
 
 export function dampSmoothScroll(delta: number, lambda = 6.0) {
   const dt = Math.min(delta, 0.05);
-  const factor = 1 - Math.exp(-lambda * dt);
+  const normalFactor = 1 - Math.exp(-lambda * dt);
+  const exitFactor = 1 - Math.exp(-18.0 * dt);
+  const jumpExitFactor = 1 - Math.exp(-24.0 * dt);
+  const jumpTarget = scrollStore.jumpTargetChapter;
 
   for (const key of SMOOTH_KEYS) {
     const target = Math.max(0, Math.min(1, scrollStore[key]));
-    const next = smoothScroll[key] + (target - smoothScroll[key]) * factor;
-    smoothScroll[key] = Math.abs(target - next) < 0.0001 ? target : next;
+    const cur = smoothScroll[key];
+    const isLeaving = target <= 0.001 || target >= 0.999;
+    const f = jumpTarget !== null ? jumpExitFactor : isLeaving ? exitFactor : normalFactor;
+    const next = cur + (target - cur) * f;
+    const snapEps = isLeaving ? 0.002 : 0.0001;
+    smoothScroll[key] = Math.abs(target - next) < snapEps ? target : next;
   }
 
   for (const slot of ACTIVE_SLOTS) {
-    const target = Math.max(0, Math.min(1, slotProgress[slot]));
     const cur = smoothSlotProgress[slot];
-    const next = cur + (target - cur) * factor;
-    smoothSlotProgress[slot] = Math.abs(target - next) < 0.0001 ? target : next;
+    let target = Math.max(0, Math.min(1, slotProgress[slot]));
+    let f = normalFactor;
+    let snapEps = 0.0001;
+
+    if (jumpTarget !== null && SLOT_CHAPTER[slot] !== jumpTarget) {
+      // Clear non-target chapters immediately during programmatic chapter jumps
+      target = cur >= 0.5 ? 1 : 0;
+      f = jumpExitFactor;
+      snapEps = 0.004;
+    } else if (target <= 0.001 || target >= 0.999) {
+      // Fast exit damping so outgoing sculptures clear before next chapter's heading enters
+      f = exitFactor;
+      snapEps = 0.002;
+    }
+
+    const next = cur + (target - cur) * f;
+    smoothSlotProgress[slot] = Math.abs(target - next) < snapEps ? target : next;
   }
+}
+
+export function setJumpTargetChapter(chapter: number | null) {
+  scrollStore.jumpTargetChapter = chapter;
 }
 
 export function setSlotProgress(slot: ActiveSculptureSlot, progress: number) {
