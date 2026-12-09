@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { scrollStore } from "@/lib/scrollStore";
+import { scrollStore, setJumpTargetChapter } from "@/lib/scrollStore";
 import type { EvidenceTopicId } from "@/data/content";
 import HeroBookScene from "@/components/sections/HeroBookScene";
 import ThesisScene from "@/components/sections/ThesisScene";
@@ -73,9 +73,13 @@ export default function HomePage() {
       }, 180);
     };
 
-    // Switch to GPU fast path synchronously before the first scroll paint
-    window.addEventListener("wheel", markScrolling, { passive: true });
-    window.addEventListener("touchmove", markScrolling, { passive: true });
+    // Switch to GPU fast path synchronously before the first scroll paint and release any programmatic jump lock
+    const onUserScrollIntent = () => {
+      setJumpTargetChapter(null);
+      markScrolling();
+    };
+    window.addEventListener("wheel", onUserScrollIntent, { passive: true });
+    window.addEventListener("touchmove", onUserScrollIntent, { passive: true });
 
     lenis.on("scroll", (e: Lenis) => {
       scrollStore.globalProgress = e.progress;
@@ -102,8 +106,9 @@ export default function HomePage() {
     }
 
     return () => {
-      window.removeEventListener("wheel", markScrolling);
-      window.removeEventListener("touchmove", markScrolling);
+      window.removeEventListener("wheel", onUserScrollIntent);
+      window.removeEventListener("touchmove", onUserScrollIntent);
+      setJumpTargetChapter(null);
       if (scrollIdleTimer !== null) {
         window.clearTimeout(scrollIdleTimer);
       }
@@ -128,6 +133,19 @@ export default function HomePage() {
     const target = document.getElementById(id);
     if (!target) return;
 
+    const chapterById: Record<string, number> = {
+      "chapter-hero": 1,
+      "chapter-thesis": 2,
+      "chapter-poems": 3,
+      "chapter-shame-lineage": 4,
+      "chapter-shame-passed": 5,
+      "chapter-allegory-lineage": 6,
+      "chapter-allegory-passed": 7,
+      "chapter-form-lineage": 8,
+      "chapter-form-passed": 9,
+      "chapter-synthesis": 10,
+    };
+
     // Land directly on the framed 3D sculpture & active headline rather than the pre-fade seam
     const landingFractions: Record<string, number> = {
       "chapter-hero": 0,
@@ -145,6 +163,8 @@ export default function HomePage() {
     const top = target.getBoundingClientRect().top + window.scrollY;
     const scrollTarget = Math.max(0, top + target.offsetHeight * frac);
 
+    setJumpTargetChapter(chapterById[id] ?? null);
+
     const easeInOutCubic = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -152,22 +172,27 @@ export default function HomePage() {
       lenisRef.current.scrollTo(scrollTarget, {
         duration: 2.3,
         easing: easeInOutCubic,
+        onComplete: () => setJumpTargetChapter(null),
       });
     } else {
       window.scrollTo({ top: scrollTarget, behavior: "smooth" });
+      window.setTimeout(() => setJumpTargetChapter(null), 900);
     }
   }, []);
 
   const scrollToTop = useCallback(() => {
+    setJumpTargetChapter(1);
     const easeInOutCubic = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, {
         duration: 2.6,
         easing: easeInOutCubic,
+        onComplete: () => setJumpTargetChapter(null),
       });
     } else {
       window.scrollTo({ top: 0, behavior: "smooth" });
+      window.setTimeout(() => setJumpTargetChapter(null), 900);
     }
   }, []);
 

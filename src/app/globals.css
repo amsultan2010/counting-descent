@@ -66,9 +66,9 @@ body {
   overflow-x: clip;
 }
 
-/* Ultra-subtle optical readability hint (never a heavy dark block halo) */
+/* Subtle optical readability hint (never a heavy dark block halo) */
 .text-scrim {
-  text-shadow: 0 1px 4px rgba(5, 5, 5, 0.28);
+  text-shadow: 0 2px 14px rgba(5, 5, 5, 0.72), 0 1px 3px rgba(5, 5, 5, 0.52);
 }
 
 /* Hidden on screen, visible only in 1-page PDF print export */

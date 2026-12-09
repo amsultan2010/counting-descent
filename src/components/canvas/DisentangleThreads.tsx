@@ -227,9 +227,9 @@ export default function DisentangleThreads() {
 
   useFrame((state) => {
     const u = smoothSlotProgress["ch4-rifle"];
-    const enter = THREE.MathUtils.smoothstep(u, 0.0, 0.16);
-    const exit = THREE.MathUtils.smoothstep(u, 0.86, 1.0);
-    const opacity = enter * (1 - exit);
+    const enter = THREE.MathUtils.smoothstep(u, 0.0, 0.15);
+    const exit = THREE.MathUtils.smoothstep(u, 0.8, 1.0);
+    const opacity = Math.pow(enter * (1 - exit), 1.35);
 
     const visible = opacity > 0.01;
     for (let i = 0; i < THREAD_COUNT; i++) {
