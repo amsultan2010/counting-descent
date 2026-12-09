@@ -462,16 +462,17 @@ function paintLineagePage(canvas: HTMLCanvasElement) {
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
 
-  const x = 76;
+  const x = 58;
+  const maxLineW = W - 92 - x; // Keeps every line cleanly inside the left edge and clear of the spine crease
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
 
-  ctx.fillStyle = "#16100B";
-  ctx.font = `500 70px ${font}`;
-  ctx.fillText("a lineage", x, 166);
+  ctx.fillStyle = "#120C07";
+  ctx.font = `500 76px ${font}`;
+  ctx.fillText("a lineage", x, 148);
 
   ctx.fillStyle = "#A93814";
-  ctx.fillRect(x, 256, 94, 3.5);
+  ctx.fillRect(x, 238, 102, 4);
 
   const lines: { parts: { t: string; hl?: boolean; gap?: boolean }[] }[] = [
     { parts: [{ t: "i was named after my father", gap: true }, { t: "who was named after his father" }] },
@@ -535,16 +536,33 @@ function paintLineagePage(canvas: HTMLCanvasElement) {
     },
   ];
 
-  let y = 310;
-  const rowGap = 114;
+  // Pick the largest crisp uniform font size (up to 41px) that keeps every full line & caesura unclipped
+  const targetSize = 41;
+  const targetGap = 26;
+  let widest = 0;
+  for (const line of lines) {
+    let w = 0;
+    for (const part of line.parts) {
+      ctx.font = part.hl ? `600 ${targetSize}px ${font}` : `500 ${targetSize}px ${font}`;
+      w += ctx.measureText(part.t).width;
+      if (part.gap) w += targetGap;
+    }
+    if (w > widest) widest = w;
+  }
+  const fitRatio = widest > maxLineW ? maxLineW / widest : 1;
+  const fontSize = Math.floor(targetSize * fitRatio * 2) / 2;
+  const caesuraGap = Math.max(20, Math.round(targetGap * fitRatio));
+
+  let y = 278;
+  const rowGap = 132;
   for (const line of lines) {
     let curX = x;
     for (const part of line.parts) {
-      ctx.font = part.hl ? `600 32.5px ${font}` : `500 32.5px ${font}`;
-      ctx.fillStyle = part.hl ? "#A42E0A" : "#18110C";
+      ctx.font = part.hl ? `600 ${fontSize}px ${font}` : `500 ${fontSize}px ${font}`;
+      ctx.fillStyle = part.hl ? "#9C2A08" : "#120C07";
       ctx.fillText(part.t, curX, y);
       curX += ctx.measureText(part.t).width;
-      if (part.gap) curX += 24;
+      if (part.gap) curX += caesuraGap;
     }
     y += rowGap;
   }
@@ -568,16 +586,17 @@ function paintPassedDownPage(canvas: HTMLCanvasElement) {
   ctx.save();
   ctx.globalCompositeOperation = "multiply";
 
-  const x = 148;
+  const x = 116;
+  const maxLineW = W - 56 - x;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
 
-  ctx.fillStyle = "#16100B";
-  ctx.font = `500 70px ${font}`;
-  ctx.fillText("Passed Down", x, 166);
+  ctx.fillStyle = "#120C07";
+  ctx.font = `500 76px ${font}`;
+  ctx.fillText("Passed Down", x, 148);
 
   ctx.fillStyle = "#A93814";
-  ctx.fillRect(x, 256, 94, 3.5);
+  ctx.fillRect(x, 238, 102, 4);
 
   const couplets: { lines: { t: string; hl?: boolean }[][] }[] = [
     {
@@ -618,19 +637,35 @@ function paintPassedDownPage(canvas: HTMLCanvasElement) {
     },
   ];
 
-  let y = 310;
+  // Pick the largest crisp uniform font size (up to 46px) that fits every full line cleanly inside margins
+  const targetSize = 46;
+  let widest = 0;
+  for (const couplet of couplets) {
+    for (const line of couplet.lines) {
+      let w = 0;
+      for (const seg of line) {
+        ctx.font = seg.hl ? `600 ${targetSize}px ${font}` : `500 ${targetSize}px ${font}`;
+        w += ctx.measureText(seg.t).width;
+      }
+      if (w > widest) widest = w;
+    }
+  }
+  const fitRatio = widest > maxLineW ? maxLineW / widest : 1;
+  const fontSize = Math.floor(targetSize * fitRatio * 2) / 2;
+
+  let y = 282;
   for (const couplet of couplets) {
     for (const line of couplet.lines) {
       let curX = x;
       for (const seg of line) {
-        ctx.font = seg.hl ? `600 40px ${font}` : `500 40px ${font}`;
-        ctx.fillStyle = seg.hl ? "#A42E0A" : "#18110C";
+        ctx.font = seg.hl ? `600 ${fontSize}px ${font}` : `500 ${fontSize}px ${font}`;
+        ctx.fillStyle = seg.hl ? "#9C2A08" : "#120C07";
         ctx.fillText(seg.t, curX, y);
         curX += ctx.measureText(seg.t).width;
       }
-      y += 58;
+      y += 68;
     }
-    y += 56;
+    y += 78;
   }
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.65)";
@@ -976,7 +1011,7 @@ export default function BookSculpture() {
       new THREE.MeshStandardMaterial({
         map: tex,
         normalMap: paperNormalTex,
-        normalScale: new THREE.Vector2(0.42, 0.42),
+        normalScale: new THREE.Vector2(0.26, 0.26),
         roughnessMap: paperRoughTex,
         roughness: 0.94,
         metalness: 0.01,
@@ -1212,7 +1247,9 @@ export default function BookSculpture() {
       const divePhase = THREE.MathUtils.smoothstep(uBook, 0.42, 0.94);
       const poemZoom = THREE.MathUtils.smoothstep(uBook, 2.02, 2.34) * (1 - closePhase);
 
-      const basePx = THREE.MathUtils.lerp(0.25, 0.0, divePhase);
+      const basePx =
+        THREE.MathUtils.lerp(0.25, 0.0, divePhase) -
+        (state.viewport.aspect < 1.55 ? 0.07 * poemZoom : 0);
       const basePy = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.45) * 0.03, -0.02, divePhase);
       const basePz = THREE.MathUtils.lerp(-0.15, 0.58, divePhase) + poemZoom * 0.46;
       const baseRx =
@@ -1221,7 +1258,13 @@ export default function BookSculpture() {
       const baseRy =
         -0.38 + spinPhase * (Math.PI * 2 + 0.38) + Math.sin(t * 0.2) * 0.015 * divePhase;
       const baseRz = THREE.MathUtils.lerp(0.02, 0.0, divePhase);
-      const baseSc = THREE.MathUtils.lerp(0.94, 0.96, divePhase);
+      const rawBaseSc = THREE.MathUtils.lerp(0.94, 0.96, divePhase);
+      // Keep the full two-page open spread comfortably inside any viewport aspect ratio with zero cutoff
+      const dist = Math.max(2.5, state.camera.position.z - basePz);
+      const visH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(38 * 0.5));
+      const visW = visH * state.viewport.aspect;
+      const maxOpenSc = Math.min((visW * 0.89) / (width * 2), (visH * 0.92) / height);
+      const baseSc = THREE.MathUtils.lerp(rawBaseSc, Math.min(rawBaseSc, maxOpenSc), openAmount);
 
       // Continuous blend into exit glide — clears upward & right (away from Chapter IV's left-aligned text)
       px = THREE.MathUtils.lerp(basePx, 2.2, closePhase);
