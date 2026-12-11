@@ -42,6 +42,19 @@
   border-radius: 16px;
 }
 
+/* Offscreen section GPU tile & backdrop-filter hibernation (exact height locked via JS) */
+.section-hibernated {
+  content-visibility: hidden;
+}
+
+.section-hibernated *,
+.section-hibernated *::before,
+.section-hibernated *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
 /* Keep the Evidence Key Modal luminous and legible over the 3D stage via documented --lg-* tokens */
 .evidence-modal .lg-modal-card {
   border-radius: 20px;

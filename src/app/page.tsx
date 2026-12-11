@@ -33,6 +33,7 @@ export default function HomePage() {
   const [evidenceTopic, setEvidenceTopic] = useState<EvidenceTopicId | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
 
   const openEvidenceTopic = useCallback((topic: EvidenceTopicId | null) => {
     setEvidenceTopic(topic);
@@ -86,7 +87,54 @@ export default function HomePage() {
       });
     }
 
+    const sections = Array.from(
+      mainRef.current?.querySelectorAll<HTMLElement>(":scope > section") ?? []
+    );
+
+    const wakeSection = (el: HTMLElement) => {
+      if (el.classList.contains("section-hibernated")) {
+        el.classList.remove("section-hibernated");
+        el.style.containIntrinsicBlockSize = "";
+      }
+    };
+
+    const hibernateSection = (el: HTMLElement) => {
+      if (!el.classList.contains("section-hibernated")) {
+        const h = el.offsetHeight;
+        if (h > 0) {
+          el.style.containIntrinsicBlockSize = `${h}px`;
+          el.classList.add("section-hibernated");
+        }
+      }
+    };
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && sections.length > 0) {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+              wakeSection(el);
+            } else {
+              hibernateSection(el);
+            }
+          }
+        },
+        { rootMargin: "240px 0px" }
+      );
+      sections.forEach((s) => io!.observe(s));
+    }
+
+    const onResize = () => {
+      sections.forEach(wakeSection);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+
     return () => {
+      window.removeEventListener("resize", onResize);
+      io?.disconnect();
+      sections.forEach(wakeSection);
       window.removeEventListener("wheel", onUserScrollIntent);
       window.removeEventListener("touchmove", onUserScrollIntent);
       setJumpTargetChapter(null);
@@ -109,6 +157,12 @@ export default function HomePage() {
   const scrollToSection = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
+
+    // Wake target section immediately before measuring or scrolling
+    if (target.classList.contains("section-hibernated")) {
+      target.classList.remove("section-hibernated");
+      target.style.containIntrinsicBlockSize = "";
+    }
 
     const chapterById: Record<string, number> = {
       "chapter-hero": 1,
@@ -158,6 +212,11 @@ export default function HomePage() {
   }, []);
 
   const scrollToTop = useCallback(() => {
+    const hero = document.getElementById("chapter-hero");
+    if (hero?.classList.contains("section-hibernated")) {
+      hero.classList.remove("section-hibernated");
+      hero.style.containIntrinsicBlockSize = "";
+    }
     setJumpTargetChapter(1);
     const easeInOutCubic = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -211,7 +270,7 @@ export default function HomePage() {
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
-      <main className="no-print relative z-10">
+      <main ref={mainRef} className="no-print relative z-10">
         <HeroBookScene />
         <ThesisScene />
         <PoemsAnatomyScene />
