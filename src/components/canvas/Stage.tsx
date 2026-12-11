@@ -99,10 +99,6 @@ function SceneChoreography() {
     Math.abs(activeChapter - target) <= 1 ||
     (jumpTarget !== null && Math.abs(jumpTarget - target) <= 1);
 
-  const mountBook =
-    activeChapter <= 3 ||
-    activeChapter >= 9 ||
-    (jumpTarget !== null && (jumpTarget <= 3 || jumpTarget >= 9));
   const mountSignets = nearChapter(4);
   const mountRifle = nearChapter(4) || nearChapter(8);
   const mountPedestal = nearChapter(8);
@@ -510,11 +506,9 @@ function SceneChoreography() {
       />
       <pointLight position={[2.0, -2.0, 4.0]} intensity={1.6} color="#E6BA62" distance={15} />
 
-      {mountBook && (
-        <Suspense fallback={null}>
-          <BookSculpture />
-        </Suspense>
-      )}
+      <Suspense fallback={null}>
+        <BookSculpture />
+      </Suspense>
 
       {mountSignets && (
         <group ref={signetsRigRef} visible={false}>

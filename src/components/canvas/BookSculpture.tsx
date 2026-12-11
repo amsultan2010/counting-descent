@@ -1056,7 +1056,7 @@ export default function BookSculpture() {
 
   useEffect(() => {
     let active = true;
-    if (document.fonts?.ready) {
+    if (document.fonts && document.fonts.status !== "loaded") {
       document.fonts.ready.then(() => {
         if (!active) return;
         const OUT_W = 896;
