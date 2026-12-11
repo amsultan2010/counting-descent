@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useLoader } from "@react-three/fiber";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { scrollStore, smoothScroll } from "@/lib/scrollStore";
 
 const PAGE_SEGMENTS_X = 28;
@@ -22,10 +23,10 @@ function hash2d(x: number, y: number): number {
 }
 
 function createPaperNormalAndRoughness(): {
-  normalMap: THREE.CanvasTexture;
-  roughnessMap: THREE.CanvasTexture;
+  normalMap: THREE.DataTexture;
+  roughnessMap: THREE.DataTexture;
 } {
-  const size = 512;
+  const size = 256;
   const heightField = new Float32Array(size * size);
 
   for (let y = 0; y < size; y++) {
@@ -37,17 +38,8 @@ function createPaperNormalAndRoughness(): {
     }
   }
 
-  const nCanvas = document.createElement("canvas");
-  nCanvas.width = size;
-  nCanvas.height = size;
-  const nCtx = nCanvas.getContext("2d")!;
-  const nImg = nCtx.createImageData(size, size);
-
-  const rCanvas = document.createElement("canvas");
-  rCanvas.width = size;
-  rCanvas.height = size;
-  const rCtx = rCanvas.getContext("2d")!;
-  const rImg = rCtx.createImageData(size, size);
+  const nData = new Uint8Array(size * size * 4);
+  const rData = new Uint8Array(size * size * 4);
 
   const strength = 2.1;
   for (let y = 0; y < size; y++) {
@@ -62,29 +54,34 @@ function createPaperNormalAndRoughness(): {
 
       const len = Math.sqrt(dX * dX + dY * dY + 1.0);
       const idx = (y * size + x) * 4;
-      nImg.data[idx] = Math.round(((-dX / len) * 0.5 + 0.5) * 255);
-      nImg.data[idx + 1] = Math.round(((-dY / len) * 0.5 + 0.5) * 255);
-      nImg.data[idx + 2] = Math.round(((1.0 / len) * 0.5 + 0.5) * 255);
-      nImg.data[idx + 3] = 255;
+      nData[idx] = Math.round(((-dX / len) * 0.5 + 0.5) * 255);
+      nData[idx + 1] = Math.round(((-dY / len) * 0.5 + 0.5) * 255);
+      nData[idx + 2] = Math.round(((1.0 / len) * 0.5 + 0.5) * 255);
+      nData[idx + 3] = 255;
 
       const rough = THREE.MathUtils.clamp(220 + heightField[y * size + x] * 24, 185, 250);
-      rImg.data[idx] = rough;
-      rImg.data[idx + 1] = rough;
-      rImg.data[idx + 2] = rough;
-      rImg.data[idx + 3] = 255;
+      rData[idx] = rough;
+      rData[idx + 1] = rough;
+      rData[idx + 2] = rough;
+      rData[idx + 3] = 255;
     }
   }
 
-  nCtx.putImageData(nImg, 0, 0);
-  rCtx.putImageData(rImg, 0, 0);
-
-  const normalMap = new THREE.CanvasTexture(nCanvas);
+  const normalMap = new THREE.DataTexture(nData, size, size, THREE.RGBAFormat);
+  normalMap.flipY = true;
+  normalMap.generateMipmaps = true;
+  normalMap.minFilter = THREE.LinearMipmapLinearFilter;
+  normalMap.magFilter = THREE.LinearFilter;
   normalMap.wrapS = THREE.RepeatWrapping;
   normalMap.wrapT = THREE.RepeatWrapping;
   normalMap.repeat.set(2.5, 3.5);
   normalMap.needsUpdate = true;
 
-  const roughnessMap = new THREE.CanvasTexture(rCanvas);
+  const roughnessMap = new THREE.DataTexture(rData, size, size, THREE.RGBAFormat);
+  roughnessMap.flipY = true;
+  roughnessMap.generateMipmaps = true;
+  roughnessMap.minFilter = THREE.LinearMipmapLinearFilter;
+  roughnessMap.magFilter = THREE.LinearFilter;
   roughnessMap.wrapS = THREE.RepeatWrapping;
   roughnessMap.wrapT = THREE.RepeatWrapping;
   roughnessMap.repeat.set(2.5, 3.5);
@@ -93,7 +90,7 @@ function createPaperNormalAndRoughness(): {
   return { normalMap, roughnessMap };
 }
 
-function createClothBumpTexture(): THREE.CanvasTexture {
+function createClothBumpTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 256;
@@ -110,20 +107,19 @@ function createClothBumpTexture(): THREE.CanvasTexture {
     ctx.fillRect(x, 0, 1.5, 256);
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(9, 13);
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, {
+    wrap: THREE.RepeatWrapping,
+    repeat: [9, 13],
+  });
 }
 
 // Authentic terracotta back cover matching Counting Descent (fixes the broken/blank back cover!)
-function createBackCoverTexture(): THREE.CanvasTexture {
+function createBackCoverTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 1280;
-  canvas.height = 1920;
+  canvas.width = 768;
+  canvas.height = 1152;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(768 / 1280, 1152 / 1920);
   const font = getPlayfairFamily();
 
   // Exact matching Counting Descent terracotta cover stock
@@ -178,18 +174,15 @@ function createBackCoverTexture(): THREE.CanvasTexture {
     ctx.fillRect(900 + i * 5.6, 1648, bw, 80);
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 16;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
-function createEndpaperTexture(): THREE.CanvasTexture {
+function createEndpaperTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 768;
+  canvas.width = 384;
+  canvas.height = 576;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(384 / 512, 576 / 768);
 
   ctx.fillStyle = "#181310";
   ctx.fillRect(0, 0, 512, 768);
@@ -208,11 +201,7 @@ function createEndpaperTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 8;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
 function paintArchivalPaperBase(
@@ -704,11 +693,12 @@ function paintTitlePage(canvas: HTMLCanvasElement) {
   ctx.restore();
 }
 
-function createTerracottaSpineTexture(): THREE.CanvasTexture {
+function createTerracottaSpineTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 320;
-  canvas.height = 1800;
+  canvas.width = 256;
+  canvas.height = 1024;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(256 / 320, 1024 / 1800);
 
   ctx.fillStyle = "#C35430";
   ctx.fillRect(0, 0, 320, 1800);
@@ -732,18 +722,15 @@ function createTerracottaSpineTexture(): THREE.CanvasTexture {
   ctx.fillText("COUNTING DESCENT   ·   CLINT SMITH", 0, 0);
   ctx.restore();
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.anisotropy = 16;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
-function createPageEdgeTexture(): THREE.CanvasTexture {
+function createPageEdgeTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 256;
+  canvas.height = 256;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   ctx.fillStyle = "#E7D9C1";
   ctx.fillRect(0, 0, 512, 512);
@@ -758,11 +745,7 @@ function createPageEdgeTexture(): THREE.CanvasTexture {
     ctx.fillRect(x, 0, isSig ? 2.0 : 1.1, 512);
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.anisotropy = 16;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  return texture;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
 // Sculpted arched page-block stack sitting strictly INSIDE the hardcover overhang
@@ -847,7 +830,7 @@ export default function BookSculpture() {
 
   useMemo(() => {
     coverTex.colorSpace = THREE.SRGBColorSpace;
-    coverTex.anisotropy = 16;
+    coverTex.anisotropy = 4;
     coverTex.needsUpdate = true;
   }, [coverTex]);
 
@@ -858,39 +841,49 @@ export default function BookSculpture() {
   const pageW = width - 0.14;
   const pageH = height - 0.16;
 
-  const { canvases, textures, geometries, materials } = useMemo(() => {
-    const makeCanvas = () => {
-      const c = document.createElement("canvas");
-      c.width = 1280;
-      c.height = 1920;
-      return c;
-    };
+  const { textures, geometries, materials } = useMemo(() => {
+    const OUT_W = 896;
+    const OUT_H = 1344;
+    const srcCanvas = document.createElement("canvas");
+    srcCanvas.width = 1280;
+    srcCanvas.height = 1920;
+    const dstCanvas = document.createElement("canvas");
+    dstCanvas.width = OUT_W;
+    dstCanvas.height = OUT_H;
+    const dstCtx = dstCanvas.getContext("2d")!;
 
-    const titleCanvas = makeCanvas();
-    const thesisLeftCanvas = makeCanvas();
-    const thesisRightCanvas = makeCanvas();
-    const lineageCanvas = makeCanvas();
-    const passedDownCanvas = makeCanvas();
-
-    paintTitlePage(titleCanvas);
-    paintThesisLeftPage(thesisLeftCanvas);
-    paintThesisRightPage(thesisRightCanvas);
-    paintLineagePage(lineageCanvas);
-    paintPassedDownPage(passedDownCanvas);
-
-    const makeTex = (c: HTMLCanvasElement) => {
-      const tex = new THREE.CanvasTexture(c);
-      tex.anisotropy = 16;
+    const paintToDataTex = (painter: (c: HTMLCanvasElement) => void) => {
+      painter(srcCanvas);
+      dstCtx.clearRect(0, 0, OUT_W, OUT_H);
+      dstCtx.drawImage(srcCanvas, 0, 0, OUT_W, OUT_H);
+      const img = dstCtx.getImageData(0, 0, OUT_W, OUT_H);
+      const tex = new THREE.DataTexture(
+        new Uint8Array(img.data.buffer),
+        OUT_W,
+        OUT_H,
+        THREE.RGBAFormat
+      );
+      tex.flipY = true;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = 4;
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.needsUpdate = true;
       return tex;
     };
 
-    const titleTex = makeTex(titleCanvas);
-    const thesisLeftTex = makeTex(thesisLeftCanvas);
-    const thesisRightTex = makeTex(thesisRightCanvas);
-    const lineageTex = makeTex(lineageCanvas);
-    const passedDownTex = makeTex(passedDownCanvas);
+    const titleTex = paintToDataTex(paintTitlePage);
+    const thesisLeftTex = paintToDataTex(paintThesisLeftPage);
+    const thesisRightTex = paintToDataTex(paintThesisRightPage);
+    const lineageTex = paintToDataTex(paintLineagePage);
+    const passedDownTex = paintToDataTex(paintPassedDownPage);
+
+    // Immediately release both temporary 2D canvas GPU backing stores
+    srcCanvas.width = 0;
+    srcCanvas.height = 0;
+    dstCanvas.width = 0;
+    dstCanvas.height = 0;
     const backCoverTex = createBackCoverTexture();
     const { normalMap: paperNormalTex, roughnessMap: paperRoughTex } =
       createPaperNormalAndRoughness();
@@ -1007,7 +1000,7 @@ export default function BookSculpture() {
       metalness: 0.02,
     });
 
-    const makePaperMat = (tex: THREE.CanvasTexture, side: THREE.Side) =>
+    const makePaperMat = (tex: THREE.DataTexture, side: THREE.Side) =>
       new THREE.MeshStandardMaterial({
         map: tex,
         normalMap: paperNormalTex,
@@ -1019,13 +1012,6 @@ export default function BookSculpture() {
       });
 
     return {
-      canvases: {
-        titleCanvas,
-        thesisLeftCanvas,
-        thesisRightCanvas,
-        lineageCanvas,
-        passedDownCanvas,
-      },
       textures: {
         titleTex,
         thesisLeftTex,
@@ -1073,22 +1059,41 @@ export default function BookSculpture() {
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         if (!active) return;
-        paintTitlePage(canvases.titleCanvas);
-        paintThesisLeftPage(canvases.thesisLeftCanvas);
-        paintThesisRightPage(canvases.thesisRightCanvas);
-        paintLineagePage(canvases.lineageCanvas);
-        paintPassedDownPage(canvases.passedDownCanvas);
-        textures.titleTex.needsUpdate = true;
-        textures.thesisLeftTex.needsUpdate = true;
-        textures.thesisRightTex.needsUpdate = true;
-        textures.lineageTex.needsUpdate = true;
-        textures.passedDownTex.needsUpdate = true;
+        const OUT_W = 896;
+        const OUT_H = 1344;
+        const srcCanvas = document.createElement("canvas");
+        srcCanvas.width = 1280;
+        srcCanvas.height = 1920;
+        const dstCanvas = document.createElement("canvas");
+        dstCanvas.width = OUT_W;
+        dstCanvas.height = OUT_H;
+        const dstCtx = dstCanvas.getContext("2d")!;
+
+        const repaint = (painter: (c: HTMLCanvasElement) => void, tex: THREE.DataTexture) => {
+          painter(srcCanvas);
+          dstCtx.clearRect(0, 0, OUT_W, OUT_H);
+          dstCtx.drawImage(srcCanvas, 0, 0, OUT_W, OUT_H);
+          const img = dstCtx.getImageData(0, 0, OUT_W, OUT_H);
+          tex.image.data = new Uint8Array(img.data.buffer);
+          tex.needsUpdate = true;
+        };
+
+        repaint(paintTitlePage, textures.titleTex);
+        repaint(paintThesisLeftPage, textures.thesisLeftTex);
+        repaint(paintThesisRightPage, textures.thesisRightTex);
+        repaint(paintLineagePage, textures.lineageTex);
+        repaint(paintPassedDownPage, textures.passedDownTex);
+
+        srcCanvas.width = 0;
+        srcCanvas.height = 0;
+        dstCanvas.width = 0;
+        dstCanvas.height = 0;
       });
     }
     return () => {
       active = false;
     };
-  }, [canvases, textures]);
+  }, [textures]);
 
   useEffect(() => {
     return () => {
