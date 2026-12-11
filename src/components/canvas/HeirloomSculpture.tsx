@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 
 const PEARL_COUNT = 44;
 const FRECKLE_COUNT = 52;
@@ -12,11 +13,12 @@ function seeded(n: number): number {
 }
 
 // Fine concentric guilloché engine-turned brass engraving texture for the mirror's backplate
-function createGuillocheTexture(): THREE.CanvasTexture {
+function createGuillocheTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 384;
+  canvas.height = 384;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(384 / 512, 384 / 512);
 
   ctx.fillStyle = "#B88632";
   ctx.fillRect(0, 0, 512, 512);
@@ -36,11 +38,7 @@ function createGuillocheTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 8;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
 // High-poly, smooth museum-grade Antique 24k Gold Hand-Mirror & Cloisonné Freckle Constellation

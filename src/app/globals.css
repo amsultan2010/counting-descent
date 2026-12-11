@@ -42,11 +42,17 @@
   border-radius: 16px;
 }
 
-/* Scroll-active GPU fast path: skip Chromium's 17-primitive SVG displacement graph while moving,
-   then restore live optical refraction 140ms after scroll settles */
-html.is-scrolling .lg-glass {
-  -webkit-backdrop-filter: blur(var(--lg-blur, 5px)) var(--lg-finish, saturate(1.5)) !important;
-  backdrop-filter: blur(var(--lg-blur, 5px)) var(--lg-finish, saturate(1.5)) !important;
+/* Offscreen section GPU tile & backdrop-filter hibernation (exact height locked via JS) */
+.section-hibernated {
+  content-visibility: hidden;
+}
+
+.section-hibernated *,
+.section-hibernated *::before,
+.section-hibernated *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
 }
 
 /* Keep the Evidence Key Modal luminous and legible over the 3D stage via documented --lg-* tokens */

@@ -158,15 +158,16 @@ export default function EnjambedHourglass() {
 
     const glMat = new THREE.MeshPhysicalMaterial({
       color: "#FFF6E4",
-      metalness: 0.06,
-      roughness: 0.05,
-      transmission: 0.76,
-      thickness: 0.42,
+      metalness: 0.1,
+      roughness: 0.04,
       ior: 1.5,
+      reflectivity: 1.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
+      clearcoatRoughness: 0.03,
+      envMapIntensity: 2.2,
       transparent: true,
-      opacity: 0.46,
+      opacity: 0.24,
+      depthWrite: false,
       side: THREE.DoubleSide,
     });
 

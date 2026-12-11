@@ -165,8 +165,21 @@ export function dampSmoothScroll(delta: number, lambda = 6.0) {
   }
 }
 
+type JumpListener = (chapter: number | null) => void;
+const jumpListeners = new Set<JumpListener>();
+
 export function setJumpTargetChapter(chapter: number | null) {
-  scrollStore.jumpTargetChapter = chapter;
+  if (scrollStore.jumpTargetChapter !== chapter) {
+    scrollStore.jumpTargetChapter = chapter;
+    jumpListeners.forEach((listener) => listener(chapter));
+  }
+}
+
+export function subscribeJumpTargetChapter(listener: JumpListener): () => void {
+  jumpListeners.add(listener);
+  return () => {
+    jumpListeners.delete(listener);
+  };
 }
 
 export function setSlotProgress(slot: ActiveSculptureSlot, progress: number) {

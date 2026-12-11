@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const LOCKET_PEARLS = 48;
@@ -12,11 +13,12 @@ function seeded(n: number): number {
   return s - Math.floor(s);
 }
 
-function createCameoPorcelainTexture(): THREE.CanvasTexture {
+function createCameoPorcelainTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1024;
+  canvas.width = 512;
+  canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   // Lush painterly sunlit amber-porcelain skin-tone radial gradient
   const grad = ctx.createRadialGradient(470, 440, 48, 512, 512, 490);
@@ -62,18 +64,15 @@ function createCameoPorcelainTexture(): THREE.CanvasTexture {
   ctx.arc(512, 512, 408, 0, Math.PI * 2);
   ctx.stroke();
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 16;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
-function createLocketSunburstTexture(): THREE.CanvasTexture {
+function createLocketSunburstTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1024;
+  canvas.width = 512;
+  canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   const grad = ctx.createRadialGradient(512, 512, 30, 512, 512, 512);
   grad.addColorStop(0, "#E7BC66");
@@ -123,11 +122,7 @@ function createLocketSunburstTexture(): THREE.CanvasTexture {
   ctx.fillStyle = "rgba(255, 232, 168, 0.45)";
   ctx.fill();
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 16;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
 // Solo Museum Hero Sculpture for Chapter V Beats 3-5 ("I'm not always proud of my skin" / "wondering why she couldn't just keep them to herself"):

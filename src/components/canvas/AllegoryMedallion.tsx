@@ -3,15 +3,17 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const STUD_COUNT = 24;
 
-function createCampaignMedalTexture(): THREE.CanvasTexture {
+function createCampaignMedalTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1024;
+  canvas.width = 512;
+  canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   const grad = ctx.createRadialGradient(480, 460, 40, 512, 512, 490);
   grad.addColorStop(0, "#EBC06A");
@@ -56,26 +58,24 @@ function createCampaignMedalTexture(): THREE.CanvasTexture {
     }
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 16;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
 function createGrosgrainRibbonTexture(): {
-  map: THREE.CanvasTexture;
-  bumpMap: THREE.CanvasTexture;
+  map: THREE.DataTexture;
+  bumpMap: THREE.DataTexture;
 } {
   const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 512;
+  c.width = 256;
+  c.height = 256;
   const ctx = c.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   const b = document.createElement("canvas");
-  b.width = 512;
-  b.height = 512;
+  b.width = 256;
+  b.height = 256;
   const bCtx = b.getContext("2d")!;
+  bCtx.scale(0.5, 0.5);
 
   // Terracotta military campaign ribbon with gold & obsidian honor stripes
   ctx.fillStyle = "#A93B16";
@@ -100,10 +100,8 @@ function createGrosgrainRibbonTexture(): {
     bCtx.fillRect(0, y, 512, 3);
   }
 
-  const map = new THREE.CanvasTexture(c);
-  map.anisotropy = 16;
-  map.colorSpace = THREE.SRGBColorSpace;
-  const bumpMap = new THREE.CanvasTexture(b);
+  const map = canvasToDataTexture(c, { srgb: true, anisotropy: 4 });
+  const bumpMap = canvasToDataTexture(b);
   return { map, bumpMap };
 }
 

@@ -1,10 +1,16 @@
 "use client";
 
-import { Suspense, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
-import { dampSmoothScroll, smoothSlotProgress } from "@/lib/scrollStore";
+import {
+  dampSmoothScroll,
+  scrollStore,
+  smoothSlotProgress,
+  subscribeActiveChapter,
+  subscribeJumpTargetChapter,
+} from "@/lib/scrollStore";
 import BookSculpture from "./BookSculpture";
 import RifleSculpture from "./RifleSculpture";
 import DisentangleThreads from "./DisentangleThreads";
@@ -65,17 +71,11 @@ function applyRigFade(rig: THREE.Group, fade: number) {
 
       if (fullyOpaque) {
         mat.opacity = baseOpacity;
-        if (mat.transparent !== baseTransparent) {
-          mat.transparent = baseTransparent;
-          mat.needsUpdate = true;
-        }
+        mat.transparent = baseTransparent;
         mat.depthWrite = baseDepthWrite;
       } else {
         mat.opacity = baseOpacity * clamped;
-        if (!mat.transparent) {
-          mat.transparent = true;
-          mat.needsUpdate = true;
-        }
+        mat.transparent = true;
         mat.depthWrite = clamped > 0.65 ? baseDepthWrite : false;
       }
     }
@@ -83,6 +83,34 @@ function applyRigFade(rig: THREE.Group, fade: number) {
 }
 
 function SceneChoreography() {
+  const [activeChapter, setActiveChapter] = useState<number>(scrollStore.activeChapter);
+  const [jumpTarget, setJumpTarget] = useState<number | null>(scrollStore.jumpTargetChapter);
+
+  useEffect(() => {
+    const unsubChapter = subscribeActiveChapter(setActiveChapter);
+    const unsubJump = subscribeJumpTargetChapter(setJumpTarget);
+    return () => {
+      unsubChapter();
+      unsubJump();
+    };
+  }, []);
+
+  const nearChapter = (target: number) =>
+    Math.abs(activeChapter - target) <= 1 ||
+    (jumpTarget !== null && Math.abs(jumpTarget - target) <= 1);
+
+  const mountSignets = nearChapter(4);
+  const mountRifle = nearChapter(4) || nearChapter(8);
+  const mountPedestal = nearChapter(8);
+  const mountMirror = nearChapter(5);
+  const mountLocket = nearChapter(5);
+  const mountMedallion = nearChapter(6);
+  const mountColonnade = nearChapter(6);
+  const mountAstrolabe = nearChapter(7);
+  const mountHelix = nearChapter(7) || nearChapter(9);
+  const mountCaesura = nearChapter(8);
+  const mountHourglass = nearChapter(9);
+
   const signetsRigRef = useRef<THREE.Group>(null);
   const rifleRigRef = useRef<THREE.Group>(null);
   const pedestalRigRef = useRef<THREE.Group>(null);
@@ -439,7 +467,7 @@ function SceneChoreography() {
       <fogExp2 attach="fog" args={["#070504", 0.042]} />
 
       {/* Procedural museum gallery reflection studio */}
-      <Environment resolution={256}>
+      <Environment resolution={128}>
         <Lightformer
           form="rect"
           intensity={2.8}
@@ -482,51 +510,73 @@ function SceneChoreography() {
         <BookSculpture />
       </Suspense>
 
-      <group ref={signetsRigRef} visible={false}>
-        <LineageSignetRings />
-      </group>
+      {mountSignets && (
+        <group ref={signetsRigRef} visible={false}>
+          <LineageSignetRings />
+        </group>
+      )}
 
-      <group ref={rifleRigRef} visible={false}>
-        <RifleSculpture />
-        <DisentangleThreads />
-      </group>
+      {mountRifle && (
+        <group ref={rifleRigRef} visible={false}>
+          <RifleSculpture />
+          <DisentangleThreads />
+        </group>
+      )}
 
-      <group ref={pedestalRigRef} visible={false}>
-        <RelicPedestal />
-      </group>
+      {mountPedestal && (
+        <group ref={pedestalRigRef} visible={false}>
+          <RelicPedestal />
+        </group>
+      )}
 
-      <group ref={heirloomMirrorRigRef} visible={false}>
-        <HeirloomSculpture />
-      </group>
+      {mountMirror && (
+        <group ref={heirloomMirrorRigRef} visible={false}>
+          <HeirloomSculpture />
+        </group>
+      )}
 
-      <group ref={heirloomLocketRigRef} visible={false}>
-        <HeirloomConstellation />
-      </group>
+      {mountLocket && (
+        <group ref={heirloomLocketRigRef} visible={false}>
+          <HeirloomConstellation />
+        </group>
+      )}
 
-      <group ref={medallionRigRef} visible={false}>
-        <AllegoryMedallion />
-      </group>
+      {mountMedallion && (
+        <group ref={medallionRigRef} visible={false}>
+          <AllegoryMedallion />
+        </group>
+      )}
 
-      <group ref={colonnadeRigRef} visible={false}>
-        <AllegoryColonnade />
-      </group>
+      {mountColonnade && (
+        <group ref={colonnadeRigRef} visible={false}>
+          <AllegoryColonnade />
+        </group>
+      )}
 
-      <group ref={astrolabeRigRef} visible={false}>
-        <ColonialAstrolabe />
-      </group>
+      {mountAstrolabe && (
+        <group ref={astrolabeRigRef} visible={false}>
+          <ColonialAstrolabe />
+        </group>
+      )}
 
-      <group ref={helixRigRef} visible={false}>
-        <pointLight ref={helixContrastLightRef} color="#FFAD4E" intensity={1.5} distance={6.0} />
-        <HelixSculpture />
-      </group>
+      {mountHelix && (
+        <group ref={helixRigRef} visible={false}>
+          <pointLight ref={helixContrastLightRef} color="#FFAD4E" intensity={1.5} distance={6.0} />
+          <HelixSculpture />
+        </group>
+      )}
 
-      <group ref={caesuraRigRef} visible={false}>
-        <CaesuraBeams />
-      </group>
+      {mountCaesura && (
+        <group ref={caesuraRigRef} visible={false}>
+          <CaesuraBeams />
+        </group>
+      )}
 
-      <group ref={hourglassRigRef} visible={false}>
-        <EnjambedHourglass />
-      </group>
+      {mountHourglass && (
+        <group ref={hourglassRigRef} visible={false}>
+          <EnjambedHourglass />
+        </group>
+      )}
 
       <EmberField />
     </>
@@ -534,6 +584,14 @@ function SceneChoreography() {
 }
 
 export default function Stage() {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    const onVis = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
   return (
     <div
       className="fixed inset-0 z-0 pointer-events-none"
@@ -547,6 +605,7 @@ export default function Stage() {
       aria-hidden="true"
     >
       <Canvas
+        frameloop={hidden ? "never" : "always"}
         dpr={[1, 1.5]}
         camera={{ position: [0, 0, 6.4], fov: 38, near: 0.1, far: 45 }}
         gl={{

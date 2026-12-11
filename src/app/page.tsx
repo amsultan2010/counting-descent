@@ -22,6 +22,7 @@ import TopGlassToolbar from "@/components/TopGlassToolbar";
 import EvidenceKeyDrawer from "@/components/EvidenceKeyDrawer";
 
 gsap.registerPlugin(ScrollTrigger);
+gsap.config({ force3D: "auto" });
 
 const Stage = dynamic(() => import("@/components/canvas/Stage"), {
   ssr: false,
@@ -32,6 +33,7 @@ export default function HomePage() {
   const [evidenceTopic, setEvidenceTopic] = useState<EvidenceTopicId | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
 
   const openEvidenceTopic = useCallback((topic: EvidenceTopicId | null) => {
     setEvidenceTopic(topic);
@@ -57,26 +59,9 @@ export default function HomePage() {
     });
     lenisRef.current = lenis;
 
-    let scrollIdleTimer: number | null = null;
-    const rootEl = document.documentElement;
-
-    const markScrolling = () => {
-      if (!rootEl.classList.contains("is-scrolling")) {
-        rootEl.classList.add("is-scrolling");
-      }
-      if (scrollIdleTimer !== null) {
-        window.clearTimeout(scrollIdleTimer);
-      }
-      scrollIdleTimer = window.setTimeout(() => {
-        rootEl.classList.remove("is-scrolling");
-        scrollIdleTimer = null;
-      }, 180);
-    };
-
-    // Switch to GPU fast path synchronously before the first scroll paint and release any programmatic jump lock
+    // Release any programmatic jump lock on manual user scroll intent
     const onUserScrollIntent = () => {
       setJumpTargetChapter(null);
-      markScrolling();
     };
     window.addEventListener("wheel", onUserScrollIntent, { passive: true });
     window.addEventListener("touchmove", onUserScrollIntent, { passive: true });
@@ -84,9 +69,6 @@ export default function HomePage() {
     lenis.on("scroll", (e: Lenis) => {
       scrollStore.globalProgress = e.progress;
       scrollStore.scrollVelocity = e.velocity;
-      if (Math.abs(e.velocity) > 0.04) {
-        markScrolling();
-      }
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${e.progress})`;
       }
@@ -105,14 +87,57 @@ export default function HomePage() {
       });
     }
 
+    const sections = Array.from(
+      mainRef.current?.querySelectorAll<HTMLElement>(":scope > section") ?? []
+    );
+
+    const wakeSection = (el: HTMLElement) => {
+      if (el.classList.contains("section-hibernated")) {
+        el.classList.remove("section-hibernated");
+        el.style.containIntrinsicBlockSize = "";
+      }
+    };
+
+    const hibernateSection = (el: HTMLElement) => {
+      if (!el.classList.contains("section-hibernated")) {
+        const h = el.offsetHeight;
+        if (h > 0) {
+          el.style.containIntrinsicBlockSize = `${h}px`;
+          el.classList.add("section-hibernated");
+        }
+      }
+    };
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && sections.length > 0) {
+      io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement;
+            if (entry.isIntersecting) {
+              wakeSection(el);
+            } else {
+              hibernateSection(el);
+            }
+          }
+        },
+        { rootMargin: "240px 0px" }
+      );
+      sections.forEach((s) => io!.observe(s));
+    }
+
+    const onResize = () => {
+      sections.forEach(wakeSection);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+
     return () => {
+      window.removeEventListener("resize", onResize);
+      io?.disconnect();
+      sections.forEach(wakeSection);
       window.removeEventListener("wheel", onUserScrollIntent);
       window.removeEventListener("touchmove", onUserScrollIntent);
       setJumpTargetChapter(null);
-      if (scrollIdleTimer !== null) {
-        window.clearTimeout(scrollIdleTimer);
-      }
-      rootEl.classList.remove("is-scrolling");
       gsap.ticker.remove(onTick);
       lenis.destroy();
       lenisRef.current = null;
@@ -132,6 +157,12 @@ export default function HomePage() {
   const scrollToSection = useCallback((id: string) => {
     const target = document.getElementById(id);
     if (!target) return;
+
+    // Wake target section immediately before measuring or scrolling
+    if (target.classList.contains("section-hibernated")) {
+      target.classList.remove("section-hibernated");
+      target.style.containIntrinsicBlockSize = "";
+    }
 
     const chapterById: Record<string, number> = {
       "chapter-hero": 1,
@@ -181,6 +212,11 @@ export default function HomePage() {
   }, []);
 
   const scrollToTop = useCallback(() => {
+    const hero = document.getElementById("chapter-hero");
+    if (hero?.classList.contains("section-hibernated")) {
+      hero.classList.remove("section-hibernated");
+      hero.style.containIntrinsicBlockSize = "";
+    }
     setJumpTargetChapter(1);
     const easeInOutCubic = (t: number) =>
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -234,7 +270,7 @@ export default function HomePage() {
       />
 
       {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
-      <main className="no-print relative z-10">
+      <main ref={mainRef} className="no-print relative z-10">
         <HeroBookScene />
         <ThesisScene />
         <PoemsAnatomyScene />
