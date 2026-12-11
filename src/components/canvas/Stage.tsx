@@ -65,17 +65,11 @@ function applyRigFade(rig: THREE.Group, fade: number) {
 
       if (fullyOpaque) {
         mat.opacity = baseOpacity;
-        if (mat.transparent !== baseTransparent) {
-          mat.transparent = baseTransparent;
-          mat.needsUpdate = true;
-        }
+        mat.transparent = baseTransparent;
         mat.depthWrite = baseDepthWrite;
       } else {
         mat.opacity = baseOpacity * clamped;
-        if (!mat.transparent) {
-          mat.transparent = true;
-          mat.needsUpdate = true;
-        }
+        mat.transparent = true;
         mat.depthWrite = clamped > 0.65 ? baseDepthWrite : false;
       }
     }

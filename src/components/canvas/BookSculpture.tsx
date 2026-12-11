@@ -1161,11 +1161,7 @@ export default function BookSculpture() {
       for (let i = 0; i < mats.length; i++) {
         const m = mats[i];
         m.opacity = targetFade;
-        const needTransparent = !fullyOpaque;
-        if (m.transparent !== needTransparent) {
-          m.transparent = needTransparent;
-          m.needsUpdate = true;
-        }
+        m.transparent = !fullyOpaque;
         m.depthWrite = fullyOpaque || targetFade > 0.65;
       }
     }
