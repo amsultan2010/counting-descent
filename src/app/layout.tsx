@@ -6,12 +6,12 @@ import "./globals.css";
 const playfair = localFont({
   src: [
     {
-      path: "./fonts/PlayfairDisplay-VariableFont_wght.ttf",
+      path: "./fonts/PlayfairDisplay-Variable.woff",
       weight: "400 900",
       style: "normal",
     },
     {
-      path: "./fonts/PlayfairDisplay-Italic-VariableFont_wght.ttf",
+      path: "./fonts/PlayfairDisplay-Italic-Variable.woff",
       weight: "400 900",
       style: "italic",
     },
