@@ -22,6 +22,7 @@ import TopGlassToolbar from "@/components/TopGlassToolbar";
 import EvidenceKeyDrawer from "@/components/EvidenceKeyDrawer";
 
 gsap.registerPlugin(ScrollTrigger);
+gsap.config({ force3D: "auto" });
 
 const Stage = dynamic(() => import("@/components/canvas/Stage"), {
   ssr: false,
@@ -57,26 +58,9 @@ export default function HomePage() {
     });
     lenisRef.current = lenis;
 
-    let scrollIdleTimer: number | null = null;
-    const rootEl = document.documentElement;
-
-    const markScrolling = () => {
-      if (!rootEl.classList.contains("is-scrolling")) {
-        rootEl.classList.add("is-scrolling");
-      }
-      if (scrollIdleTimer !== null) {
-        window.clearTimeout(scrollIdleTimer);
-      }
-      scrollIdleTimer = window.setTimeout(() => {
-        rootEl.classList.remove("is-scrolling");
-        scrollIdleTimer = null;
-      }, 180);
-    };
-
-    // Switch to GPU fast path synchronously before the first scroll paint and release any programmatic jump lock
+    // Release any programmatic jump lock on manual user scroll intent
     const onUserScrollIntent = () => {
       setJumpTargetChapter(null);
-      markScrolling();
     };
     window.addEventListener("wheel", onUserScrollIntent, { passive: true });
     window.addEventListener("touchmove", onUserScrollIntent, { passive: true });
@@ -84,9 +68,6 @@ export default function HomePage() {
     lenis.on("scroll", (e: Lenis) => {
       scrollStore.globalProgress = e.progress;
       scrollStore.scrollVelocity = e.velocity;
-      if (Math.abs(e.velocity) > 0.04) {
-        markScrolling();
-      }
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${e.progress})`;
       }
@@ -109,10 +90,6 @@ export default function HomePage() {
       window.removeEventListener("wheel", onUserScrollIntent);
       window.removeEventListener("touchmove", onUserScrollIntent);
       setJumpTargetChapter(null);
-      if (scrollIdleTimer !== null) {
-        window.clearTimeout(scrollIdleTimer);
-      }
-      rootEl.classList.remove("is-scrolling");
       gsap.ticker.remove(onTick);
       lenis.destroy();
       lenisRef.current = null;
