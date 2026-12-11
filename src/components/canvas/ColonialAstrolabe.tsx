@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const RIVET_COUNT = 36;
@@ -12,11 +13,12 @@ function seeded(n: number): number {
   return s - Math.floor(s);
 }
 
-function createAstrolabeScaleTexture(): THREE.CanvasTexture {
+function createAstrolabeScaleTexture(): THREE.DataTexture {
   const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 128;
+  c.width = 512;
+  c.height = 64;
   const ctx = c.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   ctx.fillStyle = "#C48E34";
   ctx.fillRect(0, 0, 1024, 128);
@@ -44,21 +46,19 @@ function createAstrolabeScaleTexture(): THREE.CanvasTexture {
     ctx.fillText(lbl, (idx / labels.length) * 1024 + 42, 68);
   });
 
-  const tex = new THREE.CanvasTexture(c);
+  const tex = canvasToDataTexture(c, { srgb: true, anisotropy: 4 });
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.anisotropy = 16;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
   return tex;
 }
 
 // Procedural antique cartographic obsidian-and-gold-leaf globe ("A colony of inconsistent color")
-function createColonialGlobeTexture(): THREE.CanvasTexture {
+function createColonialGlobeTexture(): THREE.DataTexture {
   const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 512;
+  c.width = 512;
+  c.height = 256;
   const ctx = c.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   ctx.fillStyle = "#140F0B";
   ctx.fillRect(0, 0, 1024, 512);
@@ -109,11 +109,7 @@ function createColonialGlobeTexture(): THREE.CanvasTexture {
   ctx.lineTo(1024, 256);
   ctx.stroke();
 
-  const tex = new THREE.CanvasTexture(c);
-  tex.anisotropy = 16;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(c, { srgb: true, anisotropy: 4 });
 }
 
 // Solo Museum Hero Sculpture for Chapter VII Beats 1-2 ("A colony of inconsistent color" / "The remnants of colonialism"):

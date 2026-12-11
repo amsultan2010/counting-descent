@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 
 // Optional GLB drop-in hook:
 // To swap the procedural rifle for a custom GLB model, place your file at
@@ -9,11 +10,11 @@ import * as THREE from "three";
 // import { useGLTF } from "@react-three/drei";
 
 function createWalnutColorAndNormal(): {
-  colorMap: THREE.CanvasTexture;
-  normalMap: THREE.CanvasTexture;
+  colorMap: THREE.DataTexture;
+  normalMap: THREE.DataTexture;
 } {
-  const W = 1024;
-  const H = 512;
+  const W = 512;
+  const H = 256;
   const cCanvas = document.createElement("canvas");
   cCanvas.width = W;
   cCanvas.height = H;
@@ -46,21 +47,16 @@ function createWalnutColorAndNormal(): {
     ctx.stroke();
   }
 
-  const colorMap = new THREE.CanvasTexture(cCanvas);
-  colorMap.wrapS = THREE.RepeatWrapping;
-  colorMap.wrapT = THREE.RepeatWrapping;
-  colorMap.repeat.set(2, 1);
-  colorMap.anisotropy = 16;
-  colorMap.colorSpace = THREE.SRGBColorSpace;
-  colorMap.needsUpdate = true;
+  const colorMap = canvasToDataTexture(cCanvas, {
+    srgb: true,
+    wrap: THREE.RepeatWrapping,
+    repeat: [2, 1],
+    anisotropy: 4,
+  });
 
   // Tangent-space normal map matching the wood grain + subtle pores
-  const nSize = 512;
-  const nCanvas = document.createElement("canvas");
-  nCanvas.width = nSize;
-  nCanvas.height = nSize;
-  const nCtx = nCanvas.getContext("2d")!;
-  const img = nCtx.createImageData(nSize, nSize);
+  const nSize = 256;
+  const nData = new Uint8Array(nSize * nSize * 4);
 
   for (let y = 0; y < nSize; y++) {
     const grainSlope = Math.cos(y * 0.14) * 0.32 + Math.sin(y * 0.05) * 0.2;
@@ -69,15 +65,18 @@ function createWalnutColorAndNormal(): {
       const dx = Math.sin(x * 0.06 + y * 0.1) * 0.15;
       const dy = grainSlope;
       const len = Math.sqrt(dx * dx + dy * dy + 1);
-      img.data[idx] = Math.round(((-dx / len) * 0.5 + 0.5) * 255);
-      img.data[idx + 1] = Math.round(((-dy / len) * 0.5 + 0.5) * 255);
-      img.data[idx + 2] = Math.round(((1 / len) * 0.5 + 0.5) * 255);
-      img.data[idx + 3] = 255;
+      nData[idx] = Math.round(((-dx / len) * 0.5 + 0.5) * 255);
+      nData[idx + 1] = Math.round(((-dy / len) * 0.5 + 0.5) * 255);
+      nData[idx + 2] = Math.round(((1 / len) * 0.5 + 0.5) * 255);
+      nData[idx + 3] = 255;
     }
   }
-  nCtx.putImageData(img, 0, 0);
 
-  const normalMap = new THREE.CanvasTexture(nCanvas);
+  const normalMap = new THREE.DataTexture(nData, nSize, nSize, THREE.RGBAFormat);
+  normalMap.flipY = true;
+  normalMap.generateMipmaps = true;
+  normalMap.minFilter = THREE.LinearMipmapLinearFilter;
+  normalMap.magFilter = THREE.LinearFilter;
   normalMap.wrapS = THREE.RepeatWrapping;
   normalMap.wrapT = THREE.RepeatWrapping;
   normalMap.repeat.set(2, 1);

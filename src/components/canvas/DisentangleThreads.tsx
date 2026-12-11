@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const THREAD_COUNT = 10;
@@ -11,7 +12,7 @@ const TUBULAR_SEGMENTS = 44;
 const RADIAL_SEGMENTS = 6;
 const BEAD_PER_THREAD = 3;
 
-function createBraidedSilkBumpTexture(): THREE.CanvasTexture {
+function createBraidedSilkBumpTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 128;
@@ -38,12 +39,10 @@ function createBraidedSilkBumpTexture(): THREE.CanvasTexture {
     ctx.stroke();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(36, 2);
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, {
+    wrap: THREE.RepeatWrapping,
+    repeat: [36, 2],
+  });
 }
 
 interface ThreadConfig {

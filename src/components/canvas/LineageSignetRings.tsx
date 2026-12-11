@@ -3,15 +3,17 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const MILGRAIN_PER_RING = 36;
 
-function createSignetSealTexture(roman: string): THREE.CanvasTexture {
+function createSignetSealTexture(roman: string): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1024;
+  canvas.width = 512;
+  canvas.height = 512;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   // Rich obsidian enamel center with warm candlelit radial sheen
   const bg = ctx.createRadialGradient(480, 460, 40, 512, 512, 480);
@@ -74,18 +76,15 @@ function createSignetSealTexture(roman: string): THREE.CanvasTexture {
   ctx.font = '500 340px "Playfair Display", Georgia, serif';
   ctx.fillText(roman, 512, 526);
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.anisotropy = 16;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, { srgb: true, anisotropy: 4 });
 }
 
-function createBrushedGoldBumpTexture(): THREE.CanvasTexture {
+function createBrushedGoldBumpTexture(): THREE.DataTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
+  canvas.width = 256;
+  canvas.height = 256;
   const ctx = canvas.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
   ctx.fillStyle = "#808080";
   ctx.fillRect(0, 0, 512, 512);
 
@@ -94,12 +93,10 @@ function createBrushedGoldBumpTexture(): THREE.CanvasTexture {
     ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
     ctx.fillRect(0, y, 512, 1);
   }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 2);
-  tex.needsUpdate = true;
-  return tex;
+  return canvasToDataTexture(canvas, {
+    wrap: THREE.RepeatWrapping,
+    repeat: [4, 2],
+  });
 }
 
 interface SingleSignetProps {
@@ -274,7 +271,7 @@ export default function LineageSignetRings() {
       roughness: 0.26,
     });
 
-    const makeSealMat = (tex: THREE.CanvasTexture) =>
+    const makeSealMat = (tex: THREE.Texture) =>
       new THREE.MeshStandardMaterial({
         map: tex,
         emissive: "#4A2E08",

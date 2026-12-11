@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { smoothSlotProgress } from "@/lib/scrollStore";
 
 interface MonolithSegDef {
@@ -62,18 +63,20 @@ const MONOLITH_ROWS: MonolithRowDef[] = [
 ];
 
 function createBrushedBrassTexture(): {
-  map: THREE.CanvasTexture;
-  bumpMap: THREE.CanvasTexture;
+  map: THREE.DataTexture;
+  bumpMap: THREE.DataTexture;
 } {
   const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 128;
+  c.width = 256;
+  c.height = 64;
   const ctx = c.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   const b = document.createElement("canvas");
-  b.width = 512;
-  b.height = 128;
+  b.width = 256;
+  b.height = 64;
   const bCtx = b.getContext("2d")!;
+  bCtx.scale(0.5, 0.5);
 
   ctx.fillStyle = "#D4A44C";
   ctx.fillRect(0, 0, 512, 128);
@@ -88,13 +91,8 @@ function createBrushedBrassTexture(): {
     bCtx.fillRect(0, y, 512, 1);
   }
 
-  const map = new THREE.CanvasTexture(c);
-  map.wrapS = THREE.RepeatWrapping;
-  map.wrapT = THREE.RepeatWrapping;
-  map.colorSpace = THREE.SRGBColorSpace;
-  const bumpMap = new THREE.CanvasTexture(b);
-  bumpMap.wrapS = THREE.RepeatWrapping;
-  bumpMap.wrapT = THREE.RepeatWrapping;
+  const map = canvasToDataTexture(c, { srgb: true, wrap: THREE.RepeatWrapping });
+  const bumpMap = canvasToDataTexture(b, { wrap: THREE.RepeatWrapping });
   return { map, bumpMap };
 }
 

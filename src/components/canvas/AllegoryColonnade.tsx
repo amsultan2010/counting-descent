@@ -3,23 +3,26 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { smoothSlotProgress } from "@/lib/scrollStore";
 
 const IVORY_COLUMN_COUNT = 8;
 
 function createWovenCarpetTextures(): {
-  map: THREE.CanvasTexture;
-  bumpMap: THREE.CanvasTexture;
+  map: THREE.DataTexture;
+  bumpMap: THREE.DataTexture;
 } {
   const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 1024;
+  c.width = 512;
+  c.height = 512;
   const ctx = c.getContext("2d")!;
+  ctx.scale(0.5, 0.5);
 
   const b = document.createElement("canvas");
-  b.width = 1024;
-  b.height = 1024;
+  b.width = 512;
+  b.height = 512;
   const bCtx = b.getContext("2d")!;
+  bCtx.scale(0.5, 0.5);
 
   ctx.fillStyle = "#241B14";
   ctx.fillRect(0, 0, 1024, 1024);
@@ -50,11 +53,8 @@ function createWovenCarpetTextures(): {
   ctx.arc(512, 512, 424, 0, Math.PI * 2);
   ctx.stroke();
 
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 16;
-
-  const bumpMap = new THREE.CanvasTexture(b);
+  const map = canvasToDataTexture(c, { srgb: true, anisotropy: 4 });
+  const bumpMap = canvasToDataTexture(b);
   return { map, bumpMap };
 }
 
