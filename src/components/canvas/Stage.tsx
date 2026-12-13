@@ -1,16 +1,13 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import {
   dampSmoothScroll,
-  scrollStore,
   smoothScroll,
   smoothSlotProgress,
-  subscribeActiveChapter,
-  subscribeJumpTargetChapter,
 } from "@/lib/scrollStore";
 import BookSculpture from "./BookSculpture";
 import RifleSculpture from "./RifleSculpture";
@@ -27,6 +24,11 @@ import CaesuraBeams from "./CaesuraBeams";
 import EnjambedHourglass from "./EnjambedHourglass";
 import EmberField from "./EmberField";
 
+interface FadeTargets {
+  lights: { light: THREE.Light; baseIntensity: number }[];
+  mats: { mat: THREE.Material & { opacity: number }; baseOpacity: number; baseDepthWrite: boolean }[];
+}
+
 // Pure scroll-scrubbed entrance & exit arc over a chapter's 0..1 scroll window.
 function scrubArc(u: number, enterEnd: number, exitStart: number) {
   const enter = THREE.MathUtils.smoothstep(u, 0.0, enterEnd);
@@ -35,81 +37,72 @@ function scrubArc(u: number, enterEnd: number, exitStart: number) {
   return { enter, exit, presence, fade: Math.pow(presence, 1.3) };
 }
 
-// Smoothly fades all mesh materials and local lights inside a sculpture rig without per-frame allocations.
-function applyRigFade(rig: THREE.Group, fade: number) {
-  const clamped = THREE.MathUtils.clamp(fade, 0, 1);
-  const prev = rig.userData.lastFade as number | undefined;
-  if (prev !== undefined && Math.abs(prev - clamped) < 0.004 && (clamped === 1 || clamped < 0.995)) {
-    return;
-  }
-  const fullyOpaque = clamped >= 0.995;
-  rig.userData.lastFade = fullyOpaque ? 1 : clamped;
+// Build flat cached arrays of lights & fadeable materials ONCE per rig (zero per-frame traverse, zero transparent-flag toggling!)
+function getFadeTargets(rig: THREE.Group): FadeTargets {
+  const cached = rig.userData.fadeTargets as FadeTargets | undefined;
+  if (cached) return cached;
+
+  const lights: FadeTargets["lights"] = [];
+  const mats: FadeTargets["mats"] = [];
+  const seenMats = new Set<THREE.Material>();
 
   rig.traverse((obj) => {
     if ((obj as THREE.Light).isLight) {
       const light = obj as THREE.Light;
-      if (light.userData.baseIntensity === undefined) {
-        light.userData.baseIntensity = light.intensity;
-      }
-      light.intensity = (light.userData.baseIntensity as number) * (fullyOpaque ? 1 : clamped);
+      lights.push({ light, baseIntensity: light.intensity });
       return;
     }
 
     const mesh = obj as THREE.Mesh;
     if (!mesh.isMesh || !mesh.material) return;
-    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (let i = 0; i < mats.length; i++) {
-      const mat = mats[i];
-      if (!("opacity" in mat)) continue;
-      if (mat.userData.baseOpacity === undefined) {
-        mat.userData.baseOpacity = mat.opacity;
-        mat.userData.baseTransparent = mat.transparent;
-        mat.userData.baseDepthWrite = mat.depthWrite;
-      }
-      const baseOpacity = mat.userData.baseOpacity as number;
-      const baseTransparent = mat.userData.baseTransparent as boolean;
-      const baseDepthWrite = mat.userData.baseDepthWrite as boolean;
-
-      if (fullyOpaque) {
-        mat.opacity = baseOpacity;
-        mat.transparent = baseTransparent;
-        mat.depthWrite = baseDepthWrite;
-      } else {
-        mat.opacity = baseOpacity * clamped;
-        mat.transparent = true;
-        mat.depthWrite = clamped > 0.65 ? baseDepthWrite : false;
-      }
+    const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (let i = 0; i < list.length; i++) {
+      const mat = list[i];
+      if (!("opacity" in mat) || seenMats.has(mat)) continue;
+      seenMats.add(mat);
+      // Lock transparent=true once at cache time so opacity fades NEVER trigger WebGL shader/pipeline switches
+      mat.transparent = true;
+      mats.push({
+        mat: mat as THREE.Material & { opacity: number },
+        baseOpacity: mat.opacity,
+        baseDepthWrite: mat.depthWrite,
+      });
     }
   });
+
+  const targets = { lights, mats };
+  rig.userData.fadeTargets = targets;
+  return targets;
+}
+
+// Ultra-fast O(k) fade update over cached flat arrays (zero allocations, zero graph traversal).
+function applyRigFade(rig: THREE.Group, fade: number) {
+  const clamped = THREE.MathUtils.clamp(fade, 0, 1);
+  const prev = rig.userData.lastFade as number | undefined;
+  if (prev !== undefined && Math.abs(prev - clamped) < 0.006 && (clamped === 1 || clamped < 0.994)) {
+    return;
+  }
+  const fullyOpaque = clamped >= 0.994;
+  rig.userData.lastFade = fullyOpaque ? 1 : clamped;
+
+  const { lights, mats } = getFadeTargets(rig);
+  const factor = fullyOpaque ? 1 : clamped;
+
+  for (let i = 0; i < lights.length; i++) {
+    lights[i].light.intensity = lights[i].baseIntensity * factor;
+  }
+  for (let i = 0; i < mats.length; i++) {
+    const entry = mats[i];
+    entry.mat.opacity = entry.baseOpacity * factor;
+    entry.mat.depthWrite = fullyOpaque || clamped > 0.65 ? entry.baseDepthWrite : false;
+  }
 }
 
 function SceneChoreography() {
-  const [activeChapter, setActiveChapter] = useState<number>(scrollStore.activeChapter);
-  const [jumpTarget, setJumpTarget] = useState<number | null>(scrollStore.jumpTargetChapter);
-
-  useEffect(() => {
-    const unsubChapter = subscribeActiveChapter(setActiveChapter);
-    const unsubJump = subscribeJumpTargetChapter(setJumpTarget);
-    return () => {
-      unsubChapter();
-      unsubJump();
-    };
-  }, []);
-
-  const nearChapters = (targets: number[]) =>
-    targets.some(
-      (target) =>
-        Math.abs(activeChapter - target) <= 1 ||
-        (jumpTarget !== null && Math.abs(jumpTarget - target) <= 1)
-    );
-
-  // Window-mounted sculptures per chapter for crisp 60fps performance and low GPU VRAM
-  const mountCh4 = nearChapters([4]);
-  const mountCh5 = nearChapters([5]);
-  const mountCh6 = nearChapters([6]);
-  const mountRifle = nearChapters([4, 5, 7]);
-  const mountPedestal = nearChapters([7]);
-  const mountHelix = nearChapters([5, 6, 7]);
+  const { gl, scene, camera } = useThree();
+  // Staggered idle pre-mount (0 -> 5) so initial Hero paint is instant, then every sculpture & shader
+  // pre-compiles quietly in the background before the user ever scrolls to Chapters IV through VII.
+  const [warmStage, setWarmStage] = useState(0);
 
   const signetsRigRef = useRef<THREE.Group>(null);
   const rifleRigRef = useRef<THREE.Group>(null);
@@ -123,6 +116,49 @@ function SceneChoreography() {
   const helixContrastLightRef = useRef<THREE.PointLight>(null);
   const caesuraRigRef = useRef<THREE.Group>(null);
   const hourglassRigRef = useRef<THREE.Group>(null);
+
+  useEffect(() => {
+    if (warmStage >= 5) return;
+    const delay = warmStage === 0 ? 180 : 140;
+    const timer = window.setTimeout(() => {
+      setWarmStage((s) => s + 1);
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [warmStage]);
+
+  // Pre-compile WebGL shaders & upload textures for each newly mounted stage while invisible
+  useEffect(() => {
+    if (warmStage === 0) return;
+    const stageRigs: (THREE.Group | null)[] =
+      warmStage === 1
+        ? [rifleRigRef.current, pedestalRigRef.current]
+        : warmStage === 2
+          ? [helixRigRef.current]
+          : warmStage === 3
+            ? [signetsRigRef.current, heirloomMirrorRigRef.current, heirloomLocketRigRef.current]
+            : warmStage === 4
+              ? [medallionRigRef.current, colonnadeRigRef.current, astrolabeRigRef.current]
+              : [caesuraRigRef.current, hourglassRigRef.current];
+
+    const rafId = window.requestAnimationFrame(() => {
+      const prevVis: boolean[] = [];
+      for (let i = 0; i < stageRigs.length; i++) {
+        const rig = stageRigs[i];
+        if (!rig) continue;
+        getFadeTargets(rig);
+        prevVis[i] = rig.visible;
+        rig.visible = true;
+      }
+      gl.compile(scene, camera);
+      for (let i = 0; i < stageRigs.length; i++) {
+        const rig = stageRigs[i];
+        if (!rig) continue;
+        rig.visible = prevVis[i];
+      }
+    });
+
+    return () => window.cancelAnimationFrame(rafId);
+  }, [warmStage, gl, scene, camera]);
 
   useFrame((state, delta) => {
     // Weighted, silky museum follow locked 1:1 to slow Lenis scroll
@@ -140,7 +176,7 @@ function SceneChoreography() {
     const s6 = smoothScroll.s6;
     const s7 = smoothScroll.s7;
 
-    // Feed per-sculpture internal animation progress directly from Chapters IV, V, VI
+    // Feed per-sculpture internal animation progress directly from Chapters IV, V, VI, VII
     smoothSlotProgress["ch4-signets"] = s4;
     smoothSlotProgress["ch4-rifle"] = s4;
     smoothSlotProgress["ch5-mirror"] = s4;
@@ -233,7 +269,6 @@ function SceneChoreography() {
       rifleRigRef.current.visible = rifleFade > 0.015;
       if (rifleRigRef.current.visible) {
         if (rCh7 >= rCh4 && rCh7 >= rCh5) {
-          // Chapter VII: Rifle glides down gently and settles calmly into the obsidian pedestal cradles on the left
           const settle = THREE.MathUtils.smoothstep(s7, 0.1, 0.52);
           const orbit = THREE.MathUtils.smoothstep(s7, 0.2, 0.85);
           rifleRigRef.current.position.set(
@@ -248,7 +283,6 @@ function SceneChoreography() {
           );
           rifleRigRef.current.scale.setScalar(0.42);
         } else if (rCh5 >= rCh4) {
-          // Chapter V: Rifle & threads sweep left & dissolve into depth as DNA helix emerges
           const dissolve = THREE.MathUtils.smoothstep(s5, 0.04, 0.66);
           rifleRigRef.current.position.set(
             THREE.MathUtils.lerp(0.0, -1.25, dissolve),
@@ -262,7 +296,6 @@ function SceneChoreography() {
           );
           rifleRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.38, dissolve));
         } else {
-          // Chapter IV: Sweeps from steep high-profile coiled angle down into close-up leveling as threads unwind
           const sweep = THREE.MathUtils.smoothstep(s4, 0.08, 0.86);
           rifleRigRef.current.position.set(
             0.0,
@@ -415,7 +448,9 @@ function SceneChoreography() {
     }
 
     if (helixContrastLightRef.current) {
-      const contrastBoost = THREE.MathUtils.smoothstep(s5, 0.3, 0.85) * 0.7 + THREE.MathUtils.smoothstep(s6, 0.15, 0.85) * 0.9;
+      const contrastBoost =
+        THREE.MathUtils.smoothstep(s5, 0.3, 0.85) * 0.7 +
+        THREE.MathUtils.smoothstep(s6, 0.15, 0.85) * 0.9;
       helixContrastLightRef.current.intensity = (1.6 + contrastBoost * 3.2) * helixFade;
       const sweepAngle = (s5 + s6) * Math.PI * 2.5 + t * 0.25;
       helixContrastLightRef.current.position.set(
@@ -473,8 +508,8 @@ function SceneChoreography() {
     <>
       <fogExp2 attach="fog" args={["#070504", 0.042]} />
 
-      {/* Procedural museum gallery reflection studio */}
-      <Environment resolution={128}>
+      {/* Procedural museum gallery reflection studio (64px PMREM is 4x faster to bake with identical metallic sheen) */}
+      <Environment resolution={64}>
         <Lightformer
           form="rect"
           intensity={2.8}
@@ -517,7 +552,26 @@ function SceneChoreography() {
         <BookSculpture />
       </Suspense>
 
-      {mountCh4 && (
+      {warmStage >= 1 && (
+        <>
+          <group ref={rifleRigRef} visible={false}>
+            <RifleSculpture />
+            <DisentangleThreads />
+          </group>
+          <group ref={pedestalRigRef} visible={false}>
+            <RelicPedestal />
+          </group>
+        </>
+      )}
+
+      {warmStage >= 2 && (
+        <group ref={helixRigRef} visible={false}>
+          <pointLight ref={helixContrastLightRef} color="#FFAD4E" intensity={1.5} distance={6.0} />
+          <HelixSculpture />
+        </group>
+      )}
+
+      {warmStage >= 3 && (
         <>
           <group ref={signetsRigRef} visible={false}>
             <LineageSignetRings />
@@ -531,20 +585,7 @@ function SceneChoreography() {
         </>
       )}
 
-      {mountRifle && (
-        <group ref={rifleRigRef} visible={false}>
-          <RifleSculpture />
-          <DisentangleThreads />
-        </group>
-      )}
-
-      {mountPedestal && (
-        <group ref={pedestalRigRef} visible={false}>
-          <RelicPedestal />
-        </group>
-      )}
-
-      {mountCh5 && (
+      {warmStage >= 4 && (
         <>
           <group ref={medallionRigRef} visible={false}>
             <AllegoryMedallion />
@@ -558,14 +599,7 @@ function SceneChoreography() {
         </>
       )}
 
-      {mountHelix && (
-        <group ref={helixRigRef} visible={false}>
-          <pointLight ref={helixContrastLightRef} color="#FFAD4E" intensity={1.5} distance={6.0} />
-          <HelixSculpture />
-        </group>
-      )}
-
-      {mountCh6 && (
+      {warmStage >= 5 && (
         <>
           <group ref={caesuraRigRef} visible={false}>
             <CaesuraBeams />
