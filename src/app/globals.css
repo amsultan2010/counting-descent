@@ -2,7 +2,7 @@
 
 @theme inline {
   --font-serif: var(--font-playfair), Georgia, serif;
-  --font-sans: var(--font-playfair), Georgia, serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
 }
 
 :root,
@@ -75,6 +75,34 @@ body {
 /* Subtle optical readability hint (never a heavy dark block halo) */
 .text-scrim {
   text-shadow: 0 2px 14px rgba(5, 5, 5, 0.72), 0 1px 3px rgba(5, 5, 5, 0.52);
+}
+
+/* Projector-grade dark editorial scrims over the 3D cinematic stage */
+.stage-scrim-editorial {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 8, 10, 0.84) 0%,
+    rgba(8, 8, 10, 0.74) 48%,
+    rgba(8, 8, 10, 0.86) 100%
+  );
+}
+
+.stage-scrim-radial {
+  background: radial-gradient(
+    ellipse 88% 82% at 50% 50%,
+    rgba(8, 8, 10, 0.86) 0%,
+    rgba(8, 8, 10, 0.76) 62%,
+    rgba(8, 8, 10, 0.42) 100%
+  );
+}
+
+.stage-scrim-column {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 8, 10, 0.78) 0%,
+    rgba(8, 8, 10, 0.72) 50%,
+    rgba(8, 8, 10, 0.84) 100%
+  );
 }
 
 /* Hidden on screen, visible only in 1-page PDF print export */
