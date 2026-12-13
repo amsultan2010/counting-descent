@@ -8,14 +8,32 @@ import {
   dampSmoothScroll,
   scrollStore,
   smoothScroll,
+  smoothSlotProgress,
   subscribeActiveChapter,
   subscribeJumpTargetChapter,
 } from "@/lib/scrollStore";
 import BookSculpture from "./BookSculpture";
 import RifleSculpture from "./RifleSculpture";
 import DisentangleThreads from "./DisentangleThreads";
+import LineageSignetRings from "./LineageSignetRings";
+import HeirloomSculpture from "./HeirloomSculpture";
+import HeirloomConstellation from "./HeirloomConstellation";
+import AllegoryMedallion from "./AllegoryMedallion";
+import AllegoryColonnade from "./AllegoryColonnade";
 import HelixSculpture from "./HelixSculpture";
+import ColonialAstrolabe from "./ColonialAstrolabe";
+import RelicPedestal from "./RelicPedestal";
+import CaesuraBeams from "./CaesuraBeams";
+import EnjambedHourglass from "./EnjambedHourglass";
 import EmberField from "./EmberField";
+
+// Pure scroll-scrubbed entrance & exit arc over a chapter's 0..1 scroll window.
+function scrubArc(u: number, enterEnd: number, exitStart: number) {
+  const enter = THREE.MathUtils.smoothstep(u, 0.0, enterEnd);
+  const exit = THREE.MathUtils.smoothstep(u, exitStart, 1.0);
+  const presence = enter * (1 - exit);
+  return { enter, exit, presence, fade: Math.pow(presence, 1.3) };
+}
 
 // Smoothly fades all mesh materials and local lights inside a sculpture rig without per-frame allocations.
 function applyRigFade(rig: THREE.Group, fade: number) {
@@ -85,12 +103,26 @@ function SceneChoreography() {
         (jumpTarget !== null && Math.abs(jumpTarget - target) <= 1)
     );
 
-  const mountRifle = nearChapters([2, 4, 5, 7]);
-  const mountHelix = nearChapters([2, 5, 6, 7]);
+  // Window-mounted sculptures per chapter for crisp 60fps performance and low GPU VRAM
+  const mountCh4 = nearChapters([4]);
+  const mountCh5 = nearChapters([5]);
+  const mountCh6 = nearChapters([6]);
+  const mountRifle = nearChapters([4, 5, 7]);
+  const mountPedestal = nearChapters([7]);
+  const mountHelix = nearChapters([5, 6, 7]);
 
+  const signetsRigRef = useRef<THREE.Group>(null);
   const rifleRigRef = useRef<THREE.Group>(null);
+  const pedestalRigRef = useRef<THREE.Group>(null);
+  const heirloomMirrorRigRef = useRef<THREE.Group>(null);
+  const heirloomLocketRigRef = useRef<THREE.Group>(null);
+  const medallionRigRef = useRef<THREE.Group>(null);
+  const colonnadeRigRef = useRef<THREE.Group>(null);
+  const astrolabeRigRef = useRef<THREE.Group>(null);
   const helixRigRef = useRef<THREE.Group>(null);
   const helixContrastLightRef = useRef<THREE.PointLight>(null);
+  const caesuraRigRef = useRef<THREE.Group>(null);
+  const hourglassRigRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     // Weighted, silky museum follow locked 1:1 to slow Lenis scroll
@@ -103,162 +135,337 @@ function SceneChoreography() {
     state.camera.position.y = Math.cos(t * 0.08) * 0.014;
     state.camera.lookAt(0, 0, 0);
 
-    const s2 = smoothScroll.s2;
     const s4 = smoothScroll.s4;
     const s5 = smoothScroll.s5;
     const s6 = smoothScroll.s6;
     const s7 = smoothScroll.s7;
 
-    // 1. Rifle + Disentangling Threads choreography:
-    //    Ch II (left axis preview) -> Ch IV (center axis unwind) -> Ch V (dissolve out) -> Ch VII (left-rear balance)
-    const rCh2 =
-      THREE.MathUtils.smoothstep(s2, 0.04, 0.24) *
-      (1 - THREE.MathUtils.smoothstep(s2, 0.78, 0.98)) *
-      0.72;
-    const rCh4 =
-      THREE.MathUtils.smoothstep(s4, 0.02, 0.16) *
-      (1 - THREE.MathUtils.smoothstep(s4, 0.88, 1.0)) *
-      0.86;
+    // Feed per-sculpture internal animation progress directly from Chapters IV, V, VI
+    smoothSlotProgress["ch4-signets"] = s4;
+    smoothSlotProgress["ch4-rifle"] = s4;
+    smoothSlotProgress["ch5-mirror"] = s4;
+    smoothSlotProgress["ch5-locket"] = s4;
+    smoothSlotProgress["ch6-medallion"] = s5;
+    smoothSlotProgress["ch6-colonnade"] = s5;
+    smoothSlotProgress["ch7-astrolabe"] = s5;
+    smoothSlotProgress["ch7-helix"] = s5;
+    smoothSlotProgress["ch8-caesura"] = s6;
+    smoothSlotProgress["ch9-helix"] = s6;
+    smoothSlotProgress["ch9-hourglass"] = s6;
+    smoothSlotProgress["ch8-pedestal"] = s7;
+
+    // --- CHAPTER IV: Core Idea I (Rifle + Disentangling Threads center, Signet Rings left, Mirror & Locket right) ---
+    const a4 = scrubArc(s4, 0.14, 0.86);
+
+    if (signetsRigRef.current) {
+      const f = a4.fade * 0.72;
+      signetsRigRef.current.visible = f > 0.015;
+      if (signetsRigRef.current.visible) {
+        const travel = THREE.MathUtils.smoothstep(s4, 0.08, 0.88);
+        signetsRigRef.current.position.set(
+          THREE.MathUtils.lerp(-3.4, -2.18, a4.enter) - a4.exit * 1.4,
+          THREE.MathUtils.lerp(0.55, -0.35, travel) + Math.sin(t * 0.22) * 0.02,
+          -1.45
+        );
+        signetsRigRef.current.rotation.set(
+          THREE.MathUtils.lerp(0.16, -0.1, travel),
+          THREE.MathUtils.lerp(-0.6, 1.15, travel) + t * 0.08,
+          THREE.MathUtils.lerp(-0.08, 0.1, travel)
+        );
+        signetsRigRef.current.scale.setScalar(0.76);
+        applyRigFade(signetsRigRef.current, f);
+      }
+    }
+
+    if (heirloomMirrorRigRef.current) {
+      const mirrorArc = scrubArc(s4, 0.14, 0.52);
+      const f = mirrorArc.fade * 0.72;
+      heirloomMirrorRigRef.current.visible = f > 0.015;
+      if (heirloomMirrorRigRef.current.visible) {
+        const sweep = THREE.MathUtils.smoothstep(s4, 0.04, 0.56);
+        heirloomMirrorRigRef.current.position.set(
+          THREE.MathUtils.lerp(3.5, 2.25, mirrorArc.enter) + mirrorArc.exit * 1.2,
+          THREE.MathUtils.lerp(0.32, -0.24, sweep) + Math.sin(t * 0.22) * 0.02,
+          -1.4
+        );
+        heirloomMirrorRigRef.current.rotation.set(
+          THREE.MathUtils.lerp(0.18, -0.08, sweep),
+          THREE.MathUtils.lerp(-0.55, 0.65, sweep),
+          THREE.MathUtils.lerp(-0.12, 0.12, sweep)
+        );
+        heirloomMirrorRigRef.current.scale.setScalar(0.68);
+        applyRigFade(heirloomMirrorRigRef.current, f);
+      }
+    }
+
+    if (heirloomLocketRigRef.current) {
+      const locketEnter = THREE.MathUtils.smoothstep(s4, 0.36, 0.56);
+      const locketExit = THREE.MathUtils.smoothstep(s4, 0.84, 1.0);
+      const f = Math.pow(locketEnter * (1 - locketExit), 1.3) * 0.78;
+      heirloomLocketRigRef.current.visible = f > 0.015;
+      if (heirloomLocketRigRef.current.visible) {
+        const glide = THREE.MathUtils.smoothstep(s4, 0.38, 0.88);
+        heirloomLocketRigRef.current.position.set(
+          THREE.MathUtils.lerp(3.4, 2.2, locketEnter) + locketExit * 1.2,
+          THREE.MathUtils.lerp(0.28, -0.22, glide) + Math.sin(t * 0.22) * 0.02,
+          -1.35
+        );
+        heirloomLocketRigRef.current.rotation.set(
+          THREE.MathUtils.lerp(0.14, -0.05, glide),
+          THREE.MathUtils.lerp(0.55, -0.35, glide),
+          THREE.MathUtils.lerp(0.08, -0.06, glide)
+        );
+        heirloomLocketRigRef.current.scale.setScalar(0.84);
+        applyRigFade(heirloomLocketRigRef.current, f);
+      }
+    }
+
+    // --- RIFLE + DISENTANGLING THREADS (Ch IV center unwind -> Ch V dissolve -> Ch VII settle on Pedestal) ---
+    const rCh4 = a4.fade * 0.92;
     const rCh5 =
       THREE.MathUtils.smoothstep(s5, 0.0, 0.08) *
-      (1 - THREE.MathUtils.smoothstep(s5, 0.22, 0.68)) *
-      0.82;
-    const rCh7 = THREE.MathUtils.smoothstep(s7, 0.12, 0.55) * 0.52;
-
-    const rifleFade = Math.max(rCh2, rCh4, rCh5, rCh7);
+      (1 - THREE.MathUtils.smoothstep(s5, 0.22, 0.66)) *
+      0.86;
+    const rCh7 = THREE.MathUtils.smoothstep(s7, 0.1, 0.55) * 0.76;
+    const rifleFade = Math.max(rCh4, rCh5, rCh7);
 
     if (rifleRigRef.current) {
       rifleRigRef.current.visible = rifleFade > 0.015;
       if (rifleRigRef.current.visible) {
-        if (rCh7 >= rCh4 && rCh7 >= rCh5 && rCh7 >= rCh2) {
-          // Chapter VII: quiet left-rear accent balancing the returning book and DNA helix
-          const rx = THREE.MathUtils.lerp(-3.2, -2.05, THREE.MathUtils.smoothstep(s7, 0.12, 0.55));
-          const ry = -0.15 + Math.sin(t * 0.25) * 0.03;
-          const rz = -1.65;
-          rifleRigRef.current.position.set(rx, ry, rz);
-          rifleRigRef.current.rotation.set(0.12, 0.55 + Math.sin(t * 0.18) * 0.06, 0.22);
-          rifleRigRef.current.scale.setScalar(0.42);
-        } else if (rCh5 >= rCh4 && rCh5 >= rCh2) {
-          // Chapter V: center-axis rifle dissolving gently back into depth as helix emerges
-          const dissolve = THREE.MathUtils.smoothstep(s5, 0.05, 0.68);
+        if (rCh7 >= rCh4 && rCh7 >= rCh5) {
+          // Chapter VII: Rifle glides down gently and settles calmly into the obsidian pedestal cradles on the left
+          const settle = THREE.MathUtils.smoothstep(s7, 0.1, 0.52);
+          const orbit = THREE.MathUtils.smoothstep(s7, 0.2, 0.85);
           rifleRigRef.current.position.set(
-            THREE.MathUtils.lerp(0.0, -0.75, dissolve),
-            -0.06 + Math.sin(t * 0.22) * 0.02 + dissolve * 0.18,
-            THREE.MathUtils.lerp(-0.55, -2.4, dissolve)
+            THREE.MathUtils.lerp(-3.2, -1.95, settle),
+            THREE.MathUtils.lerp(0.58, -0.08, settle),
+            -1.35
           );
           rifleRigRef.current.rotation.set(
-            0.08 + dissolve * 0.14,
-            0.12 - dissolve * 0.65 + Math.sin(t * 0.18) * 0.05,
-            0.08 + dissolve * 0.18
+            0.14,
+            THREE.MathUtils.lerp(0.85, 0.52, orbit),
+            THREE.MathUtils.lerp(-0.22, 0.0, settle)
           );
-          rifleRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.56, 0.38, dissolve));
-        } else if (rCh4 >= rCh2) {
-          // Chapter IV: center-axis rifle anchored subtly behind Core Idea I spread
-          const sweep = THREE.MathUtils.smoothstep(s4, 0.08, 0.88);
+          rifleRigRef.current.scale.setScalar(0.42);
+        } else if (rCh5 >= rCh4) {
+          // Chapter V: Rifle & threads sweep left & dissolve into depth as DNA helix emerges
+          const dissolve = THREE.MathUtils.smoothstep(s5, 0.04, 0.66);
+          rifleRigRef.current.position.set(
+            THREE.MathUtils.lerp(0.0, -1.25, dissolve),
+            THREE.MathUtils.lerp(-0.1, 0.14, dissolve) + Math.sin(t * 0.22) * 0.016,
+            THREE.MathUtils.lerp(-0.42, -2.35, dissolve)
+          );
+          rifleRigRef.current.rotation.set(
+            0.06 + dissolve * 0.16,
+            0.22 - dissolve * 0.78 + Math.sin(t * 0.18) * 0.04,
+            0.08 + dissolve * 0.2
+          );
+          rifleRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.58, 0.38, dissolve));
+        } else {
+          // Chapter IV: Sweeps from steep high-profile coiled angle down into close-up leveling as threads unwind
+          const sweep = THREE.MathUtils.smoothstep(s4, 0.08, 0.86);
           rifleRigRef.current.position.set(
             0.0,
-            THREE.MathUtils.lerp(0.12, -0.12, sweep) + Math.sin(t * 0.22) * 0.02,
-            THREE.MathUtils.lerp(-0.85, -0.45, sweep)
+            THREE.MathUtils.lerp(0.24, -0.18, sweep) + Math.sin(t * 0.22) * 0.016,
+            THREE.MathUtils.lerp(-0.78, -0.35, sweep)
           );
           rifleRigRef.current.rotation.set(
-            THREE.MathUtils.lerp(0.16, 0.06, sweep),
-            THREE.MathUtils.lerp(-0.55, 0.22, sweep) + Math.sin(t * 0.16) * 0.04,
-            THREE.MathUtils.lerp(0.24, 0.08, sweep)
+            THREE.MathUtils.lerp(0.2, 0.05, sweep),
+            THREE.MathUtils.lerp(-0.88, 0.22, sweep),
+            THREE.MathUtils.lerp(0.36, 0.06, sweep)
           );
-          rifleRigRef.current.scale.setScalar(0.56);
-        } else {
-          // Chapter II: left-axis preview introducing the external motif
-          const enter2 = THREE.MathUtils.smoothstep(s2, 0.04, 0.35);
-          rifleRigRef.current.position.set(
-            THREE.MathUtils.lerp(-3.4, -2.15, enter2),
-            0.04 + Math.sin(t * 0.24) * 0.03,
-            -1.2
+          rifleRigRef.current.scale.setScalar(
+            THREE.MathUtils.lerp(0.48, 0.6, a4.enter) * (1 - a4.exit * 0.25)
           );
-          rifleRigRef.current.rotation.set(0.14, 0.48 + Math.sin(t * 0.16) * 0.06, 0.28);
-          rifleRigRef.current.scale.setScalar(0.45);
         }
         applyRigFade(rifleRigRef.current, rifleFade);
       }
     }
 
-    // 2. Rotating DNA Double Helix choreography:
-    //    Ch II (right axis hint) -> Ch V (emerges center axis) -> Ch VI (center axis showcase) -> Ch VII (far-right balance)
-    const hCh2 =
-      THREE.MathUtils.smoothstep(s2, 0.06, 0.28) *
-      (1 - THREE.MathUtils.smoothstep(s2, 0.78, 0.98)) *
-      0.68;
+    if (pedestalRigRef.current) {
+      pedestalRigRef.current.visible = rCh7 > 0.015;
+      if (pedestalRigRef.current.visible) {
+        const settle = THREE.MathUtils.smoothstep(s7, 0.1, 0.52);
+        const orbit = THREE.MathUtils.smoothstep(s7, 0.2, 0.85);
+        pedestalRigRef.current.position.set(
+          THREE.MathUtils.lerp(-3.2, -1.95, settle),
+          THREE.MathUtils.lerp(-1.25, -0.18, settle),
+          -1.35
+        );
+        pedestalRigRef.current.rotation.set(0.14, THREE.MathUtils.lerp(0.85, 0.52, orbit), 0.0);
+        pedestalRigRef.current.scale.setScalar(0.42);
+        applyRigFade(pedestalRigRef.current, rCh7);
+      }
+    }
+
+    // --- CHAPTER V: Core Idea II (Medallion & Colonnade left, Astrolabe right, Rifle dissolving into DNA Helix center) ---
+    if (medallionRigRef.current) {
+      const mArc = scrubArc(s5, 0.14, 0.54);
+      const f = mArc.fade * 0.72;
+      medallionRigRef.current.visible = f > 0.015;
+      if (medallionRigRef.current.visible) {
+        const descend = THREE.MathUtils.smoothstep(s5, 0.04, 0.56);
+        medallionRigRef.current.position.set(
+          THREE.MathUtils.lerp(-3.5, -2.25, mArc.enter) - mArc.exit * 1.2,
+          THREE.MathUtils.lerp(0.35, -0.4, descend) + Math.sin(t * 0.22) * 0.02,
+          -1.45
+        );
+        medallionRigRef.current.rotation.set(
+          THREE.MathUtils.lerp(-0.1, 0.14, descend),
+          THREE.MathUtils.lerp(-0.75, 0.65, descend),
+          THREE.MathUtils.lerp(0.14, -0.1, descend)
+        );
+        medallionRigRef.current.scale.setScalar(0.72);
+        applyRigFade(medallionRigRef.current, f);
+      }
+    }
+
+    if (colonnadeRigRef.current) {
+      const cEnter = THREE.MathUtils.smoothstep(s5, 0.38, 0.58);
+      const cExit = THREE.MathUtils.smoothstep(s5, 0.86, 1.0);
+      const f = Math.pow(cEnter * (1 - cExit), 1.3) * 0.74;
+      colonnadeRigRef.current.visible = f > 0.015;
+      if (colonnadeRigRef.current.visible) {
+        const orbit = THREE.MathUtils.smoothstep(s5, 0.4, 0.9);
+        colonnadeRigRef.current.position.set(
+          THREE.MathUtils.lerp(-3.4, -2.18, cEnter) - cExit * 1.2,
+          THREE.MathUtils.lerp(-0.95, -0.52, cEnter) - orbit * 0.12,
+          -1.5
+        );
+        colonnadeRigRef.current.rotation.set(
+          THREE.MathUtils.lerp(-0.04, 0.24, orbit),
+          THREE.MathUtils.lerp(-0.55, 0.65, orbit),
+          0
+        );
+        colonnadeRigRef.current.scale.setScalar(0.6);
+        applyRigFade(colonnadeRigRef.current, f);
+      }
+    }
+
+    if (astrolabeRigRef.current) {
+      const a5 = scrubArc(s5, 0.16, 0.86);
+      const f = a5.fade * 0.74;
+      astrolabeRigRef.current.visible = f > 0.015;
+      if (astrolabeRigRef.current.visible) {
+        const sweep = THREE.MathUtils.smoothstep(s5, 0.06, 0.88);
+        astrolabeRigRef.current.position.set(
+          THREE.MathUtils.lerp(3.5, 2.25, a5.enter) + a5.exit * 1.2,
+          THREE.MathUtils.lerp(0.26, -0.24, sweep) + Math.sin(t * 0.2) * 0.02,
+          -1.5
+        );
+        astrolabeRigRef.current.rotation.set(
+          THREE.MathUtils.lerp(0.18, -0.1, sweep),
+          THREE.MathUtils.lerp(-0.45, 0.85, sweep) + t * 0.1,
+          THREE.MathUtils.lerp(-0.1, 0.1, sweep)
+        );
+        astrolabeRigRef.current.scale.setScalar(0.56);
+        applyRigFade(astrolabeRigRef.current, f);
+      }
+    }
+
+    // --- ROTATING DNA DOUBLE HELIX (Ch V emerge center -> Ch VI center showcase -> Ch VII right-rear balance) ---
     const hCh5 =
-      THREE.MathUtils.smoothstep(s5, 0.22, 0.65) *
+      THREE.MathUtils.smoothstep(s5, 0.2, 0.62) *
       (1 - THREE.MathUtils.smoothstep(s5, 0.92, 1.0)) *
-      0.86;
+      0.92;
     const hCh6 =
       THREE.MathUtils.smoothstep(s6, 0.0, 0.14) *
       (1 - THREE.MathUtils.smoothstep(s6, 0.86, 1.0)) *
-      0.9;
-    const hCh7 = THREE.MathUtils.smoothstep(s7, 0.14, 0.58) * 0.56;
-
-    const helixFade = Math.max(hCh2, hCh5, hCh6, hCh7);
+      0.94;
+    const hCh7 = THREE.MathUtils.smoothstep(s7, 0.14, 0.58) * 0.64;
+    const helixFade = Math.max(hCh5, hCh6, hCh7);
 
     if (helixRigRef.current) {
       helixRigRef.current.visible = helixFade > 0.015;
       if (helixRigRef.current.visible) {
-        if (hCh7 >= hCh6 && hCh7 >= hCh5 && hCh7 >= hCh2) {
-          // Chapter VII: quiet right-rear balance behind the returning book
-          const hx = THREE.MathUtils.lerp(3.4, 2.35, THREE.MathUtils.smoothstep(s7, 0.14, 0.58));
-          helixRigRef.current.position.set(hx, 0.02 + Math.sin(t * 0.22) * 0.03, -1.75);
-          helixRigRef.current.rotation.set(0.06, t * 0.22, -0.14);
-          helixRigRef.current.scale.setScalar(0.58);
-        } else if (hCh6 >= hCh5 && hCh6 >= hCh2) {
-          // Chapter VI: rotating DNA helix subtly anchored behind Core Idea III spread
+        if (hCh7 >= hCh6 && hCh7 >= hCh5) {
+          const hx = THREE.MathUtils.lerp(3.5, 2.32, THREE.MathUtils.smoothstep(s7, 0.14, 0.58));
+          helixRigRef.current.position.set(hx, 0.02 + Math.sin(t * 0.22) * 0.03, -1.65);
+          helixRigRef.current.rotation.set(0.06, t * 0.24, -0.14);
+          helixRigRef.current.scale.setScalar(0.6);
+        } else if (hCh6 >= hCh5) {
           const flow = THREE.MathUtils.smoothstep(s6, 0.04, 0.92);
           helixRigRef.current.position.set(
             0.0,
-            THREE.MathUtils.lerp(0.16, -0.16, flow) + Math.sin(t * 0.2) * 0.02,
-            THREE.MathUtils.lerp(-0.75, -0.45, flow)
+            THREE.MathUtils.lerp(0.24, -0.24, flow) + Math.sin(t * 0.2) * 0.018,
+            THREE.MathUtils.lerp(-0.72, -0.32, flow)
           );
           helixRigRef.current.rotation.set(
-            0.06,
-            flow * 3.8 + t * 0.26,
-            THREE.MathUtils.lerp(0.16, -0.14, flow)
+            THREE.MathUtils.lerp(0.1, -0.08, flow),
+            -0.5 + flow * 4.8 + t * 0.22,
+            THREE.MathUtils.lerp(0.2, -0.18, flow)
           );
-          helixRigRef.current.scale.setScalar(0.72);
-        } else if (hCh5 >= hCh2) {
-          // Chapter V: DNA helix emerging into center axis as rifle threads dissolve
-          const emerge = THREE.MathUtils.smoothstep(s5, 0.22, 0.85);
-          helixRigRef.current.position.set(
-            THREE.MathUtils.lerp(0.85, 0.0, emerge),
-            THREE.MathUtils.lerp(-0.22, 0.06, emerge) + Math.sin(t * 0.2) * 0.02,
-            THREE.MathUtils.lerp(-2.2, -0.68, emerge)
-          );
-          helixRigRef.current.rotation.set(
-            0.08,
-            emerge * 3.2 + t * 0.26,
-            THREE.MathUtils.lerp(-0.18, 0.12, emerge)
-          );
-          helixRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.48, 0.7, emerge));
+          helixRigRef.current.scale.setScalar(0.74);
         } else {
-          // Chapter II: right-axis hint introducing the internal biological motif
-          const enter2 = THREE.MathUtils.smoothstep(s2, 0.06, 0.36);
+          const emerge = THREE.MathUtils.smoothstep(s5, 0.2, 0.86);
           helixRigRef.current.position.set(
-            THREE.MathUtils.lerp(3.5, 2.25, enter2),
-            0.02 + Math.sin(t * 0.24) * 0.03,
-            -1.35
+            THREE.MathUtils.lerp(1.1, 0.0, emerge),
+            THREE.MathUtils.lerp(-0.26, 0.12, emerge) + Math.sin(t * 0.2) * 0.018,
+            THREE.MathUtils.lerp(-2.2, -0.58, emerge)
           );
-          helixRigRef.current.rotation.set(0.08, t * 0.24, -0.16);
-          helixRigRef.current.scale.setScalar(0.56);
+          helixRigRef.current.rotation.set(
+            THREE.MathUtils.lerp(0.12, -0.06, emerge),
+            -0.6 + emerge * 4.2 + t * 0.22,
+            THREE.MathUtils.lerp(-0.16, 0.12, emerge)
+          );
+          helixRigRef.current.scale.setScalar(THREE.MathUtils.lerp(0.46, 0.72, emerge));
         }
         applyRigFade(helixRigRef.current, helixFade);
       }
     }
 
     if (helixContrastLightRef.current) {
-      helixContrastLightRef.current.intensity = 2.6 * helixFade;
-      const sweepAngle = t * 0.28;
+      const contrastBoost = THREE.MathUtils.smoothstep(s5, 0.3, 0.85) * 0.7 + THREE.MathUtils.smoothstep(s6, 0.15, 0.85) * 0.9;
+      helixContrastLightRef.current.intensity = (1.6 + contrastBoost * 3.2) * helixFade;
+      const sweepAngle = (s5 + s6) * Math.PI * 2.5 + t * 0.25;
       helixContrastLightRef.current.position.set(
         Math.cos(sweepAngle) * 1.5,
         Math.sin(sweepAngle * 0.7) * 1.2,
         1.5
       );
+    }
+
+    // --- CHAPTER VI: Core Idea III (Caesura Monoliths fracturing left, Hourglass draining right, DNA Helix center) ---
+    const a6 = scrubArc(s6, 0.14, 0.86);
+
+    if (caesuraRigRef.current) {
+      const f = a6.fade * 0.76;
+      caesuraRigRef.current.visible = f > 0.015;
+      if (caesuraRigRef.current.visible) {
+        const sweep = THREE.MathUtils.smoothstep(s6, 0.08, 0.88);
+        caesuraRigRef.current.position.set(
+          THREE.MathUtils.lerp(-3.5, -2.22, a6.enter) - a6.exit * 1.2,
+          THREE.MathUtils.lerp(0.22, -0.2, sweep) + Math.sin(t * 0.2) * 0.02,
+          -1.45
+        );
+        caesuraRigRef.current.rotation.set(
+          THREE.MathUtils.lerp(0.22, -0.04, sweep),
+          THREE.MathUtils.lerp(-0.48, 0.36, sweep),
+          0
+        );
+        caesuraRigRef.current.scale.setScalar(0.64);
+        applyRigFade(caesuraRigRef.current, f);
+      }
+    }
+
+    if (hourglassRigRef.current) {
+      const f = a6.fade * 0.78;
+      hourglassRigRef.current.visible = f > 0.015;
+      if (hourglassRigRef.current.visible) {
+        const flow = THREE.MathUtils.smoothstep(s6, 0.08, 0.88);
+        hourglassRigRef.current.position.set(
+          THREE.MathUtils.lerp(3.5, 2.25, a6.enter) + a6.exit * 1.2,
+          THREE.MathUtils.lerp(0.26, -0.24, flow) + Math.sin(t * 0.2) * 0.02,
+          -1.4
+        );
+        hourglassRigRef.current.rotation.set(
+          THREE.MathUtils.lerp(0.14, -0.06, flow),
+          THREE.MathUtils.lerp(-0.62, 0.85, flow),
+          THREE.MathUtils.lerp(-0.16, 0.14, flow)
+        );
+        hourglassRigRef.current.scale.setScalar(0.84);
+        applyRigFade(hourglassRigRef.current, f);
+      }
     }
   });
 
@@ -310,6 +517,20 @@ function SceneChoreography() {
         <BookSculpture />
       </Suspense>
 
+      {mountCh4 && (
+        <>
+          <group ref={signetsRigRef} visible={false}>
+            <LineageSignetRings />
+          </group>
+          <group ref={heirloomMirrorRigRef} visible={false}>
+            <HeirloomSculpture />
+          </group>
+          <group ref={heirloomLocketRigRef} visible={false}>
+            <HeirloomConstellation />
+          </group>
+        </>
+      )}
+
       {mountRifle && (
         <group ref={rifleRigRef} visible={false}>
           <RifleSculpture />
@@ -317,11 +538,42 @@ function SceneChoreography() {
         </group>
       )}
 
+      {mountPedestal && (
+        <group ref={pedestalRigRef} visible={false}>
+          <RelicPedestal />
+        </group>
+      )}
+
+      {mountCh5 && (
+        <>
+          <group ref={medallionRigRef} visible={false}>
+            <AllegoryMedallion />
+          </group>
+          <group ref={colonnadeRigRef} visible={false}>
+            <AllegoryColonnade />
+          </group>
+          <group ref={astrolabeRigRef} visible={false}>
+            <ColonialAstrolabe />
+          </group>
+        </>
+      )}
+
       {mountHelix && (
         <group ref={helixRigRef} visible={false}>
           <pointLight ref={helixContrastLightRef} color="#FFAD4E" intensity={1.5} distance={6.0} />
           <HelixSculpture />
         </group>
+      )}
+
+      {mountCh6 && (
+        <>
+          <group ref={caesuraRigRef} visible={false}>
+            <CaesuraBeams />
+          </group>
+          <group ref={hourglassRigRef} visible={false}>
+            <EnjambedHourglass />
+          </group>
+        </>
       )}
 
       <EmberField />
