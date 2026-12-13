@@ -236,8 +236,9 @@ export default function CaesuraBeams() {
   ]);
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
     const u = smoothSlotProgress["ch8-caesura"];
+    if (u <= 0.001 || u >= 0.999) return;
+    const t = state.clock.getElapsedTime();
     // Fused unbroken block through Opener (u ~ 0.17) & Tech 13 (u ~ 0.50); slowly fractures wide open across 90vh of scroll into Tech 14 (u ~ 0.83)
     const splitOpen = THREE.MathUtils.smoothstep(u, 0.52, 0.82);
 

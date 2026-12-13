@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { canvasToDataTexture } from "@/lib/canvasTexture";
 import { scrollStore, smoothScroll } from "@/lib/scrollStore";
 
-const PAGE_SEGMENTS_X = 28;
-const PAGE_SEGMENTS_Y = 6;
+const PAGE_SEGMENTS_X = 44;
+const PAGE_SEGMENTS_Y = 12;
 
 function getPlayfairFamily(): string {
   if (typeof document === "undefined") return '"Playfair Display", Georgia, serif';
@@ -789,7 +789,7 @@ function createArchedStackGeometry(
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: pageH,
     bevelEnabled: false,
-    curveSegments: 28,
+    curveSegments: 40,
   });
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, -pageH / 2, 0);
@@ -797,7 +797,7 @@ function createArchedStackGeometry(
   return geo;
 }
 
-// Smooth, natural book-page arch that NEVER dips backward into the cover or spine!
+// Smooth, natural book-page arch with exact analytical normals (zero triangle-soup alloc, zero clipping!)
 function bendOpenBookPage(
   geo: THREE.PlaneGeometry,
   pageW: number,
@@ -805,32 +805,48 @@ function bendOpenBookPage(
   flipProgress: number
 ) {
   const pos = geo.attributes.position as THREE.BufferAttribute;
+  const norm = geo.attributes.normal as THREE.BufferAttribute;
   const sinFlip = Math.sin(flipProgress * Math.PI);
   const restingSign = 1 - 2 * flipProgress;
-  const turnLift = sinFlip * 0.56 * openAmount;
+  const turnLift = sinFlip * 0.54 * openAmount;
+  const archAmp = 0.142 * openAmount * restingSign;
+  const invPageW = 1 / pageW;
 
   for (let i = 0; i < pos.count; i++) {
     const vx = pos.getX(i);
     const vy = pos.getY(i);
-    const u = THREE.MathUtils.clamp(vx / pageW, 0, 1);
+    const u = THREE.MathUtils.clamp(vx * invPageW, 0.0001, 0.9999);
+    const uPow = Math.pow(u, 0.72);
+    const u22 = Math.pow(u, 2.2);
 
     // Strictly positive arch toward the reader (+Z on right, -Z local -> +Z world on left)
-    const arch = Math.sin(Math.pow(u, 0.72) * Math.PI) * 0.145 * openAmount * restingSign;
+    const arch = Math.sin(uPow * Math.PI) * archAmp;
     const dynamicCurl = Math.sin(u * Math.PI) * turnLift;
-    const cornerDrag = Math.pow(u, 2.2) * (vy * 0.08) * sinFlip;
+    const cornerDrag = u22 * (vy * 0.075) * sinFlip;
 
     pos.setZ(i, arch + dynamicCurl + cornerDrag);
+
+    // Exact analytical partial derivatives dz/dx and dz/dy for ultra-silky lighting without computeVertexNormals()
+    const dArchDu = Math.cos(uPow * Math.PI) * Math.PI * 0.72 * Math.pow(u, -0.28) * archAmp;
+    const dCurlDu = Math.cos(u * Math.PI) * Math.PI * turnLift;
+    const dCornerDu = 2.2 * Math.pow(u, 1.2) * (vy * 0.075) * sinFlip;
+    const dzdx = (dArchDu + dCurlDu + dCornerDu) * invPageW;
+    const dzdy = u22 * 0.075 * sinFlip;
+
+    const invLen = 1 / Math.sqrt(dzdx * dzdx + dzdy * dzdy + 1);
+    norm.setXYZ(i, -dzdx * invLen, -dzdy * invLen, invLen);
   }
   pos.needsUpdate = true;
-  geo.computeVertexNormals();
+  norm.needsUpdate = true;
 }
 
 export default function BookSculpture() {
   const rootRef = useRef<THREE.Group>(null);
   const frontCoverPivotRef = useRef<THREE.Group>(null);
-  const spineShellRef = useRef<THREE.Mesh>(null);
+  const spineGroupRef = useRef<THREE.Group>(null);
   const headBandRef = useRef<THREE.Mesh>(null);
   const tailBandRef = useRef<THREE.Mesh>(null);
+  const ribbonRef = useRef<THREE.Mesh>(null);
   const rightStackRef = useRef<THREE.Mesh>(null);
   const leftStackRef = useRef<THREE.Mesh>(null);
   const sheet1Ref = useRef<THREE.Group>(null);
@@ -910,9 +926,9 @@ export default function BookSculpture() {
     const spineTex = createTerracottaSpineTexture();
     const pageEdgeTex = createPageEdgeTexture();
 
-    // Beveled cloth-wrapped hardcover board
+    // Ultra-smooth beveled cloth-wrapped hardcover board (zero rough corners)
     const boardShape = new THREE.Shape();
-    const r = 0.036;
+    const r = 0.042;
     boardShape.moveTo(0, -height / 2 + r);
     boardShape.lineTo(0, height / 2 - r);
     boardShape.quadraticCurveTo(0, height / 2, r, height / 2);
@@ -926,23 +942,41 @@ export default function BookSculpture() {
     const boardGeo = new THREE.ExtrudeGeometry(boardShape, {
       depth: boardT,
       bevelEnabled: true,
-      bevelThickness: 0.014,
-      bevelSize: 0.012,
-      bevelSegments: 6,
+      bevelThickness: 0.015,
+      bevelSize: 0.013,
+      bevelSegments: 10,
+      curveSegments: 16,
     });
     boardGeo.translate(0, 0, -boardT / 2);
 
-    // Open-ended curved spine shell (thin outer wall — NEVER clips forward into the open pages!)
+    // Open-ended curved spine shell (high-segment smooth arc, NEVER clips forward into open pages!)
     const spineShellGeo = new THREE.CylinderGeometry(
       depth / 2,
       depth / 2,
       height,
-      40,
+      56,
       1,
       true,
       -Math.PI / 2,
       Math.PI
     );
+
+    // Sculpted collector's edition raised spine binding hubs (curved half-torus bands)
+    const spineHubGeo = new THREE.TorusGeometry(depth / 2 + 0.004, 0.014, 14, 36, Math.PI);
+
+    // Rounded woven silk headband / tailband cylinder
+    const endBandGeo = new THREE.CylinderGeometry(0.022, 0.022, depth - boardT * 2.1, 18);
+    endBandGeo.rotateX(Math.PI / 2);
+
+    // Flowing satin bookmark ribbon draped along the spine crease
+    const ribbonCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.026, height / 2 - 0.07, 0.012),
+      new THREE.Vector3(0.032, height * 0.14, 0.024),
+      new THREE.Vector3(0.044, -height * 0.28, 0.028),
+      new THREE.Vector3(0.085, -height / 2 - 0.14, 0.036),
+    ]);
+    const ribbonGeo = new THREE.TubeGeometry(ribbonCurve, 28, 0.012, 8, false);
+    ribbonGeo.scale(1.6, 1.0, 0.35);
 
     const rightStackGeo = createArchedStackGeometry(pageW, pageH, 0.145);
     const leftStackGeo = createArchedStackGeometry(pageW, pageH, 0.135);
@@ -970,63 +1004,88 @@ export default function BookSculpture() {
       map: coverTex,
       bumpMap: clothBumpTex,
       bumpScale: 0.01,
-      roughness: 0.5,
-      metalness: 0.05,
+      roughness: 0.46,
+      metalness: 0.06,
+      transparent: true,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
     });
 
     const backCoverMat = new THREE.MeshStandardMaterial({
       map: backCoverTex,
       bumpMap: clothBumpTex,
       bumpScale: 0.01,
-      roughness: 0.52,
-      metalness: 0.05,
+      roughness: 0.48,
+      metalness: 0.06,
+      transparent: true,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
     });
 
     const terracottaClothMat = new THREE.MeshStandardMaterial({
       color: "#C35430",
       bumpMap: clothBumpTex,
       bumpScale: 0.014,
-      roughness: 0.6,
-      metalness: 0.05,
+      roughness: 0.56,
+      metalness: 0.06,
+      transparent: true,
     });
 
     const endpaperMat = new THREE.MeshStandardMaterial({
       map: endpaperTex,
-      roughness: 0.78,
-      metalness: 0.08,
+      roughness: 0.74,
+      metalness: 0.1,
+      transparent: true,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
     });
 
     const spineMat = new THREE.MeshStandardMaterial({
       map: spineTex,
       bumpMap: clothBumpTex,
       bumpScale: 0.012,
-      roughness: 0.52,
-      metalness: 0.08,
+      roughness: 0.48,
+      metalness: 0.1,
       side: THREE.DoubleSide,
+      transparent: true,
     });
 
     const goldBandMat = new THREE.MeshStandardMaterial({
-      color: "#EBC368",
-      roughness: 0.24,
-      metalness: 0.9,
+      color: "#F0C86B",
+      emissive: "#5E3F0A",
+      emissiveIntensity: 0.18,
+      roughness: 0.2,
+      metalness: 0.94,
+      transparent: true,
+    });
+
+    const ribbonMat = new THREE.MeshStandardMaterial({
+      color: "#9A2616",
+      emissive: "#380A04",
+      emissiveIntensity: 0.16,
+      roughness: 0.34,
+      metalness: 0.28,
+      transparent: true,
     });
 
     const pageEdgeMat = new THREE.MeshStandardMaterial({
       map: pageEdgeTex,
-      color: "#EFE2CC",
-      roughness: 0.88,
-      metalness: 0.02,
+      color: "#F3E4C6",
+      roughness: 0.72,
+      metalness: 0.16,
+      transparent: true,
     });
 
     const makePaperMat = (tex: THREE.DataTexture, side: THREE.Side) =>
       new THREE.MeshStandardMaterial({
         map: tex,
         normalMap: paperNormalTex,
-        normalScale: new THREE.Vector2(0.26, 0.26),
+        normalScale: new THREE.Vector2(0.24, 0.24),
         roughnessMap: paperRoughTex,
-        roughness: 0.94,
+        roughness: 0.92,
         metalness: 0.01,
         side,
+        transparent: true,
       });
 
     return {
@@ -1047,6 +1106,9 @@ export default function BookSculpture() {
       geometries: {
         boardGeo,
         spineShellGeo,
+        spineHubGeo,
+        endBandGeo,
+        ribbonGeo,
         rightStackGeo,
         leftStackGeo,
         s1FrontGeo,
@@ -1062,6 +1124,7 @@ export default function BookSculpture() {
         endpaperMat,
         spineMat,
         goldBandMat,
+        ribbonMat,
         pageEdgeMat,
         titleMat: makePaperMat(titleTex, THREE.FrontSide),
         thesisLeftMat: makePaperMat(thesisLeftTex, THREE.BackSide),
@@ -1187,7 +1250,6 @@ export default function BookSculpture() {
       for (let i = 0; i < mats.length; i++) {
         const m = mats[i];
         m.opacity = targetFade;
-        m.transparent = !fullyOpaque;
         m.depthWrite = fullyOpaque || targetFade > 0.65;
       }
     }
@@ -1304,14 +1366,19 @@ export default function BookSculpture() {
     group.scale.setScalar(sc);
 
     // ZERO-CLIPPING KINEMATICS:
-    // 1. Spine shell & endbands flatten smoothly BEHIND the book (-Z) as it opens
-    if (spineShellRef.current) {
-      spineShellRef.current.scale.set(
+    // 1. Spine shell + raised binding hubs flatten smoothly BEHIND the book (-Z) as it opens
+    if (spineGroupRef.current) {
+      spineGroupRef.current.scale.set(
         THREE.MathUtils.lerp(1.0, 0.18, openAmount),
         1,
         THREE.MathUtils.lerp(1.0, 0.35, openAmount)
       );
-      spineShellRef.current.position.z = THREE.MathUtils.lerp(0, -depth / 2 - 0.015, openAmount);
+      spineGroupRef.current.position.z = THREE.MathUtils.lerp(0, -depth / 2 - 0.015, openAmount);
+    }
+    if (ribbonRef.current) {
+      ribbonRef.current.visible = openAmount > 0.45;
+      ribbonRef.current.scale.set(1, 1, openAmount);
+      ribbonRef.current.position.z = 0.018 * openAmount;
     }
     if (headBandRef.current && tailBandRef.current) {
       const bandZ = THREE.MathUtils.lerp(0, -depth / 2 + 0.02, openAmount);
@@ -1433,20 +1500,41 @@ export default function BookSculpture() {
         </mesh>
       </group>
 
-      {/* Open-ended curved terracotta spine shell (smoothly recesses behind -Z when open — ZERO clipping!) */}
+      {/* Open-ended curved terracotta spine shell + raised collector's hubs (recesses behind -Z when open - ZERO clipping!) */}
+      <group ref={spineGroupRef} position={[0, 0, 0]}>
+        <mesh
+          rotation={[0, -Math.PI / 2, 0]}
+          geometry={geometries.spineShellGeo}
+          material={materials.spineMat}
+        />
+        {[-1.38, -0.72, 0.72, 1.38].map((hubY) => (
+          <mesh
+            key={hubY}
+            position={[0, hubY, 0]}
+            rotation={[Math.PI / 2, 0, Math.PI / 2]}
+            geometry={geometries.spineHubGeo}
+            material={materials.goldBandMat}
+          />
+        ))}
+      </group>
       <mesh
-        ref={spineShellRef}
-        position={[0, 0, 0]}
-        rotation={[0, -Math.PI / 2, 0]}
-        geometry={geometries.spineShellGeo}
-        material={materials.spineMat}
+        ref={headBandRef}
+        position={[0.024, height / 2 - 0.068, 0]}
+        geometry={geometries.endBandGeo}
+        material={materials.goldBandMat}
       />
-      <mesh ref={headBandRef} position={[0.02, height / 2 - 0.065, 0]} material={materials.goldBandMat}>
-        <boxGeometry args={[0.06, 0.036, depth - boardT * 2.2]} />
-      </mesh>
-      <mesh ref={tailBandRef} position={[0.02, -height / 2 + 0.065, 0]} material={materials.goldBandMat}>
-        <boxGeometry args={[0.06, 0.036, depth - boardT * 2.2]} />
-      </mesh>
+      <mesh
+        ref={tailBandRef}
+        position={[0.024, -height / 2 + 0.068, 0]}
+        geometry={geometries.endBandGeo}
+        material={materials.goldBandMat}
+      />
+      <mesh
+        ref={ribbonRef}
+        geometry={geometries.ribbonGeo}
+        material={materials.ribbonMat}
+        visible={false}
+      />
 
       {/* Right resting arched page stack strictly seated inside the back cover */}
       <mesh

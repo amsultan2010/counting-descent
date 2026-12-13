@@ -291,8 +291,9 @@ export default function AllegoryColonnade() {
   ]);
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
     const u = smoothSlotProgress["ch6-colonnade"];
+    if (u <= 0.001 || u >= 0.999) return;
+    const t = state.clock.getElapsedTime();
     const stepForward = THREE.MathUtils.smoothstep(u, 0.2, 0.65);
 
     if (colonnadeGroupRef.current) {
