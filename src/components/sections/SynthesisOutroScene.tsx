@@ -46,10 +46,13 @@ export default function SynthesisOutroScene({
         start: "top top",
         end: "bottom bottom",
         onUpdate: (self) => {
-          scrollStore.s10 = self.progress;
+          scrollStore.s7 = self.progress;
           if (self.isActive) {
-            setActiveChapter(10);
+            setActiveChapter(7);
           }
+        },
+        onLeaveBack: () => {
+          scrollStore.s7 = 0;
         },
       });
     },
@@ -60,26 +63,47 @@ export default function SynthesisOutroScene({
     <section
       id="chapter-synthesis"
       ref={sectionRef}
-      className="relative z-10 min-h-[190vh]"
-      aria-label="Chapter X: Closing Synthesis"
+      className="relative z-10 min-h-[165vh]"
+      aria-label="Chapter VII: Closing Synthesis"
     >
       <div className="sticky top-0 flex h-screen w-full items-center px-8 pt-16 pb-10 sm:px-14 lg:px-20">
-        <div className="mx-auto w-full max-w-[1520px]">
-          <div className="max-w-2xl text-left lg:w-[48%]">
-            <h2 className="text-balance font-serif font-normal tracking-[-0.025em] leading-[1.0] text-[clamp(3.4rem,6.8vw,6.8rem)] text-[#FFFFFF]">
+        {/* Left-column readability scrim leaving the unified 3D closing composition clear on the right */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(8, 8, 10, 0.86) 0%, rgba(8, 8, 10, 0.72) 48%, rgba(8, 8, 10, 0.14) 84%)",
+          }}
+          aria-hidden="true"
+        />
+
+        <div className="relative mx-auto w-full max-w-[1480px]">
+          <div className="max-w-2xl border-l border-[rgba(212,175,55,0.35)] pl-6 text-left sm:pl-8 lg:w-[54%]">
+            <p className="font-sans text-xs sm:text-[13px] font-semibold uppercase tracking-[0.2em] text-[#E6BE67]">
+              Chapter VII &middot; Closing Synthesis &middot; Sultan
+            </p>
+
+            <h2 className="mt-4 text-balance font-serif font-normal tracking-[-0.025em] leading-[1.02] text-[clamp(3.1rem,6vw,5.8rem)] text-[#FFFFFF]">
               Inheritance is never <span className="text-[#F3CE7A]">neutral.</span>
             </h2>
 
-            <p className="mt-8 max-w-2xl text-pretty font-serif font-normal text-[clamp(1.35rem,2vw,1.95rem)] leading-[1.54] text-[#FAF6EE]/92">
-              Comparing both poems across family shame, systemic oppression, and poetic form shows history working from two sides at once: outside through a grandfather&apos;s name and gun, and inside through a mother&apos;s freckles and DNA.
+            <p className="mt-6 max-w-2xl text-pretty font-sans text-[15.5px] sm:text-[17px] font-normal leading-[1.68] text-[#FAF6EE]/92">
+              Comparing <span className="font-serif italic text-[#F3CE7A]">&ldquo;a lineage&rdquo;</span>{" "}
+              and <span className="font-serif italic text-[#F3CE7A]">&ldquo;Passed Down&rdquo;</span>{" "}
+              across familial shame, institutional versus biological hierarchy, and active
+              confrontation versus quiet permanence demonstrates how history operates on two fronts
+              simultaneously: externally through a grandfather&apos;s name and rifle, and internally
+              through a mother&apos;s freckles and DNA. Reclaiming Black identity requires
+              confronting both the history surrounding the speaker and the history inscribed within
+              the body.
             </p>
 
             <div
-              className="mt-12 flex flex-wrap items-center gap-4"
+              className="mt-9 flex flex-wrap items-center gap-4"
               style={{ "--lg-glass-dispersion": 0.45 } as CSSProperties}
             >
               <Button variant="filled" size="lg" onClick={onOpenEvidenceKey}>
-                Open Evidence Key
+                Open Complete Evidence Key
               </Button>
 
               <Button size="lg" icon={<ArrowUpIcon />} onClick={onReturnToTop}>

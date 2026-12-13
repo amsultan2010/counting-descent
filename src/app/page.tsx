@@ -6,16 +6,11 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { scrollStore, setJumpTargetChapter } from "@/lib/scrollStore";
-import type { EvidenceTopicId } from "@/data/content";
+import { CHAPTERS, COMPARATIVE_SPREADS, type EvidenceTopicId } from "@/data/content";
 import HeroBookScene from "@/components/sections/HeroBookScene";
 import ThesisScene from "@/components/sections/ThesisScene";
 import PoemsAnatomyScene from "@/components/sections/PoemsAnatomyScene";
-import ShameLineageScene from "@/components/sections/ShameLineageScene";
-import ShamePassedDownScene from "@/components/sections/ShamePassedDownScene";
-import AllegoryLineageScene from "@/components/sections/AllegoryLineageScene";
-import AllegoryPassedDownScene from "@/components/sections/AllegoryPassedDownScene";
-import FormLineageScene from "@/components/sections/FormLineageScene";
-import FormPassedDownScene from "@/components/sections/FormPassedDownScene";
+import ComparativeSpreadScene from "@/components/sections/ComparativeSpreadScene";
 import SynthesisOutroScene from "@/components/sections/SynthesisOutroScene";
 import ChapterRail from "@/components/ChapterRail";
 import TopGlassToolbar from "@/components/TopGlassToolbar";
@@ -52,10 +47,10 @@ export default function HomePage() {
   useEffect(() => {
     // Slow, weighted, ultra-smooth museum gallery scroll synced 1:1 to every 3D sculpture
     const lenis = new Lenis({
-      lerp: 0.052,
-      wheelMultiplier: 0.52,
+      lerp: 0.058,
+      wheelMultiplier: 0.56,
       smoothWheel: true,
-      touchMultiplier: 0.82,
+      touchMultiplier: 0.84,
     });
     lenisRef.current = lenis;
 
@@ -168,29 +163,22 @@ export default function HomePage() {
       "chapter-hero": 1,
       "chapter-thesis": 2,
       "chapter-poems": 3,
-      "chapter-shame-lineage": 4,
-      "chapter-shame-passed": 5,
-      "chapter-allegory-lineage": 6,
-      "chapter-allegory-passed": 7,
-      "chapter-form-lineage": 8,
-      "chapter-form-passed": 9,
-      "chapter-synthesis": 10,
+      "chapter-core-1": 4,
+      "chapter-core-2": 5,
+      "chapter-core-3": 6,
+      "chapter-synthesis": 7,
     };
 
-    // Land directly on the framed 3D sculpture & active headline rather than the pre-fade seam
     const landingFractions: Record<string, number> = {
       "chapter-hero": 0,
-      "chapter-thesis": 0.22,
-      "chapter-poems": 0.34,
-      "chapter-shame-lineage": 0.03,
-      "chapter-shame-passed": 0.03,
-      "chapter-allegory-lineage": 0.03,
-      "chapter-allegory-passed": 0.03,
-      "chapter-form-lineage": 0.03,
-      "chapter-form-passed": 0.03,
-      "chapter-synthesis": 0.45,
+      "chapter-thesis": 0.12,
+      "chapter-poems": 0.12,
+      "chapter-core-1": 0.14,
+      "chapter-core-2": 0.24,
+      "chapter-core-3": 0.14,
+      "chapter-synthesis": 0.32,
     };
-    const frac = landingFractions[id] ?? 0.15;
+    const frac = landingFractions[id] ?? 0.12;
     const top = target.getBoundingClientRect().top + window.scrollY;
     const scrollTarget = Math.max(0, top + target.offsetHeight * frac);
 
@@ -201,7 +189,7 @@ export default function HomePage() {
 
     if (lenisRef.current) {
       lenisRef.current.scrollTo(scrollTarget, {
-        duration: 2.3,
+        duration: 1.6,
         easing: easeInOutCubic,
         onComplete: () => setJumpTargetChapter(null),
       });
@@ -222,7 +210,7 @@ export default function HomePage() {
       t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, {
-        duration: 2.6,
+        duration: 1.8,
         easing: easeInOutCubic,
         onComplete: () => setJumpTargetChapter(null),
       });
@@ -231,6 +219,44 @@ export default function HomePage() {
       window.setTimeout(() => setJumpTargetChapter(null), 900);
     }
   }, []);
+
+  // Keyboard arrow / PageUp / PageDown chapter navigation for live classroom presentation
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (drawerOpen) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      const currentIdx = Math.max(
+        0,
+        CHAPTERS.findIndex((c) => c.index === scrollStore.activeChapter)
+      );
+
+      if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
+        const next = CHAPTERS[currentIdx + 1];
+        if (next) {
+          e.preventDefault();
+          scrollToSection(next.id);
+        }
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+        const prev = CHAPTERS[currentIdx - 1];
+        if (prev) {
+          e.preventDefault();
+          scrollToSection(prev.id);
+        }
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        scrollToTop();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        scrollToSection(CHAPTERS[CHAPTERS.length - 1].id);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerOpen, scrollToSection, scrollToTop]);
 
   return (
     <>
@@ -269,17 +295,18 @@ export default function HomePage() {
         focusTopic={evidenceTopic}
       />
 
-      {/* 10 spacious, compartmentalized museum presentation chapters (I through X) */}
+      {/* 7 high-impact comparative presentation chapters (I through VII) */}
       <main ref={mainRef} className="no-print relative z-10">
-        <HeroBookScene />
+        <HeroBookScene onAdvance={() => scrollToSection("chapter-thesis")} />
         <ThesisScene />
         <PoemsAnatomyScene />
-        <ShameLineageScene onOpenEvidence={openEvidenceTopic} />
-        <ShamePassedDownScene onOpenEvidence={openEvidenceTopic} />
-        <AllegoryLineageScene onOpenEvidence={openEvidenceTopic} />
-        <AllegoryPassedDownScene onOpenEvidence={openEvidenceTopic} />
-        <FormLineageScene onOpenEvidence={openEvidenceTopic} />
-        <FormPassedDownScene onOpenEvidence={openEvidenceTopic} />
+        {COMPARATIVE_SPREADS.map((spread) => (
+          <ComparativeSpreadScene
+            key={spread.id}
+            spread={spread}
+            onOpenEvidence={openEvidenceTopic}
+          />
+        ))}
         <SynthesisOutroScene
           onOpenEvidenceKey={() => openEvidenceTopic("synthesis")}
           onReturnToTop={scrollToTop}
