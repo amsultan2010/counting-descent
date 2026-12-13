@@ -305,8 +305,9 @@ export default function AllegoryMedallion() {
   ]);
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
     const u = smoothSlotProgress["ch6-medallion"];
+    if (u <= 0.001 || u >= 0.999) return;
+    const t = state.clock.getElapsedTime();
     if (groupRef.current) {
       groupRef.current.position.set(0, -0.32 + Math.sin(t * 0.25) * 0.018, 0);
       groupRef.current.rotation.set(

@@ -324,8 +324,9 @@ export default function LineageSignetRings() {
   ]);
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
     const u = smoothSlotProgress["ch4-signets"];
+    if (u <= 0.001 || u >= 0.999) return;
+    const t = state.clock.getElapsedTime();
     // Slowly turns 1:1 with scroll across Opener & Tech 1; Ring III gently strains upward near the handoff
     const strain = THREE.MathUtils.smoothstep(u, 0.45, 0.82);
 

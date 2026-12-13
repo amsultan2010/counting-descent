@@ -293,8 +293,9 @@ export default function HeirloomConstellation() {
   ]);
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
     const u = smoothSlotProgress["ch5-locket"];
+    if (u <= 0.001 || u >= 0.999) return;
+    const t = state.clock.getElapsedTime();
     // Slowly swings open degree-by-degree across ~120vh of scroll from Tech 5 (u ~ 0.17) into Tech 6 (u ~ 0.52)
     const openLid = THREE.MathUtils.smoothstep(u, 0.1, 0.52);
 

@@ -291,8 +291,9 @@ export default function ColonialAstrolabe() {
   ]);
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
     const u = smoothSlotProgress["ch7-astrolabe"];
+    if (u <= 0.001 || u >= 0.999) return;
+    const t = state.clock.getElapsedTime();
 
     if (outerMeridianRef.current) {
       outerMeridianRef.current.rotation.set(0.2, 0.2 + u * 0.9 + t * 0.022, 0.14);

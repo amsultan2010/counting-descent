@@ -247,8 +247,9 @@ export default function EnjambedHourglass() {
   ]);
 
   useFrame((state) => {
-    const t = state.clock.getElapsedTime();
     const u = smoothSlotProgress["ch9-hourglass"];
+    if (u <= 0.001 || u >= 0.999) return;
+    const t = state.clock.getElapsedTime();
     // Smoothly drains sand and warms from bright present gold to nostalgic amber across Tech 17 (u ~ 0.17) -> Tech 18 (u ~ 0.52) -> Compare (u ~ 0.84)
     const timeShift = THREE.MathUtils.smoothstep(u, 0.14, 0.78);
     if (glowLightRef.current) {
