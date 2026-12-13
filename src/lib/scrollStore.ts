@@ -48,16 +48,16 @@ export const SLOT_CHAPTER: Record<ActiveSculptureSlot, number> = {
 export interface ScrollState {
   globalProgress: number;
   scrollVelocity: number;
-  s1: number; // Chapter I: Hero Book
-  s2: number; // Chapter II: Open Book Spread 1 (Thesis)
-  s3: number; // Chapter III: Open Book Spread 2 (Both Poems)
-  s4: number; // Chapter IV: Core Idea I - "a lineage"
-  s5: number; // Chapter V: Core Idea I - "Passed Down"
-  s6: number; // Chapter VI: Core Idea II - "a lineage"
-  s7: number; // Chapter VII: Core Idea II - "Passed Down"
-  s8: number; // Chapter VIII: Core Idea III - "a lineage"
-  s9: number; // Chapter IX: Core Idea III - "Passed Down"
-  s10: number; // Chapter X: Closing Synthesis (Returning Book)
+  s1: number; // Chapter I: Counting Descent (Title & 3D Cover)
+  s2: number; // Chapter II: Overarching Comparative Thesis
+  s3: number; // Chapter III: Primary Texts (Full Poems Side-by-Side)
+  s4: number; // Chapter IV: Core Idea I (Rifle + Disentangling Threads)
+  s5: number; // Chapter V: Core Idea II (Threads Dissolving -> DNA Double Helix)
+  s6: number; // Chapter VI: Core Idea III (Rotating DNA Double Helix)
+  s7: number; // Chapter VII: Closing Synthesis (Unified Balance)
+  s8: number;
+  s9: number;
+  s10: number;
   activeChapter: number;
   jumpTargetChapter: number | null;
 }
