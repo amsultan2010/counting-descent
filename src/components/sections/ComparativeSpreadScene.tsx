@@ -98,7 +98,7 @@ export default function ComparativeSpreadScene({
     <section
       id={spread.id}
       ref={sectionRef}
-      className="relative z-10 min-h-[175vh]"
+      className="relative z-10 min-h-[220vh]"
       aria-label={`Chapter ${spread.roman}: ${spread.title}`}
     >
       <div className="sticky top-0 flex min-h-screen w-full items-center px-5 pt-16 pb-6 sm:px-10 lg:h-screen lg:px-14 lg:pt-[70px] lg:pb-6">

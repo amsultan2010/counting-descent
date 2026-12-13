@@ -171,12 +171,12 @@ export default function HomePage() {
 
     const landingFractions: Record<string, number> = {
       "chapter-hero": 0,
-      "chapter-thesis": 0.12,
-      "chapter-poems": 0.12,
+      "chapter-thesis": 0.22,
+      "chapter-poems": 0.34,
       "chapter-core-1": 0.14,
-      "chapter-core-2": 0.24,
+      "chapter-core-2": 0.26,
       "chapter-core-3": 0.14,
-      "chapter-synthesis": 0.32,
+      "chapter-synthesis": 0.42,
     };
     const frac = landingFractions[id] ?? 0.12;
     const top = target.getBoundingClientRect().top + window.scrollY;

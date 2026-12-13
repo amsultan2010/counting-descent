@@ -313,7 +313,7 @@ function drawWrappedText(
   return curY;
 }
 
-// SPREAD 1 — LEFT PAGE: Clean, restrained literary typography (no heavy bold or random italics)
+// SPREAD 1 - LEFT PAGE: Exact V3 Overarching Comparative Thesis
 function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -327,43 +327,48 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.globalCompositeOperation = "multiply";
 
   const x = 114;
+  const maxW = W - 245;
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
 
   ctx.fillStyle = "#A93814";
-  ctx.fillRect(x, 215, 84, 3);
+  ctx.font = `600 28px ${font}`;
+  ctx.fillText("Chapter II · Overarching Comparative Thesis", x, 190);
+
+  ctx.fillStyle = "#A93814";
+  ctx.fillRect(x, 240, 88, 3);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `400 58px ${font}`;
+  ctx.font = `400 48px ${font}`;
   const afterMain = drawWrappedText(
     ctx,
-    "Both poems confront histories the speaker never chose:",
+    'Across "a lineage" and "Passed Down", Clint Smith examines how Black identity is shaped by unchosen historical inheritances:',
     x,
-    255,
-    W - 255,
-    84
+    280,
+    maxW,
+    70
   );
 
   ctx.fillStyle = "#9C3714";
-  ctx.font = `500 56px ${font}`;
+  ctx.font = `500 46px ${font}`;
   const afterSecond = drawWrappedText(
     ctx,
-    "one carried through external lineage (a name, a war, a gun)",
+    "one externalized through lineage, war, and labor,",
     x,
-    afterMain + 40,
-    W - 255,
-    82
+    afterMain + 36,
+    maxW,
+    68
   );
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `400 56px ${font}`;
+  ctx.font = `400 46px ${font}`;
   drawWrappedText(
     ctx,
-    "and the other written into biology itself (skin, freckles, DNA).",
+    "and the other internalized within complexion and DNA.",
     x,
-    afterSecond + 40,
-    W - 255,
-    82
+    afterSecond + 32,
+    maxW,
+    68
   );
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
@@ -372,7 +377,7 @@ function paintThesisLeftPage(canvas: HTMLCanvasElement) {
   ctx.restore();
 }
 
-// SPREAD 1 — RIGHT PAGE
+// SPREAD 1 - RIGHT PAGE: Exact V3 Two Anchor Columns + Quiet Metadata Line
 function paintThesisRightPage(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
@@ -391,44 +396,58 @@ function paintThesisRightPage(canvas: HTMLCanvasElement) {
   ctx.textBaseline = "top";
 
   ctx.fillStyle = "#A93814";
-  ctx.font = `500 66px ${font}`;
-  ctx.fillText("a lineage", x, 300);
+  ctx.font = `500 62px ${font}`;
+  ctx.fillText('"a lineage"', x, 265);
 
   ctx.fillStyle = "rgba(38, 28, 20, 0.65)";
-  ctx.font = `400 34px ${font}`;
-  ctx.fillText("p. 24", x + 300, 327);
+  ctx.font = `400 32px ${font}`;
+  ctx.fillText("(p. 24)", x + 340, 290);
 
   ctx.fillStyle = "#1E1712";
-  ctx.font = `500 46px ${font}`;
-  drawWrappedText(ctx, "External, political, active struggle.", x, 410, maxW - 40, 64);
-
-  ctx.fillStyle = "rgba(160, 108, 36, 0.45)";
-  ctx.fillRect(x, 620, maxW - 80, 2);
-
-  ctx.fillStyle = "#A93814";
-  ctx.font = `500 66px ${font}`;
-  ctx.fillText("Passed Down", x, 700);
-
-  ctx.fillStyle = "rgba(38, 28, 20, 0.65)";
-  ctx.font = `400 34px ${font}`;
-  ctx.fillText("p. 36", x + 430, 727);
-
-  ctx.fillStyle = "#1E1712";
-  ctx.font = `500 46px ${font}`;
-  drawWrappedText(ctx, "Internal, corporeal, quiet permanence.", x, 810, maxW - 40, 64);
-
-  ctx.fillStyle = "rgba(160, 108, 36, 0.35)";
-  ctx.fillRect(x, 1030, maxW - 80, 1.5);
-
-  ctx.fillStyle = "rgba(48, 32, 18, 0.82)";
-  ctx.font = `400 36px ${font}`;
+  ctx.font = `500 42px ${font}`;
   drawWrappedText(
     ctx,
-    "Three comparative ideas · Eighteen techniques across both poems",
+    "External · Patronymic · Institutional · Active Confrontation",
     x,
-    1080,
-    maxW - 80,
-    54
+    365,
+    maxW - 30,
+    60
+  );
+
+  ctx.fillStyle = "rgba(160, 108, 36, 0.45)";
+  ctx.fillRect(x, 600, maxW - 60, 2);
+
+  ctx.fillStyle = "#A93814";
+  ctx.font = `500 62px ${font}`;
+  ctx.fillText('"Passed Down"', x, 665);
+
+  ctx.fillStyle = "rgba(38, 28, 20, 0.65)";
+  ctx.font = `400 32px ${font}`;
+  ctx.fillText("(p. 36)", x + 465, 690);
+
+  ctx.fillStyle = "#1E1712";
+  ctx.font = `500 42px ${font}`;
+  drawWrappedText(
+    ctx,
+    "Internal · Maternal · Biological · Quiet Permanence",
+    x,
+    765,
+    maxW - 30,
+    60
+  );
+
+  ctx.fillStyle = "rgba(160, 108, 36, 0.35)";
+  ctx.fillRect(x, 1005, maxW - 60, 1.5);
+
+  ctx.fillStyle = "rgba(48, 32, 18, 0.84)";
+  ctx.font = `400 34px ${font}`;
+  drawWrappedText(
+    ctx,
+    "Student B Integrated Model · Three Conceptual Comparative Ideas · Eighteen IB Literary Techniques",
+    x,
+    1050,
+    maxW - 40,
+    52
   );
 
   ctx.fillStyle = "rgba(48, 32, 18, 0.56)";
@@ -498,15 +517,15 @@ function paintLineagePage(canvas: HTMLCanvasElement) {
     },
     {
       parts: [
-        { t: "i look around and don't see anyone who looks", gap: true },
-        { t: "like me", gap: true },
+        { t: "i look around", gap: true },
+        { t: "and don't see anyone who looks like me", gap: true },
         { t: "most" },
       ],
     },
     {
       parts: [
-        { t: "days i am still", gap: true },
-        { t: "told i am picking up after white folks", gap: true },
+        { t: "days", gap: true },
+        { t: "i am still told i am picking up after white folks", gap: true },
         { t: "i am trying", hl: true },
       ],
     },
@@ -518,9 +537,8 @@ function paintLineagePage(canvas: HTMLCanvasElement) {
     },
     {
       parts: [
-        { t: "to pick it up", gap: true },
-        { t: "off the carpet and place it", gap: true },
-        { t: "back where it belongs" },
+        { t: "to pick it up off the carpet", gap: true },
+        { t: "and place it back where it belongs" },
       ],
     },
   ];
@@ -1135,32 +1153,23 @@ export default function BookSculpture() {
     const s4 = smoothScroll.s4;
     const s7 = smoothScroll.s7;
 
-    // Suppress book immediately while jumping directly to middle chapters (IV to VI)
+    // Suppress book immediately while jumping directly to any middle comparative chapter (IV to VI)
     const jt = scrollStore.jumpTargetChapter;
     const jumpTargetAlpha = jt !== null && jt >= 4 && jt <= 6 ? 0 : 1;
     jumpFadeRef.current = THREE.MathUtils.damp(jumpFadeRef.current, jumpTargetAlpha, 22.0, dt);
 
-    // Chapter I hero presence -> smooth fade out into Chapter II -> recessed backdrop in Chapter III -> hidden IV..VI -> unified return in Chapter VII
-    const heroExit = THREE.MathUtils.smoothstep(s1, 0.58, 0.96);
-    const ch2In = THREE.MathUtils.smoothstep(s2, 0.0, 0.14);
-    const heroAlpha = Math.max(0, 1 - Math.max(heroExit, ch2In));
+    // Single unbroken parametric timeline uBook in [0, 3] across Chapters I -> II -> III
+    const uBook = s1 + s2 + s3;
 
-    const poemsEnter = THREE.MathUtils.smoothstep(s3, 0.04, 0.22);
-    const poemsExit = THREE.MathUtils.smoothstep(s3, 0.82, 0.98);
-    const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.08);
-    const poemsAlpha = poemsEnter * (1 - Math.max(poemsExit, enter4)) * 0.34;
+    // Close and clear cleanly BEFORE Chapter IV's comparative spread enters the viewport
+    const closePhase = THREE.MathUtils.smoothstep(uBook, 2.46, 2.74);
+    const enter4 = THREE.MathUtils.smoothstep(s4, 0.0, 0.04);
+    const exited = Math.max(closePhase, enter4);
+    const return7 = THREE.MathUtils.smoothstep(s7, 0.06, 0.72);
 
-    const return7 = THREE.MathUtils.smoothstep(s7, 0.04, 0.55);
-
-    const isReturning = return7 > 0.01 && heroAlpha < 0.05;
-    const isPoemsBackdrop = !isReturning && poemsAlpha > heroAlpha && poemsAlpha > 0.015;
-
-    const rawFade = isReturning
-      ? Math.pow(return7, 0.85)
-      : isPoemsBackdrop
-        ? poemsAlpha
-        : Math.pow(heroAlpha, 1.2);
-    const bookFade = rawFade * jumpFadeRef.current;
+    const isReturning = return7 > 0.01 && exited >= 0.98;
+    const bookFade =
+      (isReturning ? Math.pow(return7, 0.85) : Math.pow(1 - exited, 1.4)) * jumpFadeRef.current;
 
     const visible = bookFade > 0.015;
     group.visible = visible;
@@ -1183,22 +1192,23 @@ export default function BookSculpture() {
       }
     }
 
-    const openAmount = isPoemsBackdrop ? 0.92 : 0;
+    const openIn = THREE.MathUtils.smoothstep(uBook, 0.44, 0.88);
+    const openAmount = openIn * (1 - closePhase) * (1 - return7);
 
-    let px = 0.55;
+    let px = 0.25;
     let py = 0.02 + Math.sin(t * 0.45) * 0.03;
-    let pz = -0.1;
+    let pz = -0.15;
     let rx = 0.08 + Math.cos(t * 0.35) * 0.01;
-    let ry = -0.42;
+    let ry = -0.38;
     let rz = 0.02;
     let sc = 0.94;
 
     const hover = hoverOffsetRef.current;
 
     if (isReturning) {
-      px = THREE.MathUtils.lerp(2.2, 0.48, return7);
-      py = THREE.MathUtils.lerp(-1.2, -0.02, return7) + Math.sin(t * 0.45) * 0.03;
-      pz = THREE.MathUtils.lerp(-2.0, -0.22, return7);
+      px = THREE.MathUtils.lerp(2.4, 0.28, return7);
+      py = THREE.MathUtils.lerp(-1.5, -0.04, return7) + Math.sin(t * 0.45) * 0.03;
+      pz = THREE.MathUtils.lerp(-2.2, -0.2, return7);
       rx = 0.1;
       ry = -0.44 + Math.sin(t * 0.22) * 0.06;
       rz = -0.02;
@@ -1248,22 +1258,6 @@ export default function BookSculpture() {
       ry += hover.ry;
       rz += hover.rz;
       sc += hover.sc;
-    } else if (isPoemsBackdrop) {
-      hover.x = THREE.MathUtils.damp(hover.x, 0, 8.0, dt);
-      hover.y = THREE.MathUtils.damp(hover.y, 0, 8.0, dt);
-      hover.rx = THREE.MathUtils.damp(hover.rx, 0, 8.0, dt);
-      hover.ry = THREE.MathUtils.damp(hover.ry, 0, 8.0, dt);
-      hover.rz = THREE.MathUtils.damp(hover.rz, 0, 8.0, dt);
-      hover.sc = THREE.MathUtils.damp(hover.sc, 0, 8.0, dt);
-
-      // Quiet recessed open book behind the dark readability scrim in Chapter III
-      px = 0.0;
-      py = -0.08 + Math.sin(t * 0.25) * 0.02;
-      pz = -2.4;
-      rx = 0.14;
-      ry = Math.sin(t * 0.15) * 0.04;
-      rz = 0;
-      sc = 0.92;
     } else {
       hover.x = THREE.MathUtils.damp(hover.x, 0, 8.0, dt);
       hover.y = THREE.MathUtils.damp(hover.y, 0, 8.0, dt);
@@ -1272,21 +1266,45 @@ export default function BookSculpture() {
       hover.rz = THREE.MathUtils.damp(hover.rz, 0, 8.0, dt);
       hover.sc = THREE.MathUtils.damp(hover.sc, 0, 8.0, dt);
 
-      const exitSlide = THREE.MathUtils.smoothstep(s1, 0.45, 0.96);
-      px = THREE.MathUtils.lerp(0.55, 1.8, exitSlide);
-      py = 0.02 + Math.sin(t * 0.45) * 0.03 + exitSlide * 0.45;
-      pz = THREE.MathUtils.lerp(-0.1, -2.2, exitSlide);
-      rx = 0.08 + Math.cos(t * 0.35) * 0.01 + exitSlide * 0.14;
-      ry = -0.42 + exitSlide * 1.15 + Math.sin(t * 0.2) * 0.03;
-      rz = 0.02 + exitSlide * 0.08;
-      sc = THREE.MathUtils.lerp(0.94, 0.58, exitSlide);
+      const spinPhase = THREE.MathUtils.smoothstep(uBook, 0.0, 0.68);
+      const divePhase = THREE.MathUtils.smoothstep(uBook, 0.42, 0.94);
+      const poemZoom = THREE.MathUtils.smoothstep(uBook, 2.02, 2.34) * (1 - closePhase);
+
+      const basePx =
+        THREE.MathUtils.lerp(0.25, 0.0, divePhase) -
+        (state.viewport.aspect < 1.55 ? 0.07 * poemZoom : 0);
+      const basePy = THREE.MathUtils.lerp(0.02 + Math.sin(t * 0.45) * 0.03, -0.02, divePhase);
+      const basePz = THREE.MathUtils.lerp(-0.15, 0.58, divePhase) + poemZoom * 0.46;
+      const baseRx =
+        THREE.MathUtils.lerp(0.08, 0.09, divePhase) * (1 - poemZoom * 0.55) +
+        Math.cos(t * 0.2) * 0.006 * divePhase;
+      const baseRy =
+        -0.38 + spinPhase * (Math.PI * 2 + 0.38) + Math.sin(t * 0.2) * 0.015 * divePhase;
+      const baseRz = THREE.MathUtils.lerp(0.02, 0.0, divePhase);
+      const rawBaseSc = THREE.MathUtils.lerp(0.94, 0.96, divePhase);
+      // Keep the full two-page open spread comfortably inside any viewport aspect ratio with zero cutoff
+      const dist = Math.max(2.5, state.camera.position.z - basePz);
+      const visH = 2 * dist * Math.tan(THREE.MathUtils.degToRad(38 * 0.5));
+      const visW = visH * state.viewport.aspect;
+      const maxOpenSc = Math.min((visW * 0.89) / (width * 2), (visH * 0.92) / height);
+      const baseSc = THREE.MathUtils.lerp(rawBaseSc, Math.min(rawBaseSc, maxOpenSc), openAmount);
+
+      // Continuous blend into exit glide
+      px = THREE.MathUtils.lerp(basePx, 2.2, closePhase);
+      py = THREE.MathUtils.lerp(basePy, 1.35, closePhase);
+      pz = THREE.MathUtils.lerp(basePz, -3.6, closePhase);
+      rx = THREE.MathUtils.lerp(baseRx, 0.38, closePhase);
+      ry = baseRy + closePhase * Math.PI * 0.95;
+      rz = THREE.MathUtils.lerp(baseRz, 0.14, closePhase);
+      sc = THREE.MathUtils.lerp(baseSc, 0.34, closePhase);
     }
 
     group.position.set(px, py, pz);
     group.rotation.set(rx, ry, rz);
     group.scale.setScalar(sc);
 
-    // Spine shell & endbands flatten smoothly BEHIND the book (-Z) as it opens
+    // ZERO-CLIPPING KINEMATICS:
+    // 1. Spine shell & endbands flatten smoothly BEHIND the book (-Z) as it opens
     if (spineShellRef.current) {
       spineShellRef.current.scale.set(
         THREE.MathUtils.lerp(1.0, 0.18, openAmount),
@@ -1304,6 +1322,7 @@ export default function BookSculpture() {
       tailBandRef.current.scale.z = bandScaleZ;
     }
 
+    // 2. Front cover hinges slowly from 0 to -182 deg and shifts cleanly to match the back cover plane
     if (frontCoverPivotRef.current) {
       frontCoverPivotRef.current.rotation.y = -openAmount * (Math.PI * 1.015);
       frontCoverPivotRef.current.position.z = THREE.MathUtils.lerp(
@@ -1313,20 +1332,28 @@ export default function BookSculpture() {
       );
     }
 
-    const flip1 = openAmount > 0.5 ? 1 : 0;
-    const flip2 = openAmount > 0.5 ? 1 : 0;
+    // 3. Sheet 1 flips slowly across the Ch I -> Ch II transition after front cover opens
+    const flip1Raw = THREE.MathUtils.smoothstep(uBook, 0.68, 1.06) * (1 - closePhase);
+    const flip1 = flip1Raw * flip1Raw * (3 - 2 * flip1Raw);
 
+    // 4. Left arched page stack grows cleanly after Sheet 1 lands
     if (leftStackRef.current) {
-      const leftThick = openAmount;
+      const leftThick = THREE.MathUtils.smoothstep(flip1, 0.72, 1.0) * openAmount;
       leftStackRef.current.visible = leftThick > 0.02;
       leftStackRef.current.scale.set(1, 1, Math.max(0.01, leftThick));
     }
 
+    // Right page stack fills full book thickness when closed and arches cleanly when open
     if (rightStackRef.current) {
       rightStackRef.current.scale.set(1, 1, THREE.MathUtils.lerp(2.05, 0.92, openAmount));
     }
 
-    const bendKey = `${Math.round(openAmount * 90)}_${flip1}_${flip2}`;
+    // 5. Sheet 2 flips slowly from Spread 1 -> Spread 2 across the second half of Chapter II (zero snap)
+    const flip2Raw = THREE.MathUtils.smoothstep(uBook, 1.42, 1.96) * (1 - closePhase);
+    const flip2 = flip2Raw * flip2Raw * (3 - 2 * flip2Raw);
+
+    // Only recompute page vertex bending & normals when scroll state actually changes
+    const bendKey = `${Math.round(openAmount * 90)}_${Math.round(flip1 * 90)}_${Math.round(flip2 * 90)}`;
     const needsBend = bendKey !== lastBendKeyRef.current;
     if (needsBend) {
       lastBendKeyRef.current = bendKey;

@@ -103,20 +103,10 @@ export default function HeroBookScene({ onAdvance }: HeroBookSceneProps) {
     <section
       id="chapter-hero"
       ref={sectionRef}
-      className="relative z-10 min-h-[175vh]"
+      className="relative z-10 min-h-[265vh]"
       aria-label="Chapter I: Counting Descent"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {/* Subtle left-side readability gradient keeping the 3D book luminous on the right */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(8, 8, 10, 0.82) 0%, rgba(8, 8, 10, 0.56) 44%, rgba(8, 8, 10, 0.08) 78%)",
-          }}
-          aria-hidden="true"
-        />
-
         <div className="relative mx-auto flex h-full max-w-[1480px] flex-col justify-between px-8 py-10 sm:px-14 lg:px-20">
           <div className="h-8" />
 
