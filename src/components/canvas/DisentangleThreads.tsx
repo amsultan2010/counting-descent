@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { canvasToDataTexture } from "@/lib/canvasTexture";
-import { smoothSlotProgress } from "@/lib/scrollStore";
+import { smoothScroll } from "@/lib/scrollStore";
 
 const THREAD_COUNT = 10;
 const CURVE_POINTS = 14;
@@ -225,10 +225,18 @@ export default function DisentangleThreads() {
   }, [braidedBumpTex, materials, knotGeo, knotMat]);
 
   useFrame((state) => {
-    const u = smoothSlotProgress["ch4-rifle"];
-    const enter = THREE.MathUtils.smoothstep(u, 0.0, 0.15);
-    const exit = THREE.MathUtils.smoothstep(u, 0.8, 1.0);
-    const opacity = Math.pow(enter * (1 - exit), 1.35);
+    const s2 = smoothScroll.s2;
+    const s4 = smoothScroll.s4;
+    const s5 = smoothScroll.s5;
+    const s7 = smoothScroll.s7;
+
+    // Presence mirrors the rifle across Chapter II (preview), IV (unwind), V (dissolve), and VII (unified balance)
+    const p2 = THREE.MathUtils.smoothstep(s2, 0.04, 0.22) * (1 - THREE.MathUtils.smoothstep(s2, 0.78, 0.98)) * 0.72;
+    const p4 = THREE.MathUtils.smoothstep(s4, 0.02, 0.16) * (1 - THREE.MathUtils.smoothstep(s4, 0.88, 1.0));
+    const p5 = THREE.MathUtils.smoothstep(s5, 0.0, 0.08) * (1 - THREE.MathUtils.smoothstep(s5, 0.25, 0.68));
+    const p7 = THREE.MathUtils.smoothstep(s7, 0.12, 0.55) * 0.62;
+
+    const opacity = Math.max(p2, p4, p5, p7);
 
     const visible = opacity > 0.01;
     for (let i = 0; i < THREAD_COUNT; i++) {
@@ -248,8 +256,18 @@ export default function DisentangleThreads() {
       groupRef.current.rotation.x = Math.sin(t * 0.2) * 0.018;
     }
 
-    // Tightly coiled during Tech 2 (u ~ 0.17), slowly unwinding loop-by-loop across ~100vh of scroll into Tech 3 (u ~ 0.52)
-    const unwindProgress = THREE.MathUtils.smoothstep(u, 0.26, 0.6);
+    // Coiled in Chapter II, smoothly unwinding across Chapter IV, fully released into Chapter V, gently poised in Chapter VII
+    let unwindProgress = 0.08;
+    if (p5 >= p4 && p5 > 0.05) {
+      unwindProgress = THREE.MathUtils.lerp(0.85, 1.0, THREE.MathUtils.smoothstep(s5, 0.0, 0.55));
+    } else if (p4 >= p2 && p4 > 0.05) {
+      unwindProgress = THREE.MathUtils.smoothstep(s4, 0.12, 0.82);
+    } else if (p7 > 0.05) {
+      unwindProgress = 0.42;
+    } else if (p2 > 0.05) {
+      unwindProgress = THREE.MathUtils.smoothstep(s2, 0.2, 0.85) * 0.28;
+    }
+
     const unwindStep = Math.round(unwindProgress * 80);
     if (unwindStep === lastUnwindStepRef.current) return;
     lastUnwindStepRef.current = unwindStep;
